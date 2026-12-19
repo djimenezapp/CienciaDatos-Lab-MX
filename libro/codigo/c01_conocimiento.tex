@@ -1,0 +1,16 @@
+\begin{codigo}
+peor = resumen["pct_sobre_umbral"].idxmax()
+mejor = resumen["pct_sobre_umbral"].idxmin()
+print(f"Zona con más días sobre el umbral: {peor} "
+      f"({resumen.loc[peor, 'pct_sobre_umbral']} %)")
+print(f"Zona con menos días sobre el umbral: {mejor} "
+      f"({resumen.loc[mejor, 'pct_sobre_umbral']} %)")
+semana = df.assign(dia=df["fecha"].dt.day_name()).groupby("dia")["pm25"].mean()
+print("Diferencia entre el día de la semana más alto y el más bajo:",
+      round(semana.max() - semana.min(), 1), "µg/m³")
+\end{codigo}
+\begin{salida}
+Zona con más días sobre el umbral: Oriente (56.7 %)
+Zona con menos días sobre el umbral: Sur (6.5 %)
+Diferencia entre el día de la semana más alto y el más bajo: 2.9 µg/m³
+\end{salida}

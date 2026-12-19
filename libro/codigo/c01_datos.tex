@@ -1,0 +1,28 @@
+\begin{codigo}
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(2026)
+zonas = ["Norte", "Centro", "Oriente", "Sur", "Poniente"]
+nivel = {"Norte": 27, "Centro": 24, "Oriente": 30, "Sur": 19, "Poniente": 21}
+fechas = pd.date_range("2026-01-01", periods=31, freq="D")
+filas = []
+for z in zonas:
+    valores = rng.gamma(shape=9, scale=nivel[z] / 9, size=len(fechas))
+    for f, v in zip(fechas, valores):
+        filas.append({"fecha": f, "zona": z, "pm25": round(v, 1)})
+df = pd.DataFrame(filas)
+df.loc[rng.choice(len(df), 6, replace=False), "pm25"] = np.nan   # días sin medición
+print(df.shape)
+print(df.head(4))
+print("Valores faltantes:", df["pm25"].isna().sum())
+\end{codigo}
+\begin{salida}
+(155, 3)
+       fecha   zona  pm25
+0 2026-01-01  Norte  19.6
+1 2026-01-02  Norte  12.6
+2 2026-01-03  Norte  32.1
+3 2026-01-04  Norte  23.3
+Valores faltantes: 6
+\end{salida}

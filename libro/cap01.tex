@@ -1,0 +1,241 @@
+\chapter{Introducción a la ciencia de datos}
+\begin{objetivos}
+\item Explicar qué es la ciencia de datos y en qué se distingue de la estadística, la programación y el análisis de negocio.
+\item Distinguir entre datos, información y conocimiento a partir de un caso concreto.
+\item Identificar las principales fuentes de datos y clasificarlas por su estructura.
+\item Estimar el tamaño de un conjunto de datos y reconocer cuándo se trabaja \emph{a escala}.
+\item Reconocer por qué los resúmenes numéricos deben acompañarse de visualizaciones.
+\item Plantear la propuesta de anteproyecto que se desarrollará durante el curso.
+\end{objetivos}
+
+\section{El futuro pertenece a quien convierte los datos en productos}
+Cada compra con tarjeta, cada viaje en transporte público, cada consulta médica y cada lectura de un sensor de calidad del aire deja un registro. La mayoría de esos registros se generan para operar un sistema: cobrar, abrir un torniquete, llenar un expediente. Su valor aumenta cuando alguien los reúne, los limpia y los convierte en respuestas que antes no existían.
+
+En 2010, Mike Loukides propuso una idea que sigue vigente: las organizaciones y personas que marcarán la diferencia serán las que conviertan los datos en \emph{productos}~\cite{loukides}. Un producto de datos no es un informe que se lee una vez, sino un sistema que usa datos para generar valor de forma continua. Algunos ejemplos son los siguientes:
+
+\begin{itemize}
+\item Un sistema de recomendación que sugiere películas o productos a partir del historial de cada usuario.
+\item Una aplicación de navegación que estima el tiempo de llegada combinando la posición de miles de teléfonos.
+\item Un detector de fraude que evalúa cada transacción en milisegundos.
+\item Un tablero epidemiológico que actualiza cada día los casos por municipio y señala dónde crecen más rápido.
+\end{itemize}
+
+\begin{enmexico}
+El país cuenta con fuentes públicas que permiten construir productos de datos sin pedir permiso a nadie: el portal \texttt{datos.gob.mx}, los censos y encuestas del INEGI, los datos abiertos de la Dirección General de Epidemiología, el Sistema Nacional de Información de la Calidad del Aire (SINAICA) y el portal de datos abiertos de la Ciudad de México, que publica, entre otros, la afluencia diaria del Metro. Muchos trabajos terminales y tesis del IPN parten de estas fuentes.
+\end{enmexico}
+
+\section{Datos, información y conocimiento}
+Las palabras \emph{dato}, \emph{información} y \emph{conocimiento} suelen usarse como sinónimos, pero designan cosas distintas. La jerarquía DIKW (por sus siglas en inglés: \emph{data, information, knowledge, wisdom}) ayuda a separarlas~\cite{ackoff}.
+
+\begin{table}[htbp]\centering\small
+\caption{Niveles de la jerarquía DIKW con un ejemplo de calidad del aire.}
+\begin{tabularx}{\linewidth}{lYY}\toprule
+Nivel & Qué es & Ejemplo\\\midrule
+Datos & Valores registrados, sin interpretar & 31.2, 18.7, 27.0 \ugm\\
+Información & Datos organizados y resumidos con un propósito & El oriente superó el umbral en 56.7\,\% de los días\\
+Conocimiento & Patrones o relaciones que explican la información & La exposición se concentra en el oriente\\
+Sabiduría & Decisión fundamentada en el conocimiento & Priorizar el monitoreo y los avisos en el oriente\\\bottomrule
+\end{tabularx}\end{table}
+
+\figura[0.85]{f01_dikw}{Jerarquía DIKW aplicada al ejemplo del capítulo. Cada nivel agrega contexto al anterior.}
+
+\begin{amano}
+Una estación registra estos promedios diarios de PM2.5 durante cinco días: 18.4, 31.0, 22.6, 27.2 y 40.3\ugm.
+\begin{enumerate}
+\item \textbf{Datos.} Son los cinco números. Por sí solos no responden ninguna pregunta.
+\item \textbf{Información.} La media es $(18.4+31.0+22.6+27.2+40.3)/5=139.5/5=27.9$\ugm. Ordenados, los valores son 18.4, 22.6, 27.2, 31.0, 40.3; la mediana es 27.2. Tres de los cinco días (60\,\%) superan 25\ugm.
+\item \textbf{Conocimiento.} Si otras estaciones de la ciudad superan el umbral en 10\,\% de los días y esta en 60\,\%, la zona tiene un problema persistente y no un episodio aislado.
+\item \textbf{Sabiduría.} Se decide instalar un sensor adicional y emitir avisos en las escuelas cercanas los días de mayor concentración.
+\end{enumerate}
+Observe que el paso de información a conocimiento exigió \emph{comparar} con otras estaciones. Un número aislado rara vez es conocimiento.
+\end{amano}
+
+El umbral de 25\ugm{} corresponde al límite del promedio de 24 horas para PM2.5 en la etapa más estricta de la NOM-025-SSA1-2021; la directriz de la Organización Mundial de la Salud es más exigente, de 15\ugm~\cite{nom025,oms}. El umbral elegido cambia la conclusión, como verá en los ejercicios.
+
+\section{¿Qué es la ciencia de datos?}
+La ciencia de datos es una disciplina que combina métodos de la computación, la estadística y el conocimiento de un dominio para extraer conocimiento útil de los datos y apoyar decisiones~\cite{provost,donoho}. Su objeto no es un algoritmo en particular, sino el proceso completo: formular una pregunta, conseguir los datos, prepararlos, explorarlos, modelarlos, evaluar los resultados y comunicarlos.
+
+La figura~\ref{fig:venn} retoma el diagrama que Drew Conway popularizó en 2010~\cite{conway}. Cada intersección parcial describe un perfil incompleto. Quien domina la programación y el dominio, pero no la estadística, está en la \emph{zona de riesgo}: puede producir resultados que parecen convincentes y son erróneos. Quien domina la estadística y el dominio sin programar hace investigación tradicional, con dificultades para trabajar con datos grandes o cambiantes.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.55\linewidth]{figuras/f01_venn}
+\caption{Disciplinas que confluyen en la ciencia de datos. Adaptado de Conway~\cite{conway}.}\label{fig:venn}
+\end{figure}
+
+\subsection{Lo que la ciencia de datos no es}
+\begin{itemize}
+\item \textbf{No es solo hacer gráficas.} La visualización es una herramienta; la pregunta y la interpretación son las que dan valor.
+\item \textbf{No es solo aprendizaje automático.} En muchos proyectos, la mayor parte del tiempo se dedica a conseguir, entender y limpiar los datos. El modelo puede ser una regresión sencilla o ni siquiera ser necesario.
+\item \textbf{No es solo programar.} Un código correcto aplicado a una pregunta mal planteada produce una respuesta inútil.
+\item \textbf{No sustituye al conocimiento del dominio.} Un epidemiólogo, una ingeniera de tránsito o un administrador saben qué variables importan y qué resultados son plausibles.
+\end{itemize}
+
+\begin{ideaclave}La ciencia de datos empieza con una pregunta y termina con una decisión. Lo que ocurre en medio (datos, código y modelos) solo vale en la medida en que acerca la decisión a la evidencia.\end{ideaclave}
+
+\subsection{Un proceso, no un algoritmo}
+Los proyectos de ciencia de datos suelen organizarse con metodologías como CRISP-DM (\emph{Cross-Industry Standard Process for Data Mining}), que divide el trabajo en seis fases: comprensión del negocio, comprensión de los datos, preparación, modelado, evaluación y despliegue~\cite{crisp}. Las fases no se recorren una sola vez: los hallazgos de la exploración obligan a replantear la pregunta, y la evaluación suele devolver al equipo a la preparación de datos. El capítulo~2 desarrolla esta metodología y su combinación con marcos ágiles.
+
+\section{¿De dónde provienen los datos?}
+Los datos se originan en procesos muy distintos, y su origen determina su calidad, su costo y las preguntas que pueden responder.
+
+\begin{table}[htbp]\centering\small
+\caption{Fuentes frecuentes de datos.}
+\begin{tabularx}{\linewidth}{lYY}\toprule
+Fuente & Ejemplos & Precaución principal\\\midrule
+Sistemas transaccionales & Ventas, cobros, expedientes, inscripciones & Se diseñaron para operar, no para analizar\\
+Sensores e internet de las cosas & Calidad del aire, medidores eléctricos, GPS & Fallas de equipo y huecos de medición\\
+Registros de uso (\emph{logs}) & Clics, sesiones, llamadas a un centro de contacto & Volumen alto y formatos cambiantes\\
+Encuestas y censos & ENIGH, Censo de Población, encuestas propias & Sesgo de respuesta y de muestreo\\
+Redes sociales y web & Publicaciones, reseñas, precios publicados & Representatividad y términos de uso\\
+Datos abiertos & \texttt{datos.gob.mx}, SINAICA, INEGI & Revisar el diccionario de datos y la fecha de corte\\\bottomrule
+\end{tabularx}\end{table}
+
+Conviene distinguir también entre \emph{datos primarios}, que el equipo recolecta para responder su pregunta, y \emph{datos secundarios}, que alguien más recolectó con otro propósito. Los segundos son más baratos, pero sus definiciones pueden no coincidir con las que necesita el proyecto.
+
+\subsection{Estructura de los datos}
+\begin{itemize}
+\item \textbf{Estructurados.} Se organizan en filas y columnas con un esquema fijo: una tabla de una base de datos relacional o un archivo CSV.
+\item \textbf{Semiestructurados.} Tienen etiquetas o claves, pero su esquema es flexible y admite campos anidados u opcionales: JSON, XML, los mensajes de una API.
+\item \textbf{No estructurados.} No siguen un esquema predefinido: texto libre, imágenes, audio y video. Para analizarlos hay que transformarlos antes en una representación numérica.
+\end{itemize}
+
+El siguiente código muestra cómo un registro semiestructurado (JSON con un campo anidado y una lista) se convierte en una tabla.
+
+\cod{01_json}{De JSON anidado a una tabla con \texttt{pandas.json\_normalize}.}
+
+La clave anidada \texttt{medicion} se dividió en dos columnas, y la lista de alertas se resumió en un conteo. Esa decisión ya es parte del análisis: se pierde qué alerta se activó a cambio de tener una tabla rectangular.
+
+\section{Trabajar con datos a escala}
+Un conjunto de datos es \emph{grande} cuando las herramientas habituales dejan de ser suficientes. Con frecuencia se describe con las \emph{V} del big data: \emph{volumen}, \emph{velocidad} y \emph{variedad}~\cite{laney}, a las que después se añadieron \emph{veracidad} y \emph{valor}.
+
+\begin{amano}
+Se quiere guardar en memoria una tabla de 10 millones de lecturas con tres columnas numéricas: identificador, concentración y hora.
+\begin{itemize}
+\item Con los tipos por omisión de pandas (\texttt{int64} y \texttt{float64}), cada valor ocupa 8 bytes: $3\times8=24$ bytes por fila. La tabla ocupa $10^7\times24=240\times10^6$ bytes, es decir, 240\,MB.
+\item Con tipos ajustados (\texttt{int32} para el identificador, \texttt{float32} para la concentración e \texttt{int8} para la hora): $4+4+1=9$ bytes por fila, es decir, 90\,MB.
+\end{itemize}
+La misma información ocupa 62.5\,\% menos. Con 500 millones de filas, la primera opción requiere 12\,GB y ya no cabe en la memoria de muchas computadoras portátiles.
+\end{amano}
+
+El código siguiente mide la memoria real de un millón de registros. Incluye una columna de texto (\texttt{zona}), que en pandas se guarda como objetos de Python y ocupa mucho más que un número.
+
+\cod{01_escala}{Memoria de una tabla de un millón de filas antes y después de ajustar sus tipos.}
+
+La columna \texttt{zona} explica la mayor parte de la diferencia: cada texto se almacena como un objeto independiente. Al convertirla a \texttt{category}, pandas guarda cinco textos distintos y, para cada fila, un código de un byte.
+
+Cuando aun así los datos no caben en memoria, hay tres estrategias:
+\begin{enumerate}
+\item \textbf{Leer por partes.} Procesar el archivo en bloques (\texttt{chunksize} en pandas) y acumular resultados parciales.
+\item \textbf{Llevar el cálculo a los datos.} Ejecutar las agregaciones en la base de datos con SQL y traer solo el resultado. Las bodegas de datos de la Parte~IV se diseñan para eso.
+\item \textbf{Distribuir.} Usar herramientas como Apache Spark, que reparten los datos y el cálculo entre varias máquinas~\cite{ryza}.
+\end{enumerate}
+
+\begin{nota}Antes de pensar en un clúster, pregúntese si necesita todas las filas y todas las columnas. Un muestreo bien diseñado o una agregación previa resuelven muchos problemas que parecen de big data.\end{nota}
+
+\section{Hacer que los datos cuenten su historia}
+Un resumen numérico comprime los datos y, al comprimirlos, oculta detalles. En 1973, Francis Anscombe construyó cuatro conjuntos de 11 puntos con estadísticos prácticamente idénticos~\cite{anscombe}.
+
+\cod{01_anscombe}{Estadísticos del cuarteto de Anscombe.}
+
+Los cuatro conjuntos tienen la misma media de $x$ (9.0), la misma media de $y$ (7.5), varianzas de $y$ casi iguales, la misma correlación (0.82) y la misma recta de regresión, $\hat y=3.00+0.500x$. La figura~\ref{fig:anscombe} muestra que sus historias son muy distintas: el conjunto I es una relación lineal con ruido; el II, una curva; en el III, un solo punto atípico inclina la recta, y en el IV toda la correlación proviene de una observación.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figuras/f01_anscombe}
+\caption{Cuarteto de Anscombe. La recta ajustada es la misma en los cuatro casos.}\label{fig:anscombe}
+\end{figure}
+
+\begin{interpretacion}Una correlación de 0.82 no indica por sí sola una relación lineal. Antes de resumir, grafique; antes de modelar, mire los datos. El capítulo~7 desarrolla las buenas prácticas de visualización.\end{interpretacion}
+
+Contar la historia de los datos implica, además, elegir qué mostrar y a quién. Un tablero para el director de una escuela de medicina no lleva lo mismo que un reporte técnico para un comité de investigación. El capítulo~23 retoma este tema.
+
+\section{Un primer recorrido completo}
+Para unir las ideas anteriores, simularemos un mes de promedios diarios de PM2.5 en cinco zonas de una ciudad. Los datos son ficticios, pero tienen problemas habituales de los datos reales, como días sin medición.
+
+\cod{01_datos}{Datos: un mes de lecturas simuladas en cinco zonas.}
+
+La tabla tiene 155 registros: 31 días por cinco zonas. Seis de ellos no tienen medición. Antes de cualquier cálculo hay que decidir qué hacer con esos huecos. Aquí simplemente no se cuentan; el capítulo~10 presenta alternativas.
+
+\cod{01_info}{Información: resumen por zona y porcentaje de días sobre el umbral.}
+
+El porcentaje se calcula sobre los días medidos, no sobre los 31 del mes. Si se dividiera entre 31, una zona con muchos huecos parecería más limpia de lo que es.
+
+\cod{01_conocimiento}{Conocimiento: comparación entre zonas y búsqueda de un patrón semanal.}
+
+\figura{f01_pm25}{Serie diaria por zona (izquierda) y porcentaje de días sobre 25\ugm{} (derecha). Datos simulados.}
+
+\begin{interpretacion}En los datos simulados, el oriente y el norte superan el umbral en más de la mitad de los días medidos, y el sur en 6.5\,\%. En cambio, la diferencia entre días de la semana (2.9\ugm) es pequeña frente a la variación diaria, de modo que no hay evidencia de un patrón semanal. No encontrar un patrón también es un resultado: evita diseñar una política para los lunes que no tendría fundamento.\end{interpretacion}
+
+\section{Científicas y científicos de datos}
+La ciencia de datos se practica en equipo. En organizaciones medianas y grandes suelen distinguirse cuatro perfiles, que en equipos pequeños recaen en las mismas personas.
+
+\figura[0.95]{f01_roles}{Perfiles frecuentes en un equipo de datos y su contribución principal.}
+
+\begin{itemize}
+\item \textbf{Ingeniería de datos.} Construye y mantiene los flujos que traen los datos desde los sistemas de origen hasta una bodega o un lago de datos, y vigila su calidad.
+\item \textbf{Análisis de datos.} Responde preguntas con consultas, indicadores y tableros, y mantiene informada a la organización.
+\item \textbf{Ciencia de datos.} Formula preguntas que requieren inferencia, experimentos o modelos predictivos, y evalúa su validez.
+\item \textbf{Ingeniería de aprendizaje automático.} Lleva los modelos a producción, automatiza su reentrenamiento y monitorea su desempeño.
+\end{itemize}
+
+Más allá del perfil, se valoran habilidades que no aparecen en ninguna biblioteca de Python: curiosidad para hacer buenas preguntas, escepticismo ante resultados demasiado buenos, cuidado con la privacidad de las personas detrás de los datos y claridad para explicar los hallazgos a quien no es especialista.
+
+\subsection{Una ruta de formación}
+Este libro sigue la ruta que se propone en el curso:
+\begin{enumerate}
+\item \textbf{Fundamentos} (Parte I): qué es la ciencia de datos, cómo se organiza un proyecto y qué herramientas se usan.
+\item \textbf{Conocer los datos} (Parte II): tipos de atributos, estadística descriptiva, visualización y medidas de similitud.
+\item \textbf{Preparar los datos} (Parte III): limpieza, integración, reducción y transformación.
+\item \textbf{Organizar los datos} (Parte IV): bodegas de datos y análisis multidimensional (OLAP).
+\item \textbf{Modelar y comunicar} (Partes V y VI): modelos predictivos y de segmentación, aplicaciones y comunicación de resultados.
+\end{enumerate}
+Los algoritmos de aprendizaje automático se estudian a fondo en el libro complementario \emph{Machine Learning con Python}~\cite{jimenezml}, y el análisis de datos ordenados en el tiempo, en \emph{Series de Tiempo con Python}~\cite{jimenezst}.
+
+\section{Tu anteproyecto}
+A lo largo del curso cada estudiante o equipo desarrollará un proyecto con datos reales. En esta primera unidad se presenta la propuesta de anteproyecto, que debe responder seis puntos.
+
+\begin{table}[htbp]\centering\small
+\caption{Elementos de la propuesta de anteproyecto.}
+\begin{tabularx}{\linewidth}{lY}\toprule
+Elemento & Pregunta que responde\\\midrule
+Problema & ¿Qué situación se quiere entender o mejorar y a quién afecta?\\
+Pregunta analítica & ¿Qué pregunta concreta y verificable responderán los datos?\\
+Datos & ¿Qué fuente se usará, cuántos registros y variables tiene y de qué fecha es?\\
+Método preliminar & ¿Qué análisis se espera hacer: descriptivo, comparativo, predictivo o de segmentación?\\
+Producto & ¿Qué se entregará: un reporte, un tablero, una aplicación?\\
+Riesgos & ¿Qué puede fallar: datos faltantes, sesgos, privacidad, tiempo?\\\bottomrule
+\end{tabularx}\end{table}
+
+Una pregunta analítica es buena cuando puede responderse con los datos disponibles y cuando su respuesta cambia alguna decisión. ``¿Cómo está la contaminación?'' es demasiado vaga; ``¿en qué alcaldías el promedio de PM2.5 de 24 horas superó 25\ugm{} en más de la mitad de los días de 2025?'' puede responderse y orienta una acción.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Empezar por el algoritmo y buscar después un problema que resolver.
+\item Analizar datos secundarios sin leer su diccionario de datos ni su metodología de captura.
+\item Ignorar los valores faltantes o calcular porcentajes sobre un total que los incluye.
+\item Resumir con medias y correlaciones sin graficar los datos.
+\item Confundir información con conocimiento: un indicador sin comparación ni contexto no explica nada.
+\item Olvidar que detrás de muchos registros hay personas con derecho a la privacidad.
+\end{itemize}
+
+\section{Resumen}
+La ciencia de datos integra computación, estadística y conocimiento del dominio para convertir datos en conocimiento y decisiones. Los datos provienen de fuentes diversas y pueden ser estructurados, semiestructurados o no estructurados; su origen condiciona lo que pueden responder. Trabajar a escala obliga a pensar en tipos de datos, memoria y en dónde se hace el cálculo. El cuarteto de Anscombe recuerda que los resúmenes numéricos no sustituyen la observación de los datos, y el recorrido con datos de PM2.5 mostró el paso de datos a información y de información a conocimiento.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Clasifique cada fuente como estructurada, semiestructurada o no estructurada: (a) archivo CSV de ventas; (b) texto de publicaciones en redes sociales; (c) respuesta JSON de una API del clima; (d) fotografías de tickets de compra; (e) tabla de pacientes en una base de datos relacional.
+\item Una estación registra seis promedios diarios de PM2.5: 12.0, 26.5, 30.0, 24.9, 35.5 y 19.1\ugm. Calcule la media, la mediana y el porcentaje de días que superan 25\ugm. ¿Qué se concluiría si solo se informara la media?
+\item Calcule la memoria que ocupa una tabla de 5 millones de filas y 6 columnas \texttt{float64}. ¿Cuánto ocuparía con \texttt{float32}?
+\item Ubique cada enunciado en un nivel de la jerarquía DIKW: (a) ``el 14 de enero se registraron 55.8\ugm{} en el norte''; (b) ``el promedio de enero en el norte fue 27.6\ugm''; (c) ``el norte y el oriente superan el umbral más de la mitad de los días y comparten un corredor industrial''; (d) ``se instalarán dos sensores en el corredor y se enviarán avisos a las escuelas''.
+\item Con el diagrama de la figura~\ref{fig:venn}, ubique a estas personas: (a) un desarrollador que entrena modelos sobre expedientes médicos sin conocer estadística; (b) una epidemióloga que analiza encuestas con métodos clásicos y no programa; (c) un estadístico que programa en Python y no conoce el dominio.
+\item Redacte la pregunta analítica de su anteproyecto y verifique que cumpla las dos condiciones de una buena pregunta.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Cambie \texttt{UMBRAL} a 33\ugm{} (etapa intermedia de la norma) y a 15\ugm{} (directriz de la OMS). ¿Cambia el orden de las zonas? ¿Cuál de los dos umbrales distingue mejor entre ellas?
+\item Calcule el porcentaje de días sobre el umbral dividiendo entre 31 en lugar de entre los días medidos. ¿Qué zona cambia más y por qué?
+\item Repita la medición de memoria con 5 millones de filas. Compare la columna \texttt{zona} como \texttt{object} y como \texttt{category}.
+\item Agregue a la lista de registros JSON una tercera estación sin el campo \texttt{pm10}. ¿Qué valor aparece en la tabla resultante?
+\item Descargue un conjunto de datos de \texttt{datos.gob.mx} relacionado con su anteproyecto y reporte su número de filas y columnas, sus tipos de dato y su número de valores faltantes.
+\end{enumerate}
+\material{01\_introduccion\_a\_la\_ciencia\_de\_datos.ipynb}

@@ -1,0 +1,30 @@
+\documentclass[11pt,twoside,openright]{book}
+\input{preambulo}
+\begin{document}
+\frontmatter
+% ---------------- Portada
+\begin{titlepage}
+\newgeometry{left=0.85in,right=0.85in,top=0.8in,bottom=0.8in}
+{\small\color{acero}\textsc{Colección Ciencia de Datos} \quad/\quad \textsc{CIC-IPN}}\par\vspace{18pt}
+{\color{azul}\rule{\linewidth}{1pt}}\par\vspace{36pt}
+{\fontsize{34}{40}\selectfont\bfseries\color{azul}Ciencia de Datos}\par\vspace{8pt}
+{\fontsize{28}{34}\selectfont\bfseries con Python}\par\vspace{16pt}
+{\large Del dato a la decisión: exploración, preprocesamiento, bodegas de datos y modelos}\par\vspace{36pt}
+\begin{center}\includegraphics[width=0.85\linewidth]{figuras/portada}\end{center}
+\vfill
+{\large\bfseries Daniel Jiménez Alcantar}\par\vspace{6pt}
+{\small\color{acero}Proyecto editorial \textbullet{} Versión 0.1 \textbullet{} Diciembre de 2026}
+\restoregeometry
+\end{titlepage}
+\cleardoublepage
+\input{prefacio}
+\tableofcontents
+\input{indice_editorial}
+\mainmatter
+\part{Fundamentos de la ciencia de datos}
+\input{cap01}
+\appendix
+\input{respuestas}
+\backmatter
+\input{referencias}
+\end{document}

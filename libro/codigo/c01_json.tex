@@ -1,0 +1,16 @@
+\begin{codigo}
+registros = [
+    {"estacion": "E01", "fecha": "2026-01-05",
+     "medicion": {"pm25": 31.2, "pm10": 58.0}, "alertas": ["PM2.5"]},
+    {"estacion": "E02", "fecha": "2026-01-05",
+     "medicion": {"pm25": 18.7, "pm10": 40.5}, "alertas": []},
+]
+plano = pd.json_normalize(registros)
+plano["num_alertas"] = plano["alertas"].str.len()
+print(plano.drop(columns="alertas"))
+\end{codigo}
+\begin{salida}
+  estacion       fecha  medicion.pm25  medicion.pm10  num_alertas
+0      E01  2026-01-05           31.2           58.0            1
+1      E02  2026-01-05           18.7           40.5            0
+\end{salida}

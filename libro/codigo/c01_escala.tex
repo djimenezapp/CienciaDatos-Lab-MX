@@ -1,0 +1,20 @@
+\begin{codigo}
+n = 1_000_000
+grande = pd.DataFrame({
+    "id": np.arange(n, dtype="int64"),
+    "zona": rng.choice(zonas, n),
+    "pm25": rng.gamma(9, 3, n),
+    "hora": rng.integers(0, 24, n),
+})
+mb = lambda d: d.memory_usage(deep=True).sum() / 1e6
+print(f"Original:   {mb(grande):6.1f} MB")
+compacta = grande.astype({"id": "int32", "zona": "category",
+                          "pm25": "float32", "hora": "int8"})
+print(f"Optimizada: {mb(compacta):6.1f} MB")
+print(f"Reducción:  {100 * (1 - mb(compacta) / mb(grande)):.1f} %")
+\end{codigo}
+\begin{salida}
+Original:     78.8 MB
+Optimizada:   10.0 MB
+Reducción:  87.3 %
+\end{salida}
