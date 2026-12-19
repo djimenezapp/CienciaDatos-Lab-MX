@@ -1,0 +1,222 @@
+\chapter{Objetos, atributos y tipos de datos}
+\begin{objetivos}
+\item Identificar los objetos y los atributos de un conjunto de datos.
+\item Clasificar un atributo en las escalas nominal, ordinal, de intervalo o de razón según las propiedades que posee.
+\item Decidir qué operaciones, estadísticos y transformaciones son válidos para cada tipo de atributo.
+\item Distinguir atributos discretos, continuos, binarios y asimétricos.
+\item Reconocer las características de un conjunto de datos (dimensionalidad, dispersión, resolución y tamaño) y sus principales tipos: registros, grafos y datos ordenados.
+\item Asignar en pandas el tipo de dato que corresponde a cada atributo.
+\end{objetivos}
+
+\section{Objetos y atributos}
+Un conjunto de datos es una colección de \emph{objetos} descritos por \emph{atributos}. Un objeto es la unidad de análisis: cualquier entidad que se puede observar o medir, como un paciente, un cliente, una transacción o una publicación en redes sociales. Un atributo es una propiedad o característica del objeto, como la edad, la temperatura o la ciudad~\cite{tan}.
+
+Cada disciplina usa sus propios nombres. En este libro se usarán como sinónimos los siguientes:
+\begin{itemize}
+\item \textbf{Objeto}: registro, punto, caso, muestra, entidad, instancia, observación o fila.
+\item \textbf{Atributo}: variable, campo, característica, dimensión o columna (en aprendizaje automático, \emph{feature}).
+\end{itemize}
+
+Un \emph{dato} es el valor que toma un atributo en un objeto particular: edad = 25, temperatura = 18.3, ciudad = ``CDMX''. Conviene distinguir el atributo de sus valores, por dos razones:
+\begin{itemize}
+\item \textbf{Un mismo atributo puede representarse con valores distintos.} La estatura puede medirse en metros o en pies; la fecha, como texto o como número de días.
+\item \textbf{Atributos distintos pueden compartir el mismo conjunto de valores.} El número de expediente y la edad son ambos enteros, pero sumar dos edades tiene sentido y sumar dos expedientes no. La edad tiene un máximo y un mínimo naturales; el expediente, no.
+\end{itemize}
+
+\cod{05_tabla}{Un registro de cinco pacientes: cada fila es un objeto y cada columna, un atributo.}
+
+La salida muestra el problema central de este capítulo: pandas asignó tipos según la apariencia de los valores, no según su significado. El número de expediente y el código postal quedaron como enteros (\texttt{int64}); el nivel de dolor y la fecha, como texto. Nada impide calcular su media:
+
+\cod{05_engano}{Operaciones que el programa permite, aunque no tengan sentido.}
+
+El ``código postal promedio'' 7\,297.2 no corresponde a ningún lugar, y la media de los expedientes no describe a ningún paciente. El tipo de dato que guarda la computadora (número o texto) no siempre coincide con el tipo de atributo, y es el tipo de atributo el que decide qué análisis son válidos.
+
+\section{Escalas de medición}
+El psicólogo Stanley S. Stevens propuso en 1946 clasificar los atributos según las propiedades de los números que sí tienen significado~\cite{stevens}. Las cuatro propiedades son:
+\begin{enumerate}
+\item \textbf{Distinción}: tiene sentido decir si dos valores son iguales o distintos ($=$, $\neq$).
+\item \textbf{Orden}: tiene sentido decir cuál es mayor ($<$, $>$).
+\item \textbf{Diferencias con significado}: la resta expresa una cantidad ($+$, $-$).
+\item \textbf{Cocientes con significado}: la división expresa cuántas veces es mayor uno que otro ($\times$, $\div$).
+\end{enumerate}
+Cada escala acumula las propiedades de la anterior y agrega una.
+
+\begin{table}[htbp]\centering\small
+\caption{Escalas de medición, propiedades y operaciones válidas.}\label{tab:escalas}
+\begin{tabularx}{\linewidth}{lYYY}\toprule
+Escala & Propiedades & Ejemplos & Estadísticos y pruebas válidos\\\midrule
+Nominal & Distinción & Sexo, tipo de sangre, código postal, número de expediente, color de ojos & Moda, frecuencias, entropía, prueba $\chi^2$\\
+Ordinal & Distinción y orden & Nivel de dolor (leve, moderado, intenso), calificación con letra, nivel socioeconómico, escala de Likert & Lo anterior, más mediana, percentiles, correlación de Spearman\\
+Intervalo & Distinción, orden y diferencias & Temperatura en °C o °F, fechas del calendario, año & Lo anterior, más media, desviación estándar, correlación de Pearson, prueba $t$\\
+Razón & Las cuatro propiedades & Peso, estatura, ingreso, conteos, tiempo transcurrido, temperatura en kelvin & Lo anterior, más media geométrica, coeficiente de variación, cocientes\\\bottomrule
+\end{tabularx}\end{table}
+
+Las escalas nominal y ordinal forman los atributos \emph{cualitativos} o \emph{categóricos}; las de intervalo y razón, los \emph{cuantitativos} o \emph{numéricos}. Para clasificar un atributo basta con hacer tres preguntas en orden: ¿puedo ordenar sus valores?, ¿puedo restarlos?, ¿puedo dividirlos?
+
+\cod{05_operaciones}{Un estadístico válido para cada escala del registro de pacientes.}
+
+\subsection{Intervalo frente a razón}
+La diferencia entre las dos escalas numéricas es la existencia de un \emph{cero absoluto}, que indica ausencia de la cantidad medida. Cero kilogramos es ausencia de peso, así que 80\,kg es el doble de 40\,kg. En cambio, 0\,°C es solo el punto de congelación del agua: no es ausencia de temperatura.
+
+\begin{amano}
+¿Es 20\,°C el doble de calor que 10\,°C?
+\begin{itemize}
+\item En Celsius, $20/10=2$.
+\item En Fahrenheit, las mismas temperaturas son $10\cdot9/5+32=50$\,°F y $20\cdot9/5+32=68$\,°F; el cociente es $68/50=1.36$.
+\item En kelvin, son 283.15\,K y 293.15\,K; el cociente es $293.15/283.15=1.035$.
+\end{itemize}
+El cociente cambia con la unidad, así que en Celsius no tiene significado físico. Solo en kelvin, que tiene un cero absoluto, el cociente es real: 20\,°C es apenas 3.5\,\% más energía térmica que 10\,°C. En cambio, la diferencia sí se conserva: 10\,°C equivalen a 18\,°F y a 10\,K en las tres escalas.
+\end{amano}
+
+\cod{05_temperatura}{Cocientes y diferencias de temperatura en tres escalas.}
+
+Algo parecido ocurre con medidas relativas a un promedio. Si Laura mide 5\,cm más que el promedio de su grupo y Pedro 10\,cm más, no se puede decir que Pedro sea el doble de alto que Laura: la referencia es el promedio, no el cero.
+
+\subsection{Transformaciones permitidas}
+Otra forma de ver las escalas es preguntar qué transformaciones de los valores dejan intacto el significado del atributo~\cite{stevens}.
+
+\begin{table}[htbp]\centering\small
+\caption{Transformaciones que conservan el significado de cada escala.}
+\begin{tabularx}{\linewidth}{lYY}\toprule
+Escala & Transformación permitida & Ejemplo\\\midrule
+Nominal & Cualquier reasignación uno a uno & Si se cambian todos los números de expediente, nada cambia: solo distinguen\\
+Ordinal & Cualquier función que conserve el orden & ``leve, moderado, intenso'' puede codificarse como 1, 2, 3 o como 0.5, 10, 100\\
+Intervalo & $x' = a\,x + b$, con $a>0$ & Celsius a Fahrenheit: el cero y la unidad son arbitrarios\\
+Razón & $x' = a\,x$, con $a>0$ & Kilogramos a libras: cambia la unidad, pero el cero es el mismo\\\bottomrule
+\end{tabularx}\end{table}
+
+Un estadístico es válido para una escala si su conclusión no cambia con las transformaciones permitidas. La mediana de un atributo ordinal sigue señalando la misma categoría con cualquier codificación que conserve el orden; la media, no.
+
+\begin{amano}
+Cinco pacientes reportan dolor leve, leve, moderado, intenso e intenso.
+\begin{itemize}
+\item Con la codificación 1, 2, 3: la media es $(1+1+2+3+3)/5=2.0$, que corresponde a ``moderado''. La mediana es 2: ``moderado''.
+\item Con la codificación 1, 2, 10, que también conserva el orden: la media es $(1+1+2+10+10)/5=4.8$, entre ``moderado'' e ``intenso''. La mediana sigue siendo 2: ``moderado''.
+\end{itemize}
+La conclusión de la media depende de una elección arbitraria de números; la de la mediana, no. Por eso, en una escala ordinal, la mediana es el estadístico de tendencia central adecuado.
+\end{amano}
+
+\cod{05_ordinal}{Media y mediana de un atributo ordinal con dos codificaciones que conservan el orden.}
+
+\begin{nota}En la práctica se calculan medias de escalas de Likert (por ejemplo, la satisfacción de 1 a 5) y de calificaciones escolares. Puede ser una aproximación razonable cuando las categorías son muchas y se perciben como equidistantes, pero es un supuesto que conviene declarar, no un hecho.\end{nota}
+
+\section{Discretos, continuos, binarios y asimétricos}
+Además de su escala, un atributo se clasifica por el número de valores que puede tomar:
+\begin{itemize}
+\item \textbf{Discreto}: tiene un conjunto finito o infinito numerable de valores, como los códigos postales, el número de visitas o las palabras de un documento. Suele representarse con enteros.
+\item \textbf{Continuo}: toma valores reales, como la temperatura, la estatura o el peso. En la práctica se mide con una precisión finita y se guarda como número de punto flotante.
+\item \textbf{Binario}: caso particular del discreto, con solo dos valores: sí o no, presente o ausente.
+\end{itemize}
+
+Las dos clasificaciones se combinan: el número de visitas es discreto y de razón; el sexo, binario y nominal; la temperatura, continua y de intervalo.
+
+Un atributo es \emph{asimétrico} cuando solo importa la presencia (un valor distinto de cero). Si dos personas salen del supermercado sin haber comprado caviar, eso no las hace parecidas: de los miles de productos de la tienda, ninguna compró casi ninguno. Lo informativo es lo que sí compraron. Lo mismo ocurre con las palabras presentes en un documento. Esta distinción será importante al medir similitud entre objetos en el capítulo~8.
+
+\section{Lo que la clasificación no captura}
+La tipología de Stevens es útil, pero los datos reales a menudo no encajan en ella:
+\begin{itemize}
+\item \textbf{Atributos cíclicos.} La hora del día, el día de la semana y el mes tienen orden, pero las 23:00 y la 01:00 están a dos horas, no a 22.
+\item \textbf{Atributos multivariados o parcialmente ordenados.} Una dirección, unas coordenadas o un conjunto de síntomas no son un solo número.
+\item \textbf{Pertenencia parcial.} Una persona puede pertenecer ``en parte'' a varias categorías.
+\item \textbf{Ruido y aproximación.} Los valores medidos tienen error, lo que puede volver difícil reconocer el tipo correcto.
+\end{itemize}
+El mensaje central es que las operaciones deben tener sentido para el tipo de dato, y que el tipo que muestra la computadora (número o texto) puede ocultar propiedades del atributo o sugerir otras que no tiene.
+
+\section{Tipos de dato en pandas}
+Para que el software no permita operaciones sin sentido, conviene declarar el tipo correcto de cada columna en cuanto se cargan los datos.
+
+\begin{table}[htbp]\centering\small
+\caption{Correspondencia entre tipos de atributo y tipos de pandas.}
+\begin{tabularx}{\linewidth}{lYY}\toprule
+Atributo & Tipo de pandas & Comentario\\\midrule
+Nominal (identificadores, códigos) & \texttt{string} & Evita sumas y promedios; conserva ceros iniciales\\
+Nominal (pocas categorías) & \texttt{category} & Ahorra memoria y documenta las categorías válidas\\
+Ordinal & \texttt{category} ordenada (\texttt{CategoricalDtype}) & Permite comparar y obtener mínimo, máximo y mediana\\
+Fechas & \texttt{datetime64} & Permite restar fechas y extraer año, mes o día\\
+Conteos (razón, discreto) & \texttt{int64} & Valores enteros no negativos\\
+Mediciones (intervalo o razón) & \texttt{float64} & Valores reales\\\bottomrule
+\end{tabularx}\end{table}
+
+\cod{05_tipos}{Asignación de tipos según el significado de cada atributo.}
+
+Los códigos postales de la Ciudad de México empiezan con cero (07738, 04510). Al leerlos como números, el cero se pierde y el código queda mal; guardarlos como texto lo evita. Con el dolor declarado como categoría ordenada, pandas sabe que ``intenso'' es mayor que ``leve'', y la comparación \texttt{dolor > "leve"} da el resultado correcto.
+
+\section{Características de un conjunto de datos}
+Además del tipo de cada atributo, el conjunto completo tiene características que condicionan el análisis:
+\begin{itemize}
+\item \textbf{Dimensionalidad}: el número de atributos. Con muchas dimensiones aparecen los problemas que se describen al final de este capítulo.
+\item \textbf{Dispersión} (\emph{sparsity}): la proporción de valores en cero. En datos asimétricos, la mayoría de las celdas son cero, lo que permite guardarlos y procesarlos de forma eficiente.
+\item \textbf{Resolución}: el nivel de detalle con que se registran los datos. Los patrones dependen de ella: a escala de horas, la contaminación muestra el pico de la mañana; a escala de meses, solo la temporada de ozono.
+\item \textbf{Tamaño}: el número de objetos determina qué algoritmos son viables y qué tan confiables son las conclusiones (capítulo~1).
+\end{itemize}
+
+\section{Tipos de conjuntos de datos}
+\subsection{Datos de registro}
+La forma más común: una colección de registros con un conjunto fijo de atributos, como la tabla de pacientes. Tres casos particulares son frecuentes:
+\begin{itemize}
+\item \textbf{Matriz de datos.} Si todos los atributos son numéricos, cada objeto es un punto en un espacio de $n$ dimensiones, y el conjunto es una matriz de $m$ filas (objetos) por $n$ columnas (atributos).
+\item \textbf{Datos de documentos.} Cada documento se representa como un vector de términos: cada componente es el número de veces que aparece una palabra. La matriz resultante es muy dispersa.
+\item \textbf{Datos de transacciones.} Cada transacción es un conjunto de artículos, como los productos de un ticket. Se representa con una matriz binaria asimétrica.
+\end{itemize}
+
+\cod{05_documentos}{Matriz documento-término de cuatro titulares (se muestran 9 de los 16 términos).}
+
+Con solo cuatro titulares cortos, dos terceras partes de la matriz son ceros. Con miles de documentos y un vocabulario de decenas de miles de palabras, la proporción de ceros supera fácilmente el 99\,\%, y por eso scikit-learn devuelve una matriz dispersa que solo almacena los valores distintos de cero.
+
+\cod{05_transacciones}{Tickets de compra convertidos en una matriz binaria.}
+
+\subsection{Grafos}
+Cuando las relaciones entre objetos son parte de la información, los datos se representan como un grafo: nodos y aristas. Ejemplos: páginas web y sus enlaces, usuarios de una red social y quién sigue a quién, estaciones del Metro y los tramos que las conectan, o átomos y enlaces en una molécula, como la del benceno (C$_6$H$_6$).
+
+\subsection{Datos ordenados}
+En otros conjuntos el orden entre los objetos es esencial:
+\begin{itemize}
+\item \textbf{Secuencias de transacciones}: las compras de un cliente a lo largo del tiempo.
+\item \textbf{Secuencias genéticas}: cadenas de nucleótidos (A, C, G, T) donde el orden lo es todo.
+\item \textbf{Series de tiempo}: mediciones en instantes sucesivos, como la afluencia diaria del Metro. Las observaciones cercanas en el tiempo suelen parecerse (autocorrelación). Se estudian a fondo en \emph{Series de Tiempo con Python}~\cite{jimenezst}.
+\item \textbf{Datos espaciales y espacio-temporales}: mediciones asociadas a una ubicación, como la temperatura promedio mensual en cada celda de una malla. Los lugares cercanos tienden a parecerse (autocorrelación espacial), lo que se estudia en el capítulo~27.
+\end{itemize}
+
+\section{La maldición de la dimensionalidad}
+Al aumentar el número de atributos, los datos ocupan una fracción cada vez menor del espacio y se vuelven dispersos. Las nociones de densidad y de distancia, en las que se apoyan el agrupamiento y la detección de atípicos, pierden significado: en muchas dimensiones, todos los puntos quedan casi a la misma distancia unos de otros.
+
+Para comprobarlo generamos 500 puntos al azar en un cubo de $d$ dimensiones y calculamos el contraste entre la distancia máxima y la mínima entre pares de puntos.
+
+\cod{05_dimension}{Distancias mínima y máxima entre 500 puntos aleatorios al aumentar las dimensiones.}
+
+\figura[0.65]{f05_dimension}{Contraste entre la distancia máxima y la mínima. Cuanto más bajo, más parecidas son todas las distancias.}
+
+\begin{interpretacion}En dos dimensiones, la distancia máxima es casi mil veces la mínima: hay puntos muy cercanos y muy lejanos. En 500 dimensiones, la máxima es apenas 1.25 veces la mínima (10.16 frente a 8.12): todos los puntos están igual de lejos. Un algoritmo que busca ``los vecinos más cercanos'' ya no encuentra vecinos realmente cercanos. Por eso, con muchos atributos, conviene reducir la dimensionalidad o seleccionar atributos (capítulo~13).\end{interpretacion}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Promediar identificadores, códigos postales o claves solo porque se guardaron como números.
+\item Leer códigos con ceros iniciales como enteros y perder el cero.
+\item Calcular cocientes con escalas de intervalo, como decir que 30\,°C es el triple de 10\,°C.
+\item Usar la media de un atributo ordinal sin declarar el supuesto de equidistancia.
+\item Tratar los ceros de un atributo asimétrico como coincidencias entre objetos.
+\item Tratar la hora o el mes como lineales cuando son cíclicos.
+\end{itemize}
+
+\section{Resumen}
+Un conjunto de datos describe objetos mediante atributos. El tipo de atributo depende de qué propiedades tienen sentido: distinción (nominal), orden (ordinal), diferencias (intervalo) y cocientes (razón). Esa clasificación decide qué estadísticos y transformaciones son válidos, y no siempre coincide con el tipo que guarda la computadora. Los atributos también pueden ser discretos o continuos, binarios y asimétricos. Los conjuntos de datos se caracterizan por su dimensionalidad, dispersión, resolución y tamaño, y pueden ser registros, grafos o datos ordenados. Con muchas dimensiones, las distancias se vuelven poco informativas.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Clasifique cada atributo como nominal, ordinal, de intervalo o de razón, y como discreto o continuo: (a) CURP; (b) grado de estudios; (c) año de nacimiento; (d) edad en años cumplidos; (e) tiempo de espera en urgencias; (f) estrato de la AGEB (bajo, medio bajo, medio alto, alto); (g) número de camas de un hospital; (h) temperatura corporal en °C; (i) estado civil; (j) número de línea del Metro.
+\item Un pronóstico dice que mañana la temperatura será de 30\,°C y hoy fue de 15\,°C. ¿Es correcto decir que hará el doble de calor? Calcule el cociente en kelvin.
+\item Diez alumnos califican un curso de 1 (muy malo) a 5 (excelente): 5, 4, 4, 2, 5, 3, 4, 1, 5, 4. Calcule la moda y la mediana. ¿Bajo qué supuesto tendría sentido calcular la media?
+\item Indique qué transformación es válida: (a) recodificar los tipos de sangre A, B, AB, O como 4, 3, 2, 1; (b) convertir el peso de kilogramos a libras; (c) convertir el año de nacimiento en edad; (d) elevar al cuadrado un nivel socioeconómico codificado de 1 a 4.
+\item Dos clientes no compraron 995 de los 1\,000 productos de una tienda y coincidieron en un solo producto comprado. ¿Son muy parecidos? Justifique con el concepto de atributo asimétrico.
+\item Proponga cómo representar la hora del día para que las 23:00 y la 01:00 queden cerca.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Agregue al registro de pacientes las columnas \texttt{tipo\_sangre} y \texttt{satisfaccion} (de 1 a 5). Asígneles el tipo de pandas adecuado y calcule el estadístico que tenga sentido para cada una.
+\item Lea un archivo CSV de \texttt{datos.gob.mx} con códigos postales, claves de municipio (INEGI) o CURP y verifique si pandas conserva los ceros iniciales. Corríjalo con el parámetro \texttt{dtype} de \texttt{read\_csv}.
+\item Repita el experimento de la maldición de la dimensionalidad con puntos de una distribución normal en lugar de uniforme. ¿Cambia la conclusión?
+\item Agregue diez titulares a la matriz documento-término y observe cómo cambia el porcentaje de ceros.
+\item Represente la hora del día con dos variables, $\sin(2\pi h/24)$ y $\cos(2\pi h/24)$, y verifique que las 23:00 y la 01:00 quedan a la misma distancia que la 01:00 y las 03:00.
+\end{enumerate}
+\material{05\_objetos\_atributos\_y\_tipos\_de\_datos.ipynb}

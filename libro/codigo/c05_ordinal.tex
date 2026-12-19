@@ -1,0 +1,11 @@
+\begin{codigo}
+dolor = pd.Series(["leve", "leve", "moderado", "intenso", "intenso"])
+for nombre, codigo in {"1-2-3": {"leve": 1, "moderado": 2, "intenso": 3},
+                       "1-2-10": {"leve": 1, "moderado": 2, "intenso": 10}}.items():
+    v = dolor.map(codigo)
+    print(f"Codificación {nombre}: media = {v.mean():.1f}   mediana = {v.median():.0f}")
+\end{codigo}
+\begin{salida}
+Codificación 1-2-3: media = 2.0   mediana = 2
+Codificación 1-2-10: media = 4.8   mediana = 2
+\end{salida}

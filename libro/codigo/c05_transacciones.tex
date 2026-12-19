@@ -1,0 +1,16 @@
+\begin{codigo}
+from sklearn.preprocessing import MultiLabelBinarizer
+
+tickets = [["pan", "leche"], ["pan", "pañales", "cerveza", "huevo"],
+           ["leche", "pañales", "cerveza", "refresco"]]
+mlb = MultiLabelBinarizer()
+binaria = pd.DataFrame(mlb.fit_transform(tickets), columns=mlb.classes_,
+                       index=["t1", "t2", "t3"])
+print(binaria)
+\end{codigo}
+\begin{salida}
+    cerveza  huevo  leche  pan  pañales  refresco
+t1        0      0      1    1        0         0
+t2        1      1      0    1        1         0
+t3        1      0      1    0        1         1
+\end{salida}

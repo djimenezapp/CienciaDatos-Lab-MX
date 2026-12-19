@@ -1,0 +1,17 @@
+\begin{codigo}
+print("Nominal  (sexo)   -> moda:", pacientes["sexo"].mode()[0],
+      "| conteos:", pacientes["sexo"].value_counts().to_dict())
+codigos = pacientes["dolor"].cat.codes
+print("Ordinal  (dolor)  -> mediana:", pacientes["dolor"].cat.categories[int(codigos.median())],
+      "| máximo:", pacientes["dolor"].max())
+dias = (pacientes["fecha_ingreso"] - pacientes["fecha_ingreso"].min()).dt.days
+print("Intervalo (fecha) -> días desde el primer ingreso:", dias.tolist())
+print("Razón    (peso)   -> media:", pacientes["peso_kg"].mean().round(1),
+      "| cociente máx/mín:", round(pacientes["peso_kg"].max() / pacientes["peso_kg"].min(), 2))
+\end{codigo}
+\begin{salida}
+Nominal  (sexo)   -> moda: M | conteos: {'M': 3, 'H': 2}
+Ordinal  (dolor)  -> mediana: moderado | máximo: intenso
+Intervalo (fecha) -> días desde el primer ingreso: [0, 3, 21, 39, 48]
+Razón    (peso)   -> media: 72.5 | cociente máx/mín: 1.55
+\end{salida}

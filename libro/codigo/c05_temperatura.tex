@@ -1,0 +1,15 @@
+\begin{codigo}
+c = np.array([10.0, 20.0])
+f = c * 9 / 5 + 32
+k = c + 273.15
+print(f"Celsius:    {c}  cociente = {c[1] / c[0]:.3f}")
+print(f"Fahrenheit: {f}  cociente = {f[1] / f[0]:.3f}")
+print(f"Kelvin:     {k}  cociente = {k[1] / k[0]:.3f}")
+print("Diferencias:", c[1] - c[0], "°C =", f[1] - f[0], "°F =", k[1] - k[0], "K")
+\end{codigo}
+\begin{salida}
+Celsius:    [10. 20.]  cociente = 2.000
+Fahrenheit: [50. 68.]  cociente = 1.360
+Kelvin:     [283.15 293.15]  cociente = 1.035
+Diferencias: 10.0 °C = 18.0 °F = 10.0 K
+\end{salida}

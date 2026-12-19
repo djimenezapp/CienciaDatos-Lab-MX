@@ -1,0 +1,41 @@
+\begin{codigo}
+import numpy as np
+import pandas as pd
+
+pacientes = pd.DataFrame({
+    "id": [101, 102, 103, 104, 105],
+    "sexo": ["M", "H", "M", "M", "H"],
+    "codigo_postal": [7738, 9800, 6700, 7738, 4510],
+    "dolor": ["leve", "leve", "moderado", "intenso", "intenso"],
+    "fecha_ingreso": ["2026-01-12", "2026-01-15", "2026-02-02", "2026-02-20", "2026-03-01"],
+    "temperatura_c": [36.8, 38.5, 37.2, 39.1, 36.5],
+    "peso_kg": [62.0, 81.5, 70.2, 58.4, 90.3],
+    "visitas": [1, 3, 0, 2, 5],
+})
+print(pacientes)
+print(pacientes.dtypes)
+\end{codigo}
+\begin{salida}
+    id sexo  codigo_postal     dolor fecha_ingreso  temperatura_c  peso_kg  \
+0  101    M           7738      leve    2026-01-12           36.8     62.0   
+1  102    H           9800      leve    2026-01-15           38.5     81.5   
+2  103    M           6700  moderado    2026-02-02           37.2     70.2   
+3  104    M           7738   intenso    2026-02-20           39.1     58.4   
+4  105    H           4510   intenso    2026-03-01           36.5     90.3   
+
+   visitas  
+0        1  
+1        3  
+2        0  
+3        2  
+4        5  
+id                 int64
+sexo                 str
+codigo_postal      int64
+dolor                str
+fecha_ingreso        str
+temperatura_c    float64
+peso_kg          float64
+visitas            int64
+dtype: object
+\end{salida}

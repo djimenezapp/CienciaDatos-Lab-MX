@@ -1,0 +1,21 @@
+\begin{codigo}
+from scipy.spatial.distance import pdist
+
+rng = np.random.default_rng(5)
+filas = []
+for d in [2, 5, 10, 50, 100, 500]:
+    dist = pdist(rng.random((500, d)))
+    filas.append({"dimensiones": d, "dist_min": dist.min(), "dist_max": dist.max(),
+                  "contraste": np.log10((dist.max() - dist.min()) / dist.min())})
+dimension = pd.DataFrame(filas)
+print(dimension.round(3).to_string(index=False))
+\end{codigo}
+\begin{salida}
+ dimensiones  dist_min  dist_max  contraste
+           2     0.001     1.374      2.993
+           5     0.060     1.842      1.475
+          10     0.284     2.282      0.848
+          50     1.684     3.887      0.117
+         100     2.970     5.132     -0.138
+         500     8.116    10.159     -0.599
+\end{salida}

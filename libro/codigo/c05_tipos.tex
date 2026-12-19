@@ -1,0 +1,25 @@
+\begin{codigo}
+from pandas.api.types import CategoricalDtype
+
+orden_dolor = CategoricalDtype(["leve", "moderado", "intenso"], ordered=True)
+pacientes = pacientes.astype({"id": "string", "codigo_postal": "string",
+                              "sexo": "category", "dolor": orden_dolor})
+pacientes["codigo_postal"] = pacientes["codigo_postal"].str.zfill(5)   # recupera el cero inicial
+pacientes["fecha_ingreso"] = pd.to_datetime(pacientes["fecha_ingreso"])
+print(pacientes.dtypes)
+print("Códigos postales:", pacientes["codigo_postal"].tolist())
+print("Pacientes con dolor mayor que leve:", (pacientes["dolor"] > "leve").sum())
+\end{codigo}
+\begin{salida}
+id                       string
+sexo                   category
+codigo_postal            string
+dolor                  category
+fecha_ingreso    datetime64[us]
+temperatura_c           float64
+peso_kg                 float64
+visitas                   int64
+dtype: object
+Códigos postales: ['07738', '09800', '06700', '07738', '04510']
+Pacientes con dolor mayor que leve: 3
+\end{salida}

@@ -10,6 +10,7 @@ Libro y manual del alumno del curso *Introducción a la Ciencia de Datos* del Ce
 
 - 📘 [Libro completo](pdf/Ciencia_de_Datos_con_Python.pdf)
 - [Capítulo 1. Introducción a la ciencia de datos](pdf/Capitulo_01_Introduccion_a_la_ciencia_de_datos.pdf)
+- [Capítulo 5. Objetos, atributos y tipos de datos](pdf/Capitulo_05_Objetos_atributos_y_tipos_de_datos.pdf)
 - [Capítulo 21. Segmentación y detección de patrones](pdf/Capitulo_21_Segmentacion_y_deteccion_de_patrones.pdf)
 - [Capítulo 22. Redes neuronales y aprendizaje profundo aplicado](pdf/Capitulo_22_Redes_neuronales_y_aprendizaje_profundo_aplicado.pdf)
 - [Capítulo 24. MLOps: ciclo de vida de los modelos](pdf/Capitulo_24_MLOps_ciclo_de_vida_de_los_modelos.pdf)
@@ -29,7 +30,7 @@ GitHub muestra los PDF en el navegador y permite descargarlos.
 | 3 | Del problema a la pregunta analítica: indicadores, experimentos y ética | Avanzado T1 | Plan | |
 | 4 | Python para ciencia de datos: entorno, NumPy y pandas | | Plan | |
 | | **Parte II. Conociendo los datos** | | | |
-| 5 | Objetos, atributos y tipos de datos | U2 | Plan | |
+| 5 | Objetos, atributos y tipos de datos | U2 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/05_objetos_atributos_y_tipos_de_datos.ipynb) |
 | 6 | Estadística descriptiva | U2 | Plan | |
 | 7 | Visualización de datos | U2 | Plan | |
 | 8 | Medidas de similitud y distancia | U2 | Plan | |

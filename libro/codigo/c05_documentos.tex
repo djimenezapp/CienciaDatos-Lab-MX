@@ -1,0 +1,21 @@
+\begin{codigo}
+from sklearn.feature_extraction.text import CountVectorizer
+
+textos = ["el metro de la ciudad presenta retrasos en la línea tres",
+          "la calidad del aire en la ciudad empeora por la mañana",
+          "nuevo tramo de la línea doce del metro",
+          "aumenta el ozono y la calidad del aire es mala"]
+cv = CountVectorizer(stop_words=["el", "la", "de", "en", "del", "por", "y", "es"])
+M = cv.fit_transform(textos)
+dt = pd.DataFrame(M.toarray(), columns=cv.get_feature_names_out())
+print(dt.iloc[:, :9])
+print("Términos:", M.shape[1], "  celdas en cero:", f"{100 * (1 - M.nnz / np.prod(M.shape)):.1f} %")
+\end{codigo}
+\begin{salida}
+   aire  aumenta  calidad  ciudad  doce  empeora  línea  mala  mañana
+0     0        0        0       1     0        0      1     0       0
+1     1        0        1       1     0        1      0     0       1
+2     0        0        0       0     1        0      1     0       0
+3     1        1        1       0     0        0      0     1       0
+Términos: 16   celdas en cero: 67.2 %
+\end{salida}
