@@ -1,0 +1,159 @@
+\chapter{Segmentación y detección de patrones}
+\begin{objetivos}
+\item Distinguir el aprendizaje no supervisado del supervisado y reconocer cuándo conviene usarlo en un proyecto.
+\item Segmentar observaciones con K-Means, agrupamiento jerárquico y DBSCAN, y elegir el número de grupos con el codo y la silueta.
+\item Interpretar los segmentos en términos de negocio a partir de sus perfiles.
+\item Calcular soporte, confianza y \emph{lift} de reglas de asociación.
+\item Detectar observaciones anómalas con Isolation Forest y LOF, y valorar su efecto en la segmentación.
+\end{objetivos}
+
+\section{Datos sin etiqueta}
+En los capítulos anteriores cada observación tenía una respuesta conocida: un precio, una clase, un abandono. Muchas veces no la hay. Una cadena de tiendas tiene el historial de compras de sus clientes, pero nadie los clasificó de antemano; un banco registra millones de transacciones y solo unas cuantas se confirmaron como fraude. El \emph{aprendizaje no supervisado} busca estructura en esos datos: grupos de observaciones parecidas, combinaciones que ocurren juntas u observaciones que no se parecen a ninguna otra.
+
+\begin{table}[htbp]\centering\small
+\caption{Tareas no supervisadas y preguntas de negocio que responden.}
+\begin{tabularx}{\linewidth}{lYY}\toprule
+Tarea & Pregunta & Técnicas\\\midrule
+Segmentación & ¿Qué tipos de clientes, pacientes o zonas existen? & K-Means, jerárquico, DBSCAN\\
+Asociación & ¿Qué productos o eventos ocurren juntos? & Apriori, FP-Growth\\
+Anomalías & ¿Qué registros no se comportan como los demás? & Isolation Forest, LOF\\
+Reducción & ¿Cómo ver datos de muchas dimensiones? & PCA, t-SNE\\\bottomrule
+\end{tabularx}\end{table}
+
+Sin una respuesta conocida no hay una métrica de exactitud. La calidad de una segmentación se juzga con criterios internos (compacidad y separación de los grupos), con su estabilidad ante cambios en los datos y, sobre todo, con su utilidad: un segmento vale si sugiere una acción distinta a la de los demás. Los fundamentos matemáticos de estos algoritmos se desarrollan en \emph{Machine Learning con Python}~\cite{jimenezml} y en Tan \textit{et al.}~\cite{tan}; aquí nos centramos en su uso dentro de un proyecto.
+
+\section{El caso: clientes de una cadena de tiendas}
+Simulamos 550 clientes descritos con tres variables RFM: \emph{recencia} (días desde la última compra), \emph{frecuencia} (compras al año) y \emph{monto} (gasto anual en miles de pesos). Los datos se generaron a partir de cuatro grupos (frecuentes, ocasionales, de grandes compras y en riesgo) más tres clientes extremos, como mayoristas que compran con tarjeta de cliente. En un proyecto real no conoceríamos los grupos; aquí los guardamos para evaluar qué tan bien los recuperan los algoritmos.
+
+\cod{21_datos}{Clientes simulados con variables RFM.}
+
+Las tres variables tienen escalas muy distintas: la recencia llega a cientos de días y la frecuencia rara vez pasa de 50. Como los algoritmos de esta sección usan distancias, primero se \emph{estandarizan} para que ninguna domine por su escala (capítulo~14).
+
+\section{K-Means}
+K-Means divide los datos en $k$ grupos y representa cada uno con su centroide. Alterna dos pasos hasta que las asignaciones dejan de cambiar: asignar cada punto al centroide más cercano y recalcular cada centroide como la media de sus puntos. Busca minimizar la suma de distancias al cuadrado de cada punto a su centroide, llamada \emph{inercia} o SSE.
+
+\begin{amano}
+Seis clientes tienen estas frecuencias de compra: 2, 4, 5, 10, 11 y 13. Se buscan $k=2$ grupos con centroides iniciales $c_1=2$ y $c_2=5$.
+\begin{enumerate}
+\item \textbf{Asignación.} El 2 queda con $c_1$. El 4 está a 2 de $c_1$ y a 1 de $c_2$, así que va con $c_2$; lo mismo ocurre con 5, 10, 11 y 13.
+\item \textbf{Actualización.} $c_1=2$ y $c_2=(4+5+10+11+13)/5=8.6$.
+\item \textbf{Asignación.} Ahora el 4 está a 2 de $c_1$ y a 4.6 de $c_2$; el 5, a 3 y a 3.6. Ambos pasan a $c_1$.
+\item \textbf{Actualización.} $c_1=(2+4+5)/3=3.67$ y $c_2=(10+11+13)/3=11.33$.
+\item Una nueva asignación no cambia nada: el algoritmo convergió a los grupos $\{2,4,5\}$ y $\{10,11,13\}$.
+\end{enumerate}
+La inercia final es $(2-3.67)^2+(4-3.67)^2+(5-3.67)^2+(10-11.33)^2+(11-11.33)^2+(13-11.33)^2=9.33$. Con una mala inicialización, el algoritmo puede quedarse en una solución peor; por eso se ejecuta varias veces (\texttt{n\_init}) y se conserva la de menor inercia.
+\end{amano}
+
+\subsection{¿Cuántos grupos?}
+La inercia siempre disminuye al aumentar $k$, así que no sirve por sí sola para elegirlo. Se usan dos criterios complementarios:
+\begin{itemize}
+\item \textbf{Método del codo.} Se grafica la inercia contra $k$ y se busca el punto donde la mejora deja de ser grande.
+\item \textbf{Coeficiente de silueta.} Para cada punto compara la distancia media a su propio grupo ($a$) con la del grupo vecino más cercano ($b$): $s=(b-a)/\max(a,b)$. Vale cerca de 1 si el punto está bien ubicado, cerca de 0 si está en una frontera y es negativo si parece pertenecer a otro grupo.
+\end{itemize}
+
+\cod{21_kmeans_k}{Inercia y silueta para $k$ entre 2 y 8.}
+
+\figura{f21_codo}{Criterios para elegir $k$. El codo no es nítido; la silueta es máxima en $k=5$.}
+
+La silueta favorece $k=5$, aunque los datos se generaron con cuatro grupos más tres extremos. Esa discrepancia es una pista: algo en los datos está formando un grupo propio.
+
+\subsection{Perfiles de los segmentos}
+Un segmento se entiende por su perfil: la mediana (más robusta que la media) de cada variable y su tamaño.
+
+\cod{21_perfiles}{Perfil de cada segmento con $k=4$ y comparación con los grupos simulados.}
+
+El segmento 3 tiene solo tres clientes: los extremos. Como K-Means minimiza distancias al cuadrado, tres puntos muy alejados ``compran'' un centroide para ellos solos, y el precio lo paga el grupo de grandes compras, que queda absorbido por los ocasionales. Los otros segmentos sí tienen lectura de negocio: el 2 son clientes frecuentes y recientes (fidelizar), y el 0 lleva unos 200 días sin comprar (recuperar).
+
+\begin{interpretacion}Los valores atípicos no solo afectan medias y regresiones: también capturan centroides. Antes de segmentar conviene detectarlos y decidir qué hacer con ellos, como se hace en la sección~\ref{sec:anom}.\end{interpretacion}
+
+\section{Agrupamiento jerárquico y DBSCAN}
+El \emph{agrupamiento jerárquico aglomerativo} parte de cada punto como un grupo y une, paso a paso, los dos grupos más cercanos. El criterio de Ward une los que menos aumentan la varianza interna. El resultado es un dendrograma que se puede cortar a la altura deseada.
+
+\cod{21_jerarquico}{Comparación entre K-Means y Ward con el índice de Rand ajustado (ARI).}
+
+El índice de Rand ajustado (ARI) mide el acuerdo entre dos particiones: vale 1 si coinciden y cerca de 0 si el acuerdo es el que daría el azar. Ward y K-Means coinciden casi por completo (0.908), y ambos recuperan los grupos simulados solo de forma parcial (0.633).
+
+DBSCAN sigue otra lógica: un grupo es una región densa. Un punto es \emph{núcleo} si tiene al menos \texttt{min\_samples} vecinos a una distancia menor que \texttt{eps}; los grupos se forman encadenando núcleos, y los puntos que no alcanzan ninguna región densa se marcan como \emph{ruido}. No requiere fijar $k$, pero sí \texttt{eps}, que suele elegirse mirando la distribución de la distancia al $k$-ésimo vecino.
+
+\cod{21_dbscan}{DBSCAN: número de clústeres y puntos de ruido.}
+
+Con \texttt{eps} = 0.6, DBSCAN forma un solo grupo: los cuatro tipos de cliente se tocan entre sí y la densidad los encadena. En cambio, marca como ruido a siete clientes, entre ellos los tres extremos. En este conjunto, DBSCAN es más útil como detector de anomalías que como segmentador.
+
+\subsection{Ver los grupos: PCA}
+Con tres variables aún se puede graficar, pero con diez o cincuenta no. El análisis de componentes principales (PCA) proyecta los datos en las direcciones de mayor varianza. Aquí dos componentes conservan el 87.1\,\% de la varianza.
+
+\cod{21_pca}{Varianza explicada por los dos primeros componentes.}
+
+\figura{f21_pca}{Segmentos de K-Means (izquierda) y puntos de ruido de DBSCAN (derecha) en el plano de los dos primeros componentes.}
+
+\section{Reglas de asociación}
+El análisis de la canasta de compra busca reglas del tipo $X\Rightarrow Y$: quien compra $X$ suele comprar $Y$. Se evalúan con tres medidas:
+\[
+\text{soporte}(X\Rightarrow Y)=P(X\cap Y),\qquad
+\text{confianza}=\frac{P(X\cap Y)}{P(X)},\qquad
+\text{lift}=\frac{\text{confianza}}{P(Y)}.
+\]
+Un lift mayor que 1 indica que $X$ e $Y$ aparecen juntos más de lo que se esperaría si fueran independientes; menor que 1, que se evitan.
+
+\begin{amano}
+Cinco tickets: \{pan, leche\}, \{pan, pañales, cerveza, huevo\}, \{leche, pañales, cerveza, refresco\}, \{pan, leche, pañales, cerveza\} y \{pan, leche, pañales, refresco\}.
+\begin{itemize}
+\item Pañales y cerveza aparecen juntos en 3 tickets: soporte $=3/5=0.6$.
+\item Pañales aparece en 4 tickets: confianza(pañales $\Rightarrow$ cerveza) $=0.6/0.8=0.75$.
+\item Cerveza aparece en 3 tickets: $P(\text{cerveza})=0.6$ y lift $=0.75/0.6=1.25$.
+\item En sentido contrario, confianza(cerveza $\Rightarrow$ pañales) $=0.6/0.6=1$: todos los que compraron cerveza compraron pañales. El lift es el mismo, 1.25, porque es simétrico.
+\end{itemize}
+\end{amano}
+
+\cod{21_asociacion}{Las seis reglas con mayor lift y soporte mínimo de 0.4.}
+
+Con millones de tickets no es posible revisar todas las combinaciones. El algoritmo Apriori aprovecha que si un conjunto no es frecuente, ninguno que lo contenga lo será, y poda la búsqueda. En la práctica, conviene exigir un soporte mínimo para no promover reglas basadas en tres tickets, aunque tengan un lift alto.
+
+\section{Detección de anomalías}\label{sec:anom}
+Una anomalía es una observación que difiere mucho del resto. Puede ser un error de captura, un fraude o un cliente valioso y poco común; el algoritmo la señala, pero la interpretación es del analista.
+\begin{itemize}
+\item \textbf{Isolation Forest} construye árboles con cortes aleatorios. Un punto aislado se separa con pocos cortes, así que la profundidad media necesaria para aislarlo sirve como puntaje de anomalía.
+\item \textbf{LOF} (\emph{Local Outlier Factor}) compara la densidad alrededor de un punto con la de sus vecinos. Detecta puntos que están en una zona menos densa que su vecindario, aunque no estén lejos del centro global.
+\end{itemize}
+
+\cod{21_anomalias}{Isolation Forest y LOF con 2\,\% de contaminación.}
+
+Ambos métodos marcan 12 clientes y coinciden en cinco. Isolation Forest encuentra a los tres extremos, y también a clientes legítimos de grandes compras con montos altos. La decisión de excluirlos del análisis depende de la pregunta: para diseñar campañas masivas conviene apartarlos; para un programa de clientes clave, son justo los que interesan.
+
+Retiramos los registros marcados por Isolation Forest y repetimos la segmentación.
+
+\cod{21_limpio}{K-Means con $k=4$ después de retirar las anomalías.}
+
+\begin{interpretacion}Sin las anomalías, aparecen los cuatro perfiles: en riesgo (194 días sin comprar), frecuentes (40 compras al año), ocasionales y de grandes compras (46\,300 pesos al año con pocas visitas). El acuerdo con los grupos simulados sube de 0.633 a 0.827. Cada perfil sugiere una acción distinta: recuperar, fidelizar, aumentar la frecuencia y atender con un ejecutivo. Ese es el criterio final de una buena segmentación.\end{interpretacion}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Segmentar sin estandarizar variables con escalas distintas.
+\item Elegir $k$ solo con la inercia, que siempre baja al aumentar los grupos.
+\item Interpretar los segmentos con la media cuando hay valores extremos; la mediana es más robusta.
+\item Dejar que unos cuantos atípicos capturen un centroide.
+\item Presentar reglas de asociación con lift alto pero con soporte insignificante.
+\item Tratar toda anomalía como error: puede ser el cliente más valioso o el caso que justifica el proyecto.
+\end{itemize}
+
+\section{Resumen}
+El aprendizaje no supervisado busca estructura en datos sin etiqueta. K-Means es rápido y fácil de interpretar, pero es sensible a la escala y a los atípicos; el codo y la silueta orientan la elección de $k$. El agrupamiento jerárquico ofrece una jerarquía completa, y DBSCAN encuentra regiones densas y marca el ruido. Las reglas de asociación cuantifican qué ocurre junto mediante soporte, confianza y lift. Isolation Forest y LOF detectan anomalías, y detectarlas antes de segmentar puede cambiar por completo los resultados.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Aplique K-Means con $k=2$ a los valores 1, 2, 6, 7, 8 y 15 con centroides iniciales 1 y 2. Muestre cada iteración y calcule la inercia final.
+\item Un punto tiene distancia media 1.2 a su grupo y 3.0 al grupo vecino. Calcule su silueta. ¿Qué indica?
+\item Con los cinco tickets de la sección de reglas de asociación, calcule soporte, confianza y lift de pan $\Rightarrow$ leche. Interprete el lift.
+\item Una regla tiene confianza 0.9 y su consecuente aparece en 95\,\% de los tickets. ¿Es una regla útil? Justifique con el lift.
+\item Proponga una acción comercial para cada uno de los cuatro segmentos finales del caso.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Repita la segmentación con $k=3$ y $k=5$, con y sin anomalías. ¿Qué segmento se divide o se fusiona?
+\item Cambie \texttt{eps} de DBSCAN a 0.3 y 0.4. ¿Cuántos clústeres y puntos de ruido obtiene?
+\item Segmente sin estandarizar las variables. ¿Qué variable domina y cómo cambian los perfiles?
+\item Dibuje el dendrograma de Ward con \texttt{scipy.cluster.hierarchy} para una muestra de 50 clientes.
+\item Aplique Isolation Forest con contaminación de 1\,\% y 5\,\% y compare los clientes marcados.
+\end{enumerate}
+\material{21\_segmentacion\_y\_deteccion\_de\_patrones.ipynb}

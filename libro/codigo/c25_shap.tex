@@ -1,0 +1,21 @@
+\begin{codigo}
+import shap
+
+explicador = shap.TreeExplainer(rf)
+sv = explicador(X_te).values[:, :, 1]          # contribuciones hacia "maligno"
+base = explicador.expected_value[1]
+contrib = pd.Series(sv[i], index=X.columns).sort_values(key=np.abs, ascending=False)
+print(f"Valor base (promedio del modelo): {base:.3f}")
+print(contrib.head(6).round(3).to_string())
+print(f"Base + suma de contribuciones = {base + sv[i].sum():.3f}  (predicción {prob[i]:.3f})")
+\end{codigo}
+\begin{salida}
+Valor base (promedio del modelo): 0.373
+worst perimeter    0.115
+worst area         0.112
+worst radius       0.112
+worst concavity   -0.059
+mean area          0.048
+mean perimeter     0.039
+Base + suma de contribuciones = 0.763  (predicción 0.763)
+\end{salida}

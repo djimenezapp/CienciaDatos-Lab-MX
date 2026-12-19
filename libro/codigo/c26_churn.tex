@@ -1,0 +1,11 @@
+\begin{codigo}
+clientes = pd.DataFrame({"prob_abandono": rng.beta(2.2, 3.4, 3000),
+                         "valor_mensual": rng.gamma(4, 150, 3000).round(0)})
+print(clientes.describe().round(2).loc[["mean", "50%", "max"]])
+\end{codigo}
+\begin{salida}
+      prob_abandono  valor_mensual
+mean           0.40         593.85
+50%            0.38         542.00
+max            0.97        2202.00
+\end{salida}

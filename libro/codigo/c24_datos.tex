@@ -1,0 +1,17 @@
+\begin{codigo}
+import os, warnings
+os.environ["MLFLOW_DISABLE_AGENT_HINT"] = "1"; os.environ["MLFLOW_DISABLE_TELEMETRY"] = "true"; os.environ["DO_NOT_TRACK"] = "true"
+warnings.filterwarnings("ignore")
+import numpy as np
+import pandas as pd
+from sklearn.datasets import load_diabetes
+from sklearn.model_selection import train_test_split
+
+datos = load_diabetes(as_frame=True)
+X, y = datos.data, datos.target
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+print(X_tr.shape, X_te.shape)
+\end{codigo}
+\begin{salida}
+(331, 10) (111, 10)
+\end{salida}

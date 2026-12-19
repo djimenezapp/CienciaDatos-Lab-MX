@@ -1,0 +1,19 @@
+\begin{codigo}
+from sklearn.inspection import partial_dependence
+
+pd_res = partial_dependence(rf, X_te, ["worst area"], grid_resolution=8)
+rejilla = pd_res["grid_values"][0]
+print(pd.DataFrame({"worst area": rejilla.round(0),
+                    "P(maligno) promedio": pd_res["average"][0].round(3)}).to_string(index=False))
+\end{codigo}
+\begin{salida}
+ worst area  P(maligno) promedio
+      314.0                0.311
+      555.0                0.316
+      795.0                0.379
+     1035.0                0.490
+     1275.0                0.499
+     1516.0                0.499
+     1756.0                0.499
+     1996.0                0.499
+\end{salida}

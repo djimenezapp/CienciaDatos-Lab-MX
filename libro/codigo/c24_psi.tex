@@ -1,0 +1,29 @@
+\begin{codigo}
+def psi(referencia, actual, cortes=5):
+    bordes = np.unique(np.quantile(referencia, np.linspace(0, 1, cortes + 1)))
+    bordes[0], bordes[-1] = -np.inf, np.inf
+    p = np.histogram(referencia, bordes)[0] / len(referencia)
+    q = np.histogram(actual, bordes)[0] / len(actual)
+    p, q = np.clip(p, 1e-4, None), np.clip(q, 1e-4, None)
+    return float(np.sum((q - p) * np.log(q / p)))
+
+# Ejemplo a mano: cuatro intervalos
+print("PSI del ejemplo:", round(float(np.sum((np.array([.1, .2, .3, .4]) - .25)
+                                              * np.log(np.array([.1, .2, .3, .4]) / .25))), 4))
+
+rng = np.random.default_rng(24)
+produccion = X_te.copy()
+produccion["bmi"] = produccion["bmi"] + 0.04 + rng.normal(0, 0.005, len(produccion))
+from scipy.stats import ks_2samp
+tabla = pd.DataFrame({v: {"PSI": psi(X_tr[v], produccion[v]),
+                          "p KS": ks_2samp(X_tr[v], produccion[v]).pvalue} for v in X.columns}).T
+print(tabla.sort_values("PSI", ascending=False).round(3).head(4))
+\end{codigo}
+\begin{salida}
+PSI del ejemplo: 0.2282
+       PSI   p KS
+bmi  0.458  0.000
+s6   0.110  0.242
+s4   0.102  0.906
+bp   0.077  0.262
+\end{salida}

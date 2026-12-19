@@ -10,3 +10,48 @@ Se incluyen respuestas breves de los ejercicios de la sección \emph{A mano} de 
 \item (a) Zona de riesgo: programación y dominio sin estadística. (b) Investigación tradicional: estadística y dominio sin programación. (c) Aprendizaje automático: programación y estadística sin dominio.
 \item Respuesta abierta. Debe poder responderse con los datos disponibles y su respuesta debe orientar una decisión.
 \end{enumerate}
+
+\section*{Capítulo 21}
+\begin{enumerate}
+\item Primera asignación: $\{1\}$ y $\{2,6,7,8,15\}$; centroides 1 y 7.6. Segunda: el 2 pasa al primer grupo; centroides 1.5 y 9. Tercera: sin cambios. Inercia: $0.25+0.25+9+4+1+36=50.5$. El 15 aporta 36 de esa inercia: es candidato a atípico.
+\item $s=(3.0-1.2)/3.0=0.6$. El punto está bien asignado: su grupo está mucho más cerca que el vecino.
+\item Pan aparece en 4 tickets, leche en 4 y juntos en 3. Soporte $=0.6$; confianza $=0.6/0.8=0.75$; lift $=0.75/0.8=0.94$. Como es menor que 1, comprar pan no aumenta la probabilidad de comprar leche; ambos son tan comunes que coinciden por azar.
+\item Lift $=0.9/0.95=0.95<1$. La regla no es útil: el consecuente está en casi todos los tickets, así que la confianza alta no aporta información.
+\item Respuesta abierta. Por ejemplo: en riesgo, campaña de recuperación con un incentivo; frecuentes, programa de lealtad; ocasionales, promociones para aumentar la frecuencia; grandes compras, atención de un ejecutivo de cuenta.
+\end{enumerate}
+
+\section*{Capítulo 22}
+\begin{enumerate}
+\item $z=0.2-0.8-0.3+0.5=-0.4$. Sigmoide: $\sigma(-0.4)=0.401$. ReLU: 0.
+\item $(10\cdot32+32)+(32\cdot32+32)+(32\cdot3+3)=352+1056+99=1507$ parámetros.
+\item $w_1=0.1574$, $w_2=-0.0851$, $b=0.0574$; $z=0.0446$ y $p=0.511$. La pérdida baja de 0.854 a 0.671: menos que con $\eta=0.5$, porque el paso es más corto.
+\item Con $y=0$: $-\ln(1-0.95)=3.00$ y $-\ln(1-0.55)=0.80$. Una predicción segura y equivocada se castiga casi cuatro veces más.
+\item Sin activación, cada capa calcula $W\mathbf{x}+\mathbf{b}$, y la composición de funciones lineales es lineal: $W_2(W_1\mathbf{x}+\mathbf{b}_1)+\mathbf{b}_2=(W_2W_1)\mathbf{x}+(W_2\mathbf{b}_1+\mathbf{b}_2)$.
+\end{enumerate}
+
+\section*{Capítulo 24}
+\begin{enumerate}
+\item Si las distribuciones son iguales, PSI $=0$. Con 0.4, 0.3, 0.2, 0.1: $0.1386+0+0.0405+0.0693=0.248$, un cambio moderado muy cerca del umbral de 0.25.
+\item Datos con corte trimestral $\rightarrow$ entrenamiento y experimentos $\rightarrow$ validación $\rightarrow$ registro de la nueva versión $\rightarrow$ despliegue como API que consulta la aplicación $\rightarrow$ monitoreo de entradas y de la morosidad real $\rightarrow$ nuevo ciclo al trimestre siguiente o antes si hay deriva.
+\item Versión o fecha de corte de los datos, partición y semilla, commit del código, parámetros, versiones de las bibliotecas, métricas y el modelo serializado.
+\item Deriva de datos: cambia la mezcla de pacientes que llegan (por ejemplo, más adultos mayores). Deriva de concepto: cambia la relación entre síntomas y gravedad (por ejemplo, una nueva variante de un virus).
+\item 422 (entidad no procesable). Si el modelo intentara predecir con un dato inválido, daría una respuesta sin sentido sin que nadie lo notara.
+\end{enumerate}
+
+\section*{Capítulo 25}
+\begin{enumerate}
+\item $f(0,0)=5$, $f(1,0)=7$, $f(0,1)=4$, $f(1,1)=10$. $\phi_1=\tfrac12[(7-5)+(10-4)]=4$; $\phi_2=\tfrac12[(4-5)+(10-7)]=1$. Aditividad: $5+4+1=10$.
+\item A, porque su permutación reduce el ROC-AUC en 0.15. B puede tener importancia baja si otra variable correlacionada lleva la misma información y la sustituye al permutarla.
+\item Se requiere una tasa de $0.8\times0.60=0.48$ en el grupo B: $0.48\times400=192$ aprobaciones.
+\item Respuesta abierta. Por ejemplo: ``de cada 100 tumores, el modelo parte de que unos 37 son malignos. En este paciente, el tamaño grande del tumor sube la estimación a 76; la forma menos irregular de lo habitual la baja un poco''.
+\item Respuesta abierta. Por ejemplo: el código postal o el municipio de residencia, que pueden reflejar nivel socioeconómico u origen.
+\end{enumerate}
+
+\section*{Capítulo 26}
+\begin{enumerate}
+\item Generalmente el falso negativo: una falla no anticipada detiene la línea y puede dañar el equipo. Conviene priorizar la sensibilidad, con una precisión que el equipo de mantenimiento pueda atender.
+\item Beneficio $=0.15\times576\,000=86\,400$; retorno $=(86\,400-36\,000)/36\,000=1.4$: sigue siendo rentable. Deja de serlo con una efectividad menor que $36\,000/576\,000=6.25\,\%$.
+\item Precisión $=18/50=36\,\%$; sensibilidad $=18/30=60\,\%$.
+\item Respuesta abierta. Por ejemplo: ``Uno de cada cinco pacientes está en riesgo alto y necesita cita este mes''.
+\item Respuesta abierta.
+\end{enumerate}

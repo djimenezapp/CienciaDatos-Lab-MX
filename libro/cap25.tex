@@ -1,0 +1,144 @@
+\chapter{Modelos explicables e IA responsable}
+\begin{objetivos}
+\item Distinguir entre interpretabilidad global y local, y entre modelos interpretables y explicaciones \emph{a posteriori}.
+\item Calcular e interpretar la importancia por permutación y las gráficas de dependencia parcial.
+\item Explicar una predicción individual con valores de Shapley (SHAP) y con LIME, y calcular a mano valores de Shapley en un modelo pequeño.
+\item Evaluar la estabilidad de una predicción con un análisis de sensibilidad.
+\item Reconocer riesgos de sesgo y calcular métricas básicas de equidad.
+\end{objetivos}
+
+\section{¿Por qué explicar un modelo?}
+Cada vez más decisiones importantes se apoyan en modelos: aprobar un crédito, priorizar a un paciente, seleccionar a un candidato. Cuando esos modelos son bosques aleatorios, \emph{gradient boosting} o redes neuronales, nadie puede leer directamente por qué decidieron lo que decidieron. Se han documentado casos de modelos que discriminaban sin que sus creadores lo supieran, por ejemplo, sistemas de selección de personal que penalizaban sin querer a ciertos grupos porque aprendieron de decisiones históricas sesgadas.
+
+Explicar un modelo sirve para cuatro fines:
+\begin{itemize}
+\item \textbf{Depurar}: detectar que el modelo usa una variable que no debería, como un identificador o un dato del futuro (fuga de información).
+\item \textbf{Confiar}: que el médico o el analista de crédito entiendan la recomendación antes de seguirla.
+\item \textbf{Justificar}: dar razones a la persona afectada por la decisión y cumplir regulaciones que exigen transparencia.
+\item \textbf{Aprender del dominio}: descubrir qué variables se asocian con el resultado.
+\end{itemize}
+
+\begin{table}[htbp]\centering\small
+\caption{Técnicas de interpretabilidad según su alcance.}
+\begin{tabularx}{\linewidth}{lYY}\toprule
+ & Interpretabilidad global & Interpretabilidad local\\\midrule
+Pregunta & ¿Cómo se comporta el modelo en general? & ¿Por qué decidió esto para este caso?\\
+Usos & Auditoría, validación, estrategia & Casos sensibles: créditos, diagnósticos\\
+Técnicas & Importancia por permutación, dependencia parcial, SHAP promedio & SHAP local, LIME, contrafactuales\\\bottomrule
+\end{tabularx}\end{table}
+
+Una regresión logística o un árbol poco profundo son \emph{interpretables por diseño}: sus coeficientes o reglas son la explicación. Las técnicas de este capítulo son \emph{agnósticas al modelo}: se aplican después del entrenamiento a cualquier modelo que produzca predicciones~\cite{molnar}.
+
+\section{El caso: un modelo de diagnóstico}
+Retomamos el conjunto de tumores del capítulo~22 y entrenamos un bosque aleatorio de 300 árboles. Su desempeño es excelente; la pregunta es en qué se basa.
+
+\cod{25_modelo}{Bosque aleatorio para clasificar tumores (1 = maligno).}
+
+\section{Interpretabilidad global}
+\subsection{Importancia por permutación}
+Si una variable importa, desordenar sus valores al azar debe empeorar el desempeño. La importancia por permutación mide cuánto cae la métrica (aquí, el ROC-AUC en prueba) al permutar cada variable, repitiendo varias veces para estimar la variabilidad. A diferencia de la importancia por impureza que traen los árboles, se calcula con datos no vistos y no favorece a las variables con muchos valores distintos.
+
+\cod{25_permutacion}{Seis variables más importantes según la permutación, junto con la importancia por impureza.}
+
+Las caídas son pequeñas, de menos de 0.01. No es que las variables no importen: el conjunto tiene muchas medidas del tamaño del tumor (radio, perímetro, área, en sus versiones media y peor) muy correlacionadas entre sí. Al permutar una, el modelo se apoya en las otras. La importancia por permutación subestima a las variables correlacionadas; para conclusiones sobre el dominio conviene agruparlas o permutarlas juntas.
+
+\subsection{Dependencia parcial}
+Una gráfica de dependencia parcial (PDP) muestra cómo cambia la predicción promedio cuando se fija una variable en distintos valores y se dejan las demás como están en los datos.
+
+\cod{25_pdp}{Dependencia parcial de la probabilidad de malignidad respecto al área máxima del tumor.}
+
+\figura{f25_global}{Importancia por permutación con su desviación estándar (izquierda) y dependencia parcial de \texttt{worst area} (derecha).}
+
+La probabilidad promedio sube de 0.32 a 0.49 cuando el área pasa de unos 550 a 1\,035 unidades y después se estabiliza en 0.50. El efecto no es lineal y tiene un techo: por encima de cierto tamaño, el área ya no agrega información, porque el resto de las variables decide. Una advertencia: la PDP supone que se puede cambiar una variable sin cambiar las demás, lo que con variables tan correladas genera combinaciones poco realistas (un área enorme con un radio pequeño).
+
+\section{Interpretabilidad local}
+Elegimos un paciente con una predicción no trivial, cercana a 0.75, para explicarla.
+
+\cod{25_caso}{Un caso para explicar.}
+
+\subsection{Valores de Shapley y SHAP}
+Los valores de Shapley provienen de la teoría de juegos cooperativos: reparten la ganancia de una coalición entre sus jugadores según su contribución marginal promedio en todos los órdenes posibles de incorporación. En un modelo, los jugadores son las variables y la ganancia es la diferencia entre la predicción del caso y la predicción promedio (el valor base). SHAP (\emph{SHapley Additive exPlanations}) los calcula de forma eficiente~\cite{lundberg}. Su propiedad clave es la aditividad:
+\[
+f(\mathbf{x})=\phi_0+\sum_{j=1}^{p}\phi_j,
+\]
+donde $\phi_0$ es el valor base y $\phi_j$ la contribución de la variable $j$.
+
+\begin{amano}
+Un modelo con dos variables, $f(x_1,x_2)=10+4x_1+2x_2+3x_1x_2$, se explica para el caso $(1,1)$ con referencia $(0,0)$. Las predicciones con cada coalición son $f(0,0)=10$, $f(1,0)=14$, $f(0,1)=12$ y $f(1,1)=19$.
+\begin{itemize}
+\item Contribución de $x_1$ si entra primero: $14-10=4$; si entra después de $x_2$: $19-12=7$. Promedio: $\phi_1=5.5$.
+\item Contribución de $x_2$ si entra primero: $12-10=2$; si entra después de $x_1$: $19-14=5$. Promedio: $\phi_2=3.5$.
+\item Comprobación: $10+5.5+3.5=19=f(1,1)$.
+\end{itemize}
+El efecto de la interacción ($3x_1x_2=3$) se repartió a partes iguales entre las dos variables. Con $p$ variables hay $p!$ órdenes posibles; por eso SHAP usa algoritmos especializados, como el de árboles.
+\end{amano}
+
+\cod{25_shap}{Contribuciones SHAP de las seis variables con mayor efecto en el caso.}
+
+\figura[0.8]{f25_shap}{Contribuciones SHAP del caso. Las barras rojas empujan hacia ``maligno''; las azules, hacia ``benigno''.}
+
+\begin{interpretacion}El modelo parte de 0.373, la probabilidad promedio en el entrenamiento. El perímetro, el área y el radio máximos del tumor suman unos 0.34 y llevan la predicción a 0.763; la concavidad máxima resta 0.059, porque en este paciente es menor que en un tumor maligno típico. La explicación es coherente con el conocimiento clínico: los tumores malignos tienden a ser más grandes. Si el modelo se apoyara en una variable sin sentido clínico, la explicación lo delataría.\end{interpretacion}
+
+Promediando el valor absoluto de las contribuciones en todos los pacientes se obtiene una importancia global, que en este caso coincide en las variables principales con la permutación, pero no las castiga por estar correlacionadas.
+
+\cod{25_shap_global}{Importancia global como promedio de $|\phi_j|$.}
+
+\subsection{LIME}
+LIME (\emph{Local Interpretable Model-agnostic Explanations}) explica un caso ajustando un modelo simple alrededor de él~\cite{ribeiro}: genera variaciones del registro, obtiene la predicción del modelo para cada una, pondera las variaciones según su cercanía al caso y ajusta una regresión lineal. Sus coeficientes son la explicación local, expresados como reglas sobre las variables.
+
+\cod{25_lime}{Explicación LIME del mismo caso, con cinco variables.}
+
+LIME coincide con SHAP en las tres variables principales y en su peso aproximado. No siempre ocurre: LIME depende del muestreo y del tamaño del vecindario, y dos ejecuciones pueden dar explicaciones algo distintas. SHAP tiene un fundamento teórico más sólido; LIME es más rápido y fácil de comunicar como reglas.
+
+\subsection{Análisis de sensibilidad}
+Una explicación también debe indicar si la decisión es estable. Variamos ±10\,\% cada una de las tres variables principales y observamos la predicción.
+
+\cod{25_sensibilidad}{Cambio en la probabilidad al modificar ±10\,\% las variables principales.}
+
+La probabilidad se mueve entre 0.72 y 0.77: un error de medición de 10\,\% en cualquiera de esas variables no cambia la clasificación. Si un cambio pequeño hiciera cruzar el umbral, el caso debería revisarse con más cuidado.
+
+\section{Sesgo y equidad}
+Un modelo puede ser exacto en promedio e injusto con un grupo. El sesgo puede venir de los datos (un grupo está subrepresentado o las etiquetas históricas reflejan decisiones discriminatorias), de las variables (un código postal puede funcionar como indicador de origen o de nivel socioeconómico) o del uso del modelo. Dos métricas básicas comparan grupos definidos por un atributo sensible:
+\begin{itemize}
+\item \textbf{Paridad demográfica}: la tasa de decisiones positivas debería ser similar entre grupos.
+\item \textbf{Igualdad de oportunidades}: entre quienes sí merecen la decisión positiva, la tasa de verdaderos positivos debería ser similar.
+\end{itemize}
+
+\begin{amano}
+Un modelo de crédito aprueba a 300 de 500 solicitantes del grupo A (60\,\%) y a 160 de 400 del grupo B (40\,\%). La razón de paridad es $0.40/0.60=0.67$. Una regla práctica usada en auditorías laborales considera preocupante una razón menor que 0.8. Ahora, entre los solicitantes que sí pagaron, el modelo aprobó a 270 de 300 en A (90\,\%) y a 120 de 160 en B (75\,\%). La diferencia de 15 puntos en la tasa de verdaderos positivos indica que el modelo niega más crédito a buenos pagadores del grupo B.
+\end{amano}
+
+Las métricas de equidad pueden contradecirse entre sí, y no siempre es posible cumplir todas a la vez. Elegir cuál priorizar es una decisión ética y regulatoria, no técnica, y debe documentarse. Las explicaciones de este capítulo son una herramienta para auditar, pero no sustituyen la revisión de cómo se recolectaron los datos y de quién resulta afectado.
+
+\begin{nota}Para documentar un modelo de forma responsable se usan las \emph{fichas de modelo} (\emph{model cards}): uso previsto, datos de entrenamiento, métricas por subgrupo, limitaciones conocidas y consideraciones éticas. Son el complemento natural del registro de modelos del capítulo~24.\end{nota}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Tomar la importancia de una variable como evidencia de causalidad.
+\item Usar solo la importancia por impureza de los árboles, que favorece variables con muchos valores distintos.
+\item Interpretar la permutación o la PDP sin considerar las correlaciones entre variables.
+\item Presentar una explicación LIME de una sola ejecución como si fuera definitiva.
+\item Suponer que quitar el atributo sensible elimina el sesgo: otras variables pueden funcionar como indicador de él.
+\end{itemize}
+
+\section{Resumen}
+La interpretabilidad global describe cómo se comporta un modelo en general; la local explica una predicción. La importancia por permutación y la dependencia parcial resumen el comportamiento global; SHAP reparte cada predicción entre las variables con una base teórica sólida, y LIME la aproxima con un modelo lineal local. El análisis de sensibilidad muestra si una decisión es estable, y las métricas de equidad revelan si el modelo trata de forma distinta a grupos de personas. Explicar no es un adorno: es parte de validar un modelo antes de usarlo para decidir.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Calcule los valores de Shapley del modelo $f(x_1,x_2)=5+2x_1-x_2+4x_1x_2$ para el caso $(1,1)$ con referencia $(0,0)$ y verifique la aditividad.
+\item Un modelo tiene ROC-AUC de 0.95. Al permutar la variable A baja a 0.80 y al permutar B, a 0.94. ¿Cuál es más importante? ¿Qué podría explicar que B tenga una importancia baja aunque sea clínicamente relevante?
+\item Con los datos del ejemplo de crédito, ¿cuántos solicitantes del grupo B tendría que aprobar el modelo para lograr una razón de paridad de 0.8?
+\item Explique a un médico, sin términos técnicos, la figura de contribuciones SHAP del paciente del caso.
+\item Dé un ejemplo de variable que podría funcionar como indicador de un atributo sensible en un modelo de crédito en México.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Elija un tumor benigno con probabilidad cercana a 0.4. ¿Qué variables lo acercan al umbral? ¿Coinciden SHAP y LIME?
+\item Ejecute LIME cinco veces con semillas distintas sobre el mismo caso. ¿Qué tan estables son las cinco variables principales?
+\item Calcule la importancia por permutación agrupando las variables de tamaño (radio, perímetro, área) y permutándolas juntas.
+\item Entrene una regresión logística con variables estandarizadas y compare sus coeficientes con la importancia SHAP global del bosque.
+\item Use \texttt{shap.plots.beeswarm} para visualizar las contribuciones de todos los pacientes e interprete el patrón de la variable más importante.
+\end{enumerate}
+\material{25\_modelos\_explicables\_e\_ia\_responsable.ipynb}

@@ -1,0 +1,19 @@
+\begin{codigo}
+limpios = clientes[~clientes.iso].copy()
+Zl = StandardScaler().fit_transform(limpios[["recencia", "frecuencia", "monto"]])
+km_l = KMeans(n_clusters=4, n_init=10, random_state=0).fit(Zl)
+limpios["segmento"] = km_l.labels_
+print(limpios.groupby("segmento")[["recencia", "frecuencia", "monto"]].median()
+      .assign(clientes=limpios.segmento.value_counts()).round(1))
+print("ARI contra los grupos simulados:",
+      round(adjusted_rand_score(limpios.grupo_real, km_l.labels_), 3))
+\end{codigo}
+\begin{salida}
+          recencia  frecuencia  monto  clientes
+segmento                                       
+0            194.0         4.0    4.5        89
+1             11.0        40.0   27.8       148
+2             57.0        11.0    8.9       235
+3             33.0         8.0   46.3        69
+ARI contra los grupos simulados: 0.827
+\end{salida}

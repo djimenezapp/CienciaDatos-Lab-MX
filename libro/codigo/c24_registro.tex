@@ -1,0 +1,12 @@
+\begin{codigo}
+mejor = runs.iloc[0]
+version = mlflow.register_model(f"runs:/{mejor.run_id}/modelo", "progresion-diabetes")
+cargado = mlflow.sklearn.load_model(f"models:/progresion-diabetes/{version.version}")
+print("Versión registrada:", version.version, " modelo:", type(cargado).__name__)
+print("Predicción para los 3 primeros pacientes de prueba:",
+      cargado.predict(X_te.iloc[:3]).round(1))
+\end{codigo}
+\begin{salida}
+Versión registrada: 1  modelo: RandomForestRegressor
+Predicción para los 3 primeros pacientes de prueba: [158.2 177.4 160.2]
+\end{salida}

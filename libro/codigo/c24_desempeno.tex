@@ -1,0 +1,11 @@
+\begin{codigo}
+pred_ok = cargado.predict(X_te)
+pred_deriva = cargado.predict(produccion)
+print(f"Predicción media sin deriva: {pred_ok.mean():.1f}   con deriva: {pred_deriva.mean():.1f}")
+print(f"RMSE sin deriva: {mean_squared_error(y_te, pred_ok) ** 0.5:.1f}   "
+      f"con deriva: {mean_squared_error(y_te, pred_deriva) ** 0.5:.1f}")
+\end{codigo}
+\begin{salida}
+Predicción media sin deriva: 149.6   con deriva: 171.3
+RMSE sin deriva: 52.4   con deriva: 61.6
+\end{salida}

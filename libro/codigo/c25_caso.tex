@@ -1,0 +1,10 @@
+\begin{codigo}
+prob = rf.predict_proba(X_te)[:, 1]
+i = int(np.argmin(np.abs(prob - 0.75)))       # un caso no trivial
+caso = X_te.iloc[[i]]
+print(f"Paciente {X_te.index[i]}: P(maligno) = {prob[i]:.3f}   diagnóstico real:",
+      "maligno" if y_te.iloc[i] == 1 else "benigno")
+\end{codigo}
+\begin{salida}
+Paciente 207: P(maligno) = 0.763   diagnóstico real: maligno
+\end{salida}

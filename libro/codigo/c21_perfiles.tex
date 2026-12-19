@@ -1,0 +1,23 @@
+\begin{codigo}
+km = KMeans(n_clusters=4, n_init=10, random_state=0).fit(Z)
+clientes["segmento"] = km.labels_
+perfil = (clientes.groupby("segmento")[["recencia", "frecuencia", "monto"]]
+          .median().assign(clientes=clientes.segmento.value_counts()))
+print(perfil.round(1))
+print(pd.crosstab(clientes.grupo_real, clientes.segmento))
+\end{codigo}
+\begin{salida}
+          recencia  frecuencia  monto  clientes
+segmento                                       
+0            198.0         4.0    4.6        96
+1             50.0        11.0   10.0       301
+2             11.0        40.0   28.1       153
+3              3.0       160.0  210.0         3
+segmento          0    1    2  3
+grupo_real                      
+atípico           0    0    0  3
+en riesgo        96   24    0  0
+frecuentes        0    1  149  0
+grandes compras   0   76    4  0
+ocasionales       0  200    0  0
+\end{salida}

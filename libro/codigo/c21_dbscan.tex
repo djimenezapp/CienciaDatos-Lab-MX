@@ -1,0 +1,21 @@
+\begin{codigo}
+from sklearn.neighbors import NearestNeighbors
+from sklearn.cluster import DBSCAN
+
+dist, _ = NearestNeighbors(n_neighbors=6).fit(Z).kneighbors(Z)
+k_dist = np.sort(dist[:, -1])
+print("Distancia al 6.º vecino, percentiles 50/90/97:",
+      np.percentile(k_dist, [50, 90, 97]).round(2))
+db = DBSCAN(eps=0.6, min_samples=6).fit(Z)
+etiquetas = pd.Series(db.labels_)
+print("Clústeres encontrados:", etiquetas[etiquetas >= 0].nunique())
+print("Puntos de ruido:", (etiquetas == -1).sum())
+print("¿Los 3 clientes extremos son ruido?",
+      bool((etiquetas.iloc[-3:] == -1).all()))
+\end{codigo}
+\begin{salida}
+Distancia al 6.º vecino, percentiles 50/90/97: [0.17 0.31 0.43]
+Clústeres encontrados: 1
+Puntos de ruido: 7
+¿Los 3 clientes extremos son ruido? True
+\end{salida}

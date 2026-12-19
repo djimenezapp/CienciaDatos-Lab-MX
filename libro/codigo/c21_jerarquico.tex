@@ -1,0 +1,14 @@
+\begin{codigo}
+from sklearn.cluster import AgglomerativeClustering
+from sklearn.metrics import adjusted_rand_score
+
+ward = AgglomerativeClustering(n_clusters=4, linkage="ward").fit(Z)
+print("Acuerdo K-Means vs. Ward (ARI):",
+      round(adjusted_rand_score(km.labels_, ward.labels_), 3))
+print("K-Means vs. grupos simulados (ARI):",
+      round(adjusted_rand_score(clientes.grupo_real, km.labels_), 3))
+\end{codigo}
+\begin{salida}
+Acuerdo K-Means vs. Ward (ARI): 0.908
+K-Means vs. grupos simulados (ARI): 0.633
+\end{salida}

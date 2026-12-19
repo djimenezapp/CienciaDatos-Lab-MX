@@ -1,0 +1,17 @@
+\begin{codigo}
+x = np.array([1.0, 2.0]); y = 1
+w = np.array([0.1, -0.2]); b = 0.0; eta = 0.5
+p = sigmoide(w @ x + b)
+print(f"Antes:   p = {p:.4f}   pérdida = {-np.log(p):.4f}")
+grad = p - y                      # derivada de la entropía cruzada respecto a z
+w = w - eta * grad * x
+b = b - eta * grad
+p = sigmoide(w @ x + b)
+print("Pesos nuevos:", w.round(4), " sesgo:", round(b, 4))
+print(f"Después: p = {p:.4f}   pérdida = {-np.log(p):.4f}")
+\end{codigo}
+\begin{salida}
+Antes:   p = 0.4256   pérdida = 0.8544
+Pesos nuevos: [0.3872 0.3744]  sesgo: 0.2872
+Después: p = 0.8059   pérdida = 0.2158
+\end{salida}

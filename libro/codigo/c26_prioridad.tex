@@ -1,0 +1,20 @@
+\begin{codigo}
+cortes = [0, 0.4, 0.7, 1]
+clientes["prioridad"] = pd.cut(clientes.prob_abandono, cortes, right=False,
+                               labels=["Baja", "Media", "Alta"])
+clientes["valor_riesgo_anual"] = clientes.prob_abandono * clientes.valor_mensual * 12
+resumen = (clientes.groupby("prioridad", observed=True)
+           .agg(clientes=("prob_abandono", "size"),
+                prob_media=("prob_abandono", "mean"),
+                valor_en_riesgo=("valor_riesgo_anual", "sum")))
+resumen["pct_clientes"] = 100 * resumen.clientes / resumen.clientes.sum()
+resumen["pct_valor"] = 100 * resumen.valor_en_riesgo / resumen.valor_en_riesgo.sum()
+print(resumen.round(1).iloc[::-1])
+\end{codigo}
+\begin{salida}
+           clientes  prob_media  valor_en_riesgo  pct_clientes  pct_valor
+prioridad                                                                
+Alta            226         0.8        1241703.4           7.5       14.6
+Media          1174         0.5        4468870.0          39.1       52.6
+Baja           1600         0.2        2778110.7          53.3       32.7
+\end{salida}

@@ -1,0 +1,33 @@
+\begin{codigo}
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.neural_network import MLPClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, recall_score, roc_auc_score
+import pandas as pd
+
+modelos = {
+    "Regresión logística": make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)),
+    "Bosque aleatorio": RandomForestClassifier(n_estimators=300, random_state=0),
+    "Red neuronal (16, 8)": make_pipeline(StandardScaler(), MLPClassifier(
+        hidden_layer_sizes=(16, 8), early_stopping=True, validation_fraction=0.15,
+        max_iter=2000, random_state=0)),
+    "Red sin escalar": MLPClassifier(hidden_layer_sizes=(16, 8), max_iter=2000, random_state=0),
+}
+filas = []
+for nombre, m in modelos.items():
+    m.fit(X_tr, y_tr)
+    prob = m.predict_proba(X_te)[:, 1]
+    filas.append({"modelo": nombre, "exactitud": accuracy_score(y_te, prob > 0.5),
+                  "sensibilidad": recall_score(y_te, prob > 0.5),
+                  "ROC-AUC": roc_auc_score(y_te, prob)})
+print(pd.DataFrame(filas).round(3).to_string(index=False))
+\end{codigo}
+\begin{salida}
+              modelo  exactitud  sensibilidad  ROC-AUC
+ Regresión logística      0.965         0.925    0.996
+    Bosque aleatorio      0.972         0.925    0.996
+Red neuronal (16, 8)      0.951         0.981    0.996
+     Red sin escalar      0.916         0.774    0.965
+\end{salida}

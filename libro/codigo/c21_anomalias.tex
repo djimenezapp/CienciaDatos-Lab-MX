@@ -1,0 +1,26 @@
+\begin{codigo}
+from sklearn.ensemble import IsolationForest
+from sklearn.neighbors import LocalOutlierFactor
+
+iso = IsolationForest(contamination=0.02, random_state=0).fit(Z)
+clientes["iso"] = iso.predict(Z) == -1
+clientes["lof"] = LocalOutlierFactor(n_neighbors=20, contamination=0.02).fit_predict(Z) == -1
+print(pd.crosstab(clientes.iso, clientes.lof, rownames=["Isolation Forest"], colnames=["LOF"]))
+print("Extremos detectados por Isolation Forest:", int(clientes.iso.iloc[-3:].sum()), "de 3")
+print(clientes.loc[clientes.iso, ["recencia", "frecuencia", "monto", "grupo_real"]]
+      .sort_values("monto", ascending=False).head(6))
+\end{codigo}
+\begin{salida}
+LOF               False  True 
+Isolation Forest              
+False               534      7
+True                  7      5
+Extremos detectados por Isolation Forest: 3 de 3
+     recencia  frecuencia  monto       grupo_real
+552       2.0         180  260.0          atípico
+550       3.0         160  210.0          atípico
+551       5.0         140  190.0          atípico
+378      34.0           7   95.7  grandes compras
+361      75.0           2   48.4  grandes compras
+452     324.0           3    8.3        en riesgo
+\end{salida}

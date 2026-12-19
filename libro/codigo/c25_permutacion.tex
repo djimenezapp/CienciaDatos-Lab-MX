@@ -1,0 +1,17 @@
+\begin{codigo}
+from sklearn.inspection import permutation_importance
+
+perm = permutation_importance(rf, X_te, y_te, scoring="roc_auc", n_repeats=20, random_state=0)
+imp = pd.DataFrame({"impureza": rf.feature_importances_,
+                    "permutación": perm.importances_mean}, index=X.columns)
+print(imp.sort_values("permutación", ascending=False).head(6).round(4))
+\end{codigo}
+\begin{salida}
+                      impureza  permutación
+worst area              0.1075       0.0084
+worst perimeter         0.1438       0.0066
+worst concave points    0.1011       0.0056
+worst radius            0.1149       0.0055
+mean concave points     0.1070       0.0023
+worst texture           0.0223       0.0014
+\end{salida}

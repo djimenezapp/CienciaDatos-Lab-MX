@@ -1,0 +1,18 @@
+\begin{codigo}
+filas = []
+for var in contrib.index[:3]:
+    for factor in (0.9, 1.1):
+        mod = caso.copy(); mod[var] *= factor
+        filas.append({"variable": var, "cambio": f"{(factor - 1) * 100:+.0f} %",
+                      "P(maligno)": rf.predict_proba(mod)[0, 1]})
+print(pd.DataFrame(filas).round(3).to_string(index=False))
+\end{codigo}
+\begin{salida}
+       variable cambio  P(maligno)
+worst perimeter  -10 %       0.717
+worst perimeter  +10 %       0.763
+     worst area  -10 %       0.757
+     worst area  +10 %       0.767
+   worst radius  -10 %       0.743
+   worst radius  +10 %       0.770
+\end{salida}

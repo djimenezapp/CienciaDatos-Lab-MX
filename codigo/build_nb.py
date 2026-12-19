@@ -1,6 +1,7 @@
 """Convierte src/chNN.py (celdas '# %%') en notebooks ejecutados y en listados LaTeX.
 Marcadores: '# %% id' -> celda del libro (id usado en \\input{codigo/cNN_id})
             '# %% [nb]' -> solo notebook (gráficas)
+            '# %% [fig]' -> se ejecuta para guardar figuras del libro; no aparece en libro ni notebook
             '# %% [md] texto' -> celda markdown"""
 import sys, re, json, pathlib, unicodedata, nbformat
 from nbclient import NotebookClient
@@ -46,13 +47,15 @@ for path in sorted(src.glob('ch*.py')) if len(sys.argv)<2 else [src/f'{a}.py' fo
         txt = ''.join(o.get('text', '') for o in cell.outputs if o.output_type == 'stream' and o.get('name') == 'stdout')
         txt += ''.join(o['data'].get('text/plain', '') + '\n' for o in cell.outputs
                        if o.output_type in ('execute_result',) )
-        if tag == '[nb]': continue
+        if tag in ('[nb]', '[fig]'): continue
         out[tag] = txt.rstrip()
         code = cell.source
         tex = '\\begin{codigo}\n' + code + '\n\\end{codigo}\n'
         if txt.strip():
             tex += '\\begin{salida}\n' + txt.rstrip() + '\n\\end{salida}\n'
         (root/'libro'/'codigo'/f'c{num}_{tag}.tex').write_text(tex)
+    figs = {idx for idx, tag in meta if tag == '[fig]'}
+    nb.cells = [c for i, c in enumerate(nb.cells) if i not in figs]
     # notebooks: limpiar salidas para entregar versión limpia + versión ejecutada
     nbformat.write(nb, root/'codigo'/'ejecutados'/f'{num}_{path.stem}.ipynb')
     slug = re.sub(r'[^a-z0-9]+', '_', unicodedata.normalize('NFKD', title.lower()).encode('ascii', 'ignore').decode()).strip('_')

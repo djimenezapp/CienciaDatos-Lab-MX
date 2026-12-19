@@ -1,0 +1,110 @@
+\chapter{Aplicaciones por sector y comunicación ejecutiva}
+\begin{objetivos}
+\item Identificar problemas, datos, técnicas y métricas típicos de la ciencia de datos en retail, salud, finanzas y manufactura.
+\item Aplicar la detección de anomalías a transacciones financieras e interpretar sus alertas.
+\item Traducir la salida de un modelo en categorías de acción y en un caso de negocio con beneficio, costo y retorno.
+\item Diseñar visualizaciones y mensajes para personas que toman decisiones.
+\end{objetivos}
+
+\section{La ciencia de datos en distintos sectores}
+Los algoritmos de este libro son los mismos en todos los sectores; lo que cambia es la pregunta, la naturaleza de los datos, el costo de equivocarse y las restricciones regulatorias. Antes de modelar conviene ubicar el problema en un mapa como el de la tabla~\ref{tab:sectores}.
+
+\begin{table}[htbp]\centering\small
+\caption{Aplicaciones representativas por sector.}\label{tab:sectores}
+\begin{tabularx}{\linewidth}{lYYYY}\toprule
+Sector & Problema & Datos & Técnicas & Reto principal\\\midrule
+Retail & Pronóstico de demanda; segmentación & Ventas por tienda y día, tickets, promociones, clima & Series de tiempo, ensambles, K-Means, reglas de asociación & Estacionalidad y productos nuevos sin historia\\
+Salud & Detección temprana; riesgo clínico; anomalías en biomarcadores & Expedientes, laboratorio, signos vitales, imágenes & Clasificación, supervivencia, redes neuronales, anomalías & Privacidad, sesgos y necesidad de explicar\\
+Finanzas & Fraude; riesgo de crédito & Transacciones, historial crediticio, dispositivos & Isolation Forest, \emph{gradient boosting}, reglas & Respuesta en milisegundos; clases muy desbalanceadas\\
+Manufactura & Mantenimiento predictivo; control de calidad & Sensores de vibración y temperatura, bitácoras, imágenes & Series de tiempo, anomalías, visión por computadora & Sincronizar sensores; pocos ejemplos de falla\\
+Sector público & Asignación de recursos; vigilancia epidemiológica & Datos abiertos, censos, registros administrativos & Análisis espacial, modelos epidemiológicos & Calidad desigual de los registros\\\bottomrule
+\end{tabularx}\end{table}
+
+Tres preguntas ayudan a trasladar un caso de un sector a otro: ¿cuánto cuesta un falso positivo frente a un falso negativo?, ¿en cuánto tiempo hay que responder?, y ¿quién tiene que entender y aceptar la decisión? En un banco, bloquear por error una tarjeta molesta al cliente, pero dejar pasar un fraude cuesta dinero; en un hospital, un falso negativo puede costar una vida. La métrica que se optimiza y el umbral de decisión deben reflejar esos costos.
+
+\section{Finanzas: transacciones atípicas}
+En fraude, las etiquetas son escasas y llegan tarde (cuando el cliente reclama). Por eso un primer filtro suele ser no supervisado: señalar las transacciones que se alejan del comportamiento habitual para que un analista las revise. Simulamos 2\,000 transacciones normales y 40 fraudulentas con tres variables: monto, hora y distancia al domicilio del cliente. Los fraudes tienden a ser de mayor monto, más lejanos y, la mitad de ellos, de madrugada.
+
+\cod{26_fraude}{Isolation Forest sobre transacciones simuladas y comparación con el fraude real.}
+
+\figura[0.75]{f26_fraude}{Transacciones por hora y monto; en rojo, las que generan alerta.}
+
+\begin{interpretacion}Las transacciones con alerta duplican el monto promedio de las demás y ocurren casi tres veces más lejos. De las 41 alertas, 20 son fraude (49\,\%) y se detecta la mitad de los fraudes. Revisar 41 transacciones para encontrar 20 fraudes es muy eficiente frente a revisar al azar, donde solo 2\,\% lo serían. Los fraudes no detectados se parecen a transacciones normales: para encontrarlos se necesitan más variables (el comercio, el dispositivo, la velocidad entre compras) y, cuando haya etiquetas suficientes, un modelo supervisado.\end{interpretacion}
+
+\section{Comunicación ejecutiva}
+Un resultado técnicamente correcto que nadie entiende no cambia ninguna decisión. Quien dirige un área no necesita la distribución de una probabilidad, sino respuestas a tres preguntas: ¿cuántos casos están en riesgo?, ¿qué tan urgente es?, y ¿dónde actuar primero? La comunicación ejecutiva traduce los resultados en esas respuestas.
+
+\subsection{El caso: riesgo de abandono de clientes}
+Una empresa de servicios entrenó un modelo de abandono (\emph{churn}). La salida es una tabla con la probabilidad de abandono y el valor mensual de cada uno de sus 3\,000 clientes.
+
+\cod{26_churn}{Salida del modelo de abandono (datos simulados).}
+
+El histograma de la izquierda de la figura~\ref{fig:ejecutivo} es correcto, pero obliga a quien lo ve a interpretar la forma de una distribución, decidir umbrales y estimar cuántos clientes hay en cada zona. El primer paso es traducir la probabilidad a categorías de acción.
+
+\cod{26_prioridad}{Clientes y valor anual en riesgo por prioridad de atención.}
+
+El \emph{valor en riesgo} de cada cliente es su probabilidad de abandono por su valor anual. Así, la prioridad combina qué tan probable es perder al cliente con cuánto vale.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figuras/f26_ejecutivo}
+\caption{El mismo resultado para dos públicos: distribución técnica (izquierda) y mensaje ejecutivo (derecha).}\label{fig:ejecutivo}
+\end{figure}
+
+\subsection{Del resultado al caso de negocio}
+Una propuesta ejecutiva termina con una acción y su retorno esperado.
+
+\begin{amano}
+Hay 120 clientes de prioridad alta con probabilidad media de abandono de 0.8 y valor mensual promedio de 500 pesos.
+\begin{itemize}
+\item Valor anual en riesgo: $120\times0.8\times500\times12=576\,000$ pesos.
+\item Una campaña de retención con contacto personalizado cuesta 300 pesos por cliente: $120\times300=36\,000$ pesos.
+\item Si la campaña evita 30\,\% de los abandonos esperados, el beneficio es $0.30\times576\,000=172\,800$ pesos.
+\item Retorno: $(172\,800-36\,000)/36\,000=3.8$; cada peso invertido regresa 3.8 pesos adicionales.
+\end{itemize}
+La efectividad de 30\,\% es un supuesto. Una propuesta honesta lo declara y, de preferencia, propone medirlo con un experimento: contactar a una parte de los clientes y comparar con un grupo de control (capítulo~3).
+\end{amano}
+
+\cod{26_campana}{Caso de negocio de la campaña para los clientes de prioridad alta.}
+
+\subsection{Principios para presentar a quien decide}
+\begin{enumerate}
+\item \textbf{Empiece por la conclusión.} El título de la gráfica es el mensaje (``226 clientes concentran el 15\,\% del valor en riesgo''), no la descripción de los ejes.
+\item \textbf{Una idea por gráfica.} Elija el tipo de gráfica que responde la pregunta: barras ordenadas para comparar categorías, líneas para tendencias.
+\item \textbf{Use el color para señalar.} Un color de alerta para lo urgente y grises para el contexto. Si todo está resaltado, nada lo está.
+\item \textbf{Hable en unidades del negocio}: clientes, pesos, días, camas, no probabilidades ni ROC-AUC.
+\item \textbf{Declare los supuestos y la incertidumbre} en lenguaje sencillo: ``si la campaña retiene a 3 de cada 10''.
+\item \textbf{Termine con una petición concreta}: qué se necesita aprobar, con qué presupuesto y en qué plazo.
+\end{enumerate}
+
+Una estructura útil para una presentación de cinco minutos es: situación (qué está pasando), complicación (por qué importa ahora), hallazgo (qué dicen los datos), recomendación (qué hacer) y siguiente paso (qué se decide hoy). Los detalles técnicos van en un anexo, listos para quien los pida.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Copiar la métrica de otro sector sin pensar en el costo de cada tipo de error.
+\item Presentar a directivos la misma gráfica que se usó para analizar.
+\item Usar títulos descriptivos (``Distribución de probabilidades'') en lugar de títulos con el mensaje.
+\item Fijar umbrales de prioridad sin considerar la capacidad operativa: no sirve marcar como urgentes a 2\,000 clientes si el equipo solo puede llamar a 200.
+\item Prometer beneficios sin declarar supuestos ni proponer cómo medirlos.
+\end{itemize}
+
+\section{Resumen}
+Los mismos métodos se aplican en retail, salud, finanzas y manufactura, pero cada sector define sus propias métricas, costos de error y restricciones. La detección de anomalías es un primer filtro eficaz cuando faltan etiquetas, como en el fraude. El valor de un modelo se materializa cuando sus resultados se traducen en categorías de acción y en un caso de negocio con supuestos explícitos, y se comunican con gráficas cuyo título es el mensaje.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Para un modelo de mantenimiento predictivo, ¿qué es más costoso, un falso positivo o un falso negativo? ¿Qué métrica priorizaría?
+\item Repita el caso de negocio del ejemplo con efectividad de 15\,\%. ¿Sigue siendo rentable la campaña? ¿A partir de qué efectividad deja de serlo?
+\item De 50 alertas de fraude, 18 son fraude real, y en el periodo hubo 30 fraudes. Calcule la precisión y la sensibilidad de las alertas.
+\item Reescriba como mensaje ejecutivo este título: ``Gráfica de barras del número de pacientes por nivel de riesgo''.
+\item Proponga una aplicación de ciencia de datos para su sector con su problema, datos, técnica, métrica y reto principal.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Cambie los cortes de prioridad a 0.3 y 0.6. ¿Cuántos clientes habría que contactar y cómo cambia el retorno?
+\item Suponga que el equipo solo puede llamar a 150 clientes. Elija a quiénes con el valor en riesgo y calcule el beneficio esperado.
+\item Agregue a las transacciones una variable de ``comercio nuevo para el cliente'' y vea si mejora la detección.
+\item Construya una lámina ejecutiva con un indicador principal, una gráfica y una recomendación para el caso de abandono.
+\item Elija un conjunto de \texttt{datos.gob.mx} y prepare dos gráficas de un mismo hallazgo: una técnica y una ejecutiva.
+\end{enumerate}
+\material{26\_aplicaciones\_por\_sector\_y\_comunicacion\_ejecutiva.ipynb}

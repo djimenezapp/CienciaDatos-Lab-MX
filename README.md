@@ -2,7 +2,7 @@
 
 **Del dato a la decisión: exploración, preprocesamiento, bodegas de datos y modelos**
 
-Daniel Jiménez Alcantar · Versión 0.1 · Diciembre de 2026
+Daniel Jiménez Alcantar · Versión 0.2 · Diciembre de 2026
 
 Libro y manual del alumno del curso *Introducción a la Ciencia de Datos* del Centro de Investigación en Computación (CIC) del IPN. Cada capítulo combina explicación conceptual, ejemplos resueltos a mano, código en Python ejecutado, interpretación de resultados y ejercicios.
 
@@ -10,18 +10,23 @@ Libro y manual del alumno del curso *Introducción a la Ciencia de Datos* del Ce
 
 - 📘 [Libro completo](pdf/Ciencia_de_Datos_con_Python.pdf)
 - [Capítulo 1. Introducción a la ciencia de datos](pdf/Capitulo_01_Introduccion_a_la_ciencia_de_datos.pdf)
+- [Capítulo 21. Segmentación y detección de patrones](pdf/Capitulo_21_Segmentacion_y_deteccion_de_patrones.pdf)
+- [Capítulo 22. Redes neuronales y aprendizaje profundo aplicado](pdf/Capitulo_22_Redes_neuronales_y_aprendizaje_profundo_aplicado.pdf)
+- [Capítulo 24. MLOps: ciclo de vida de los modelos](pdf/Capitulo_24_MLOps_ciclo_de_vida_de_los_modelos.pdf)
+- [Capítulo 25. Modelos explicables e IA responsable](pdf/Capitulo_25_Modelos_explicables_e_IA_responsable.pdf)
+- [Capítulo 26. Aplicaciones por sector y comunicación ejecutiva](pdf/Capitulo_26_Aplicaciones_por_sector_y_comunicacion_ejecutiva.pdf)
 - [Respuestas de los ejercicios a mano](pdf/Respuestas_ejercicios.pdf)
 
 GitHub muestra los PDF en el navegador y permite descargarlos.
 
 ## Contenido
 
-| Cap. | Tema | Unidad CIC | Estado | Notebook |
+| Cap. | Tema | Curso | Estado | Notebook |
 |---|---|---|---|---|
 | | **Parte I. Fundamentos de la ciencia de datos** | | | |
 | 1 | Introducción a la ciencia de datos | U1 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/01_introduccion_a_la_ciencia_de_datos.ipynb) |
-| 2 | Metodologías: CRISP-DM, ASUM-DM y marcos ágiles | U1 | Plan | |
-| 3 | Del problema a la pregunta analítica: indicadores, experimentos y ética | | Plan | |
+| 2 | Metodologías: CRISP-DM, ASUM-DM y marcos ágiles | U1, Avanzado T1 | Plan | |
+| 3 | Del problema a la pregunta analítica: indicadores, experimentos y ética | Avanzado T1 | Plan | |
 | 4 | Python para ciencia de datos: entorno, NumPy y pandas | | Plan | |
 | | **Parte II. Conociendo los datos** | | | |
 | 5 | Objetos, atributos y tipos de datos | U2 | Plan | |
@@ -32,7 +37,7 @@ GitHub muestra los PDF en el navegador y permite descargarlos.
 | 9 | Calidad de datos y panorama del preprocesamiento | U3 | Plan | |
 | 10 | Datos faltantes e imputación | U3 | Plan | |
 | 11 | Valores atípicos y registros duplicados | U3 | Plan | |
-| 12 | Integración de datos de múltiples fuentes | U3 | Plan | |
+| 12 | Integración de datos de múltiples fuentes | U3, Avanzado T2 | Plan | |
 | 13 | Reducción de datos | U3 | Plan | |
 | 14 | Transformación, discretización y pipelines | U3 | Plan | |
 | | **Parte IV. Bodegas de datos y análisis multidimensional** | | | |
@@ -42,16 +47,19 @@ GitHub muestra los PDF en el navegador y permite descargarlos.
 | 18 | Diseño e implementación: ETL y tipos de carga | U4 | Plan | |
 | | **Parte V. Del dato al modelo** | | | |
 | 19 | Modelado predictivo en un proyecto de ciencia de datos | | Plan | |
-| 20 | Ensambles y optimización supervisada | | Plan | |
-| 21 | Segmentación y detección de patrones | | Plan | |
-| 22 | Datos no estructurados: texto e imágenes | | Plan | |
+| 20 | Ensambles y optimización supervisada | Avanzado T3 | Plan | |
+| 21 | Segmentación y detección de patrones | Avanzado T4 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/21_segmentacion_y_deteccion_de_patrones.ipynb) |
+| 22 | Redes neuronales y aprendizaje profundo aplicado | Avanzado T5 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/22_redes_neuronales_y_aprendizaje_profundo_aplicado.ipynb) |
+| 23 | Datos no estructurados: texto e imágenes | Avanzado T2 | Plan | |
 | | **Parte VI. Del modelo a la decisión** | | | |
-| 23 | Comunicación y narrativa con datos | | Plan | |
-| 24 | Aplicaciones de datos con Streamlit | Proyecto | Plan | |
-| 25 | MLOps: ciclo de vida de los modelos | | Plan | |
-| 26 | Modelos explicables y ética de datos | | Plan | |
+| 24 | MLOps: ciclo de vida de los modelos | Avanzado T6 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/24_mlops_ciclo_de_vida_de_los_modelos.ipynb) |
+| 25 | Modelos explicables e IA responsable | Avanzado T7 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/25_modelos_explicables_e_ia_responsable.ipynb) |
+| 26 | Aplicaciones por sector y comunicación ejecutiva | Avanzado T8 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/26_aplicaciones_por_sector_y_comunicacion_ejecutiva.ipynb) |
 | 27 | Ciencia de datos espaciales | | Plan | |
-| 28 | Proyecto integrador | Proyecto | Plan | |
+| 28 | Aplicaciones de datos con Streamlit | Proyecto | Plan | |
+| 29 | Proyecto integrador | Proyecto | Plan | |
+
+U = unidad del curso del CIC; Avanzado T = tema del curso de aplicaciones avanzadas en ciencia de datos.
 
 El inventario del material de origen y su mapa hacia los capítulos está en [`docs/material_recuperado.md`](docs/material_recuperado.md).
 
@@ -88,6 +96,6 @@ En Overleaf basta con subir la carpeta `libro/` y compilar `main.tex` con pdfLaT
 
 ## Cómo citar
 
-> Jiménez Alcantar, D. (2026). *Ciencia de Datos con Python: del dato a la decisión* (versión 0.1). https://github.com/djimenezapp/CienciaDatos-Lab-MX
+> Jiménez Alcantar, D. (2026). *Ciencia de Datos con Python: del dato a la decisión* (versión 0.2). https://github.com/djimenezapp/CienciaDatos-Lab-MX
 
 Comentarios y correcciones: abra un *issue* en este repositorio.

@@ -1,0 +1,14 @@
+\begin{codigo}
+alta = clientes[clientes.prioridad == "Alta"]
+costo_contacto, efectividad = 300, 0.30
+beneficio = efectividad * alta.valor_riesgo_anual.sum()
+costo = costo_contacto * len(alta)
+print(f"Clientes a contactar: {len(alta)}")
+print(f"Beneficio esperado: ${beneficio:,.0f}   costo: ${costo:,.0f}")
+print(f"Retorno sobre la inversión: {(beneficio - costo) / costo:.1f}")
+\end{codigo}
+\begin{salida}
+Clientes a contactar: 226
+Beneficio esperado: $372,511   costo: $67,800
+Retorno sobre la inversión: 4.5
+\end{salida}

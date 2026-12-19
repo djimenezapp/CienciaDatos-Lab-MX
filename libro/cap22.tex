@@ -1,0 +1,154 @@
+\chapter{Redes neuronales y aprendizaje profundo aplicado}
+\begin{objetivos}
+\item Describir una neurona artificial y calcular a mano su salida con distintas funciones de activación.
+\item Explicar cómo aprende una red: función de pérdida, gradiente, retropropagación y optimizadores.
+\item Entrenar y evaluar un perceptrón multicapa con scikit-learn y su equivalente en Keras.
+\item Comparar una red neuronal con modelos clásicos y decidir cuándo conviene cada uno.
+\item Reconocer el sobreajuste y aplicar regularización, \emph{dropout} y parada temprana.
+\end{objetivos}
+
+\section{Por qué redes neuronales}
+Detrás de los traductores automáticos, el reconocimiento de voz y la lectura de imágenes médicas hay redes neuronales profundas. Su ventaja es que aprenden representaciones intermedias de los datos~\cite{goodfellow}: en una imagen, las primeras capas detectan bordes y las siguientes combinan bordes en formas. Con datos tabulares, como los de la mayoría de los proyectos de este libro, la ventaja es menor y los modelos clásicos suelen competir de tú a tú.
+
+\begin{table}[htbp]\centering\small
+\caption{Redes neuronales frente a modelos clásicos.}
+\begin{tabularx}{\linewidth}{lYY}\toprule
+Criterio & Modelos clásicos (logística, árboles, ensambles) & Redes neuronales\\\midrule
+Tipo de datos & Tabulares, pocas variables & Imágenes, texto, audio, señales; también tabulares\\
+Cantidad de datos & Funcionan con cientos de registros & Rinden mejor con miles o millones\\
+Preparación & Ingeniería manual de variables & Aprenden representaciones; exigen escalar\\
+Interpretación & Directa en modelos lineales y árboles & Requiere técnicas como SHAP (capítulo 25)\\
+Costo de cómputo & Bajo & Alto; con frecuencia necesitan GPU\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{La neurona artificial}
+Una neurona recibe un vector de entradas $\mathbf{x}$, lo combina con pesos $\mathbf{w}$ y un sesgo $b$, y aplica una función de activación $g$:
+\[
+z=\mathbf{w}^\top\mathbf{x}+b,\qquad a=g(z).
+\]
+Los pesos indican la importancia de cada entrada; el sesgo desplaza el punto donde la neurona se activa. Sin la función de activación, apilar neuronas solo produciría otra combinación lineal; la no linealidad es lo que permite a la red aprender fronteras curvas.
+
+\figura[0.9]{f22_activaciones}{Funciones de activación más usadas.}
+
+\begin{itemize}
+\item \textbf{Sigmoide}, $\sigma(z)=1/(1+e^{-z})$: comprime la salida al intervalo $(0,1)$. Se usa en la capa de salida para clasificación binaria, porque su salida se lee como probabilidad.
+\item \textbf{Tangente hiperbólica}: similar, pero en $(-1,1)$ y centrada en cero.
+\item \textbf{ReLU}, $\max(0,z)$: la más usada en capas ocultas. Es barata de calcular y no se satura para valores positivos.
+\item \textbf{Softmax}: generaliza la sigmoide a varias clases; convierte un vector en probabilidades que suman 1.
+\end{itemize}
+
+\begin{amano}
+Con $\mathbf{x}=(2,1)$, $\mathbf{w}=(0.5,-1)$ y $b=0.2$: $z=0.5(2)+(-1)(1)+0.2=0.2$. La salida es $\sigma(0.2)=1/(1+e^{-0.2})=1/1.8187=0.5498$ con sigmoide, y $\max(0,0.2)=0.2$ con ReLU.
+\end{amano}
+
+\cod{22_neurona}{La misma neurona calculada con NumPy.}
+
+\section{Redes multicapa}
+Un perceptrón multicapa (MLP) organiza las neuronas en capas densas: cada neurona de una capa se conecta con todas las de la siguiente.
+\begin{itemize}
+\item La \textbf{capa de entrada} recibe las variables: 30 en el caso de este capítulo.
+\item Las \textbf{capas ocultas} transforman progresivamente la representación.
+\item La \textbf{capa de salida} produce la predicción: una neurona sigmoide para clasificación binaria, $K$ neuronas softmax para $K$ clases o una neurona lineal para regresión.
+\end{itemize}
+Una red con capas de 30, 16, 8 y 1 neuronas tiene $30\cdot16+16=496$ parámetros en la primera conexión, $16\cdot8+8=136$ en la segunda y $8\cdot1+1=9$ en la última: 641 en total. El número de parámetros crece rápido con el ancho de las capas, y con él el riesgo de sobreajuste.
+
+\section{Cómo aprende una red}
+El entrenamiento busca los pesos que minimizan una \emph{función de pérdida}: el error cuadrático medio en regresión o la entropía cruzada en clasificación. Para una observación binaria, la entropía cruzada es $L=-[y\log p+(1-y)\log(1-p)]$, que castiga fuertemente las predicciones seguras y equivocadas.
+
+La \emph{retropropagación} aplica la regla de la cadena desde la salida hacia la entrada para obtener la derivada de la pérdida respecto a cada peso. Con ese gradiente, el descenso de gradiente mueve cada peso en la dirección que reduce la pérdida: $w\leftarrow w-\eta\,\partial L/\partial w$, donde $\eta$ es la tasa de aprendizaje.
+
+\begin{amano}
+Una neurona sigmoide con $\mathbf{x}=(1,2)$, $y=1$, $\mathbf{w}=(0.1,-0.2)$, $b=0$ y $\eta=0.5$.
+\begin{enumerate}
+\item $z=0.1-0.4=-0.3$ y $p=\sigma(-0.3)=0.4256$. La pérdida es $-\ln 0.4256=0.854$.
+\item Para la sigmoide con entropía cruzada, $\partial L/\partial z=p-y=-0.5744$. Por la regla de la cadena, $\partial L/\partial w_j=(p-y)x_j$: $-0.5744$ y $-1.1488$; y $\partial L/\partial b=-0.5744$.
+\item Actualización: $w_1=0.1+0.5(0.5744)=0.3872$, $w_2=-0.2+0.5(1.1488)=0.3744$ y $b=0.2872$.
+\item Ahora $z=0.3872+0.7488+0.2872=1.4232$ y $p=0.806$: la pérdida baja a 0.216.
+\end{enumerate}
+\end{amano}
+
+\cod{22_paso}{El mismo paso de descenso de gradiente en código.}
+
+En la práctica, los gradientes se calculan con lotes (\emph{mini-batches}) de observaciones, y una \emph{época} es una pasada completa por los datos de entrenamiento. Los optimizadores más usados son SGD, que aplica la regla anterior con una tasa fija, y Adam, que adapta la tasa de cada peso según la historia de sus gradientes y suele converger más rápido sin mucho ajuste.
+
+\section{Caso: clasificación de tumores}
+Usamos el conjunto Breast Cancer Wisconsin: 569 tumores descritos con 30 medidas de sus núcleos celulares (radio, textura, concavidad, entre otras) y su diagnóstico. Recodificamos la clase para que 1 signifique maligno, porque es el caso que interesa detectar.
+
+\cod{22_datos}{Datos y partición estratificada.}
+
+Comparamos una red de dos capas ocultas (16 y 8 neuronas, ReLU y Adam, que son los valores por omisión de scikit-learn) con una regresión logística y un bosque aleatorio. Incluimos también la misma red sin escalar las variables.
+
+\cod{22_modelos}{Red neuronal frente a modelos clásicos en el conjunto de prueba.}
+
+\begin{interpretacion}Los tres modelos bien preparados alcanzan un ROC-AUC de 0.996: con 30 variables tabulares y 426 tumores de entrenamiento, la red no supera a los modelos clásicos. Sí ofrece la sensibilidad más alta (98.1\,\%), es decir, deja escapar menos tumores malignos, aunque a costa de más falsos positivos. La red sin escalar cae a 77.4\,\% de sensibilidad: las redes son muy sensibles a la escala de las entradas, porque variables con valores grandes dominan las primeras sumas ponderadas y dificultan el descenso de gradiente.\end{interpretacion}
+
+\cod{22_parametros}{Arquitectura y número de parámetros de la red entrenada.}
+
+\section{Sobreajuste y regularización}
+Una red con suficientes parámetros puede memorizar el conjunto de entrenamiento. Las técnicas básicas para evitarlo son:
+\begin{itemize}
+\item \textbf{Regularización L2} (\texttt{alpha} en scikit-learn): penaliza los pesos grandes.
+\item \textbf{Parada temprana}: reserva una parte del entrenamiento para validación y detiene el ajuste cuando la métrica de validación deja de mejorar.
+\item \textbf{Dropout}: durante el entrenamiento apaga al azar una fracción de neuronas en cada paso, lo que impide que la red dependa de unas cuantas. Está disponible en Keras y PyTorch, no en el MLP de scikit-learn.
+\end{itemize}
+
+\cod{22_sobreajuste}{Una red de 256 × 256 neuronas (unos 74\,000 parámetros) con distintas formas de regularización.}
+
+Sin regularización, la red grande lleva la pérdida casi a cero y acierta el 100\,\% del entrenamiento: memorizó los datos. En este conjunto la exactitud en prueba apenas cambia, porque la frontera entre clases es sencilla, pero la diferencia entre entrenamiento y prueba es la señal de alerta. Con parada temprana, la red se detiene antes y obtiene la mejor exactitud en prueba.
+
+\figura{f22_curvas}{Curva de pérdida en entrenamiento y exactitud en validación de la red (16, 8). La línea punteada marca la mejor época.}
+
+\section{La misma red en Keras}
+Para redes más grandes, imágenes o texto se usan bibliotecas especializadas como TensorFlow con Keras, o PyTorch. El siguiente código reproduce la red del caso con \emph{dropout} y parada temprana. Está pensado para ejecutarse en Google Colab, que trae TensorFlow instalado; no se ejecutó en esta edición, por lo que no se muestra su salida.
+
+\begin{codigo}
+import tensorflow as tf
+from tensorflow import keras
+esc = StandardScaler().fit(X_tr)
+modelo = keras.Sequential([
+    keras.Input(shape=(30,)),
+    keras.layers.Dense(16, activation="relu"),
+    keras.layers.Dropout(0.2),
+    keras.layers.Dense(8, activation="relu"),
+    keras.layers.Dense(1, activation="sigmoid")])
+modelo.compile(optimizer="adam", loss="binary_crossentropy",
+               metrics=["accuracy"])
+parada = keras.callbacks.EarlyStopping(patience=20,
+                                       restore_best_weights=True)
+hist = modelo.fit(esc.transform(X_tr), y_tr, validation_split=0.15,
+                  epochs=500, batch_size=32, callbacks=[parada], verbose=0)
+print(modelo.evaluate(esc.transform(X_te), y_te, verbose=0))
+\end{codigo}
+
+\begin{nota}Cuándo elegir una red neuronal en un proyecto: cuando los datos son imágenes, texto, audio o series largas; cuando hay muchos datos y relaciones complejas; o cuando se puede partir de un modelo preentrenado (aprendizaje por transferencia). Con pocos datos tabulares, empiece por una regresión logística o un ensamble y use la red solo si mejora de forma clara en validación.\end{nota}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item No escalar las variables de entrada.
+\item Evaluar con los mismos datos que se usaron para la parada temprana o para elegir la arquitectura.
+\item Aumentar capas y neuronas sin comparar contra un modelo base sencillo.
+\item Confiar en la exactitud cuando las clases están desbalanceadas; en salud, la sensibilidad suele importar más.
+\item Olvidar fijar semillas: dos entrenamientos de la misma red pueden dar resultados distintos.
+\end{itemize}
+
+\section{Resumen}
+Una neurona combina sus entradas con pesos y un sesgo y aplica una activación no lineal; las redes multicapa apilan capas de neuronas para aprender relaciones complejas. El entrenamiento minimiza una función de pérdida con descenso de gradiente, y la retropropagación calcula los gradientes. En datos tabulares pequeños, una red bien preparada rinde como los modelos clásicos; su ventaja aparece con datos no estructurados y grandes volúmenes. Escalar las entradas, regularizar y vigilar la brecha entre entrenamiento y validación son prácticas indispensables.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Calcule la salida de una neurona con $\mathbf{x}=(1,-2,3)$, $\mathbf{w}=(0.2,0.4,-0.1)$ y $b=0.5$ con activación sigmoide y con ReLU.
+\item ¿Cuántos parámetros tiene una red con 10 entradas, dos capas ocultas de 32 neuronas y una salida softmax de 3 clases?
+\item Repita el paso de descenso de gradiente del ejemplo con $\eta=0.1$. ¿Cuánto baja la pérdida?
+\item Calcule la entropía cruzada de una predicción $p=0.95$ cuando $y=0$. Compárela con $p=0.55$ y explique la diferencia.
+\item Explique por qué una red sin funciones de activación equivale a un modelo lineal.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Cambie la arquitectura a una capa de 4 neuronas y a tres capas de 64. Compare exactitud, sensibilidad y número de parámetros.
+\item Entrene la red con \texttt{solver="sgd"} y tasas de aprendizaje 0.001, 0.01 y 0.1. Grafique las curvas de pérdida.
+\item Cambie el umbral de decisión de 0.5 a 0.3. ¿Cómo cambian la sensibilidad y los falsos positivos?
+\item Ejecute en Colab la versión en Keras con y sin \emph{dropout} y compare las curvas de validación.
+\item Use \texttt{MLPRegressor} en el conjunto \texttt{load\_diabetes} de scikit-learn y compárelo con una regresión lineal.
+\end{enumerate}
+\material{22\_redes\_neuronales\_y\_aprendizaje\_profundo\_aplicado.ipynb}

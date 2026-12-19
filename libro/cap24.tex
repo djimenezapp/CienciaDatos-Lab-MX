@@ -1,0 +1,125 @@
+\chapter{MLOps: ciclo de vida de los modelos}
+\begin{objetivos}
+\item Explicar qué es MLOps y por qué un modelo no genera valor mientras se queda en un notebook.
+\item Describir las etapas del ciclo de vida de un modelo y los roles que participan en él.
+\item Registrar, comparar y versionar experimentos con MLflow.
+\item Empaquetar un modelo y servirlo mediante una API con FastAPI.
+\item Medir la deriva de datos con el índice de estabilidad poblacional (PSI) y la prueba de Kolmogorov-Smirnov.
+\end{objetivos}
+
+\section{Del notebook a la operación}
+Un modelo con buen ROC-AUC en un notebook todavía no ayuda a nadie. Para generar valor tiene que poder reproducirse, ejecutarse sobre datos nuevos todos los días, integrarse con otros sistemas y vigilarse, porque el mundo cambia y el modelo envejece. Muchos proyectos de ciencia de datos fracasan en esa transición, no en el modelado.
+
+\emph{MLOps} (\emph{machine learning operations}) es el conjunto de prácticas que lleva los principios de DevOps (automatización, integración y entrega continuas, monitoreo) al aprendizaje automático~\cite{kreuzberger}. La diferencia con el software tradicional es que en un sistema de aprendizaje automático no solo cambia el código: también cambian los datos y, con ellos, el comportamiento del modelo. Por eso en MLOps se versionan datos, modelos, parámetros y métricas, además del código.
+
+\section{El ciclo de vida del modelo}
+\figura[0.85]{f24_ciclo}{Etapas del ciclo de vida de un modelo. El monitoreo alimenta un nuevo ciclo.}
+
+\begin{enumerate}
+\item \textbf{Datos y versionado.} Se obtienen y preparan los datos, y se guarda qué versión se usó (con herramientas como DVC o con fechas de corte).
+\item \textbf{Entrenamiento y experimentos.} Se prueban algoritmos e hiperparámetros, registrando cada intento.
+\item \textbf{Validación.} Se evalúa con datos no usados en el entrenamiento y contra criterios acordados con el negocio.
+\item \textbf{Registro.} El modelo aprobado se guarda con un número de versión y su estado (en pruebas, en producción, retirado).
+\item \textbf{Despliegue.} Se pone a disposición de otros sistemas: como una API, un proceso por lotes o dentro de una aplicación.
+\item \textbf{Monitoreo.} Se vigilan los datos de entrada, las predicciones y, cuando se conoce la respuesta real, el desempeño. Si se degrada, comienza un nuevo ciclo.
+\end{enumerate}
+
+Las etapas no son lineales: el monitoreo puede revelar un problema de datos que obligue a regresar a la primera. En un equipo participan varios roles: la científica de datos diseña los experimentos; el ingeniero de aprendizaje automático convierte el notebook en un \emph{pipeline} reproducible y lo despliega; el ingeniero de DevOps administra la infraestructura, y el responsable del negocio define qué significa que el modelo funcione.
+
+\begin{table}[htbp]\centering\small
+\caption{Niveles de madurez de MLOps, adaptados de la clasificación de Google Cloud.}
+\begin{tabularx}{\linewidth}{lYY}\toprule
+Nivel & Cómo se trabaja & Riesgo principal\\\midrule
+0. Manual & Notebooks, despliegue a mano, sin registro de experimentos & Nadie puede reproducir el modelo en producción\\
+1. Pipeline automatizado & Entrenamiento orquestado y reentrenamiento programado & Cambios de código sin pruebas\\
+2. CI/CD para ML & Pruebas y despliegue automáticos del pipeline y del modelo & Complejidad de la infraestructura\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Registro de experimentos con MLflow}
+Sin un registro sistemático, después de una semana de pruebas nadie recuerda qué combinación produjo el mejor resultado. MLflow es una plataforma abierta que registra, para cada ejecución (\emph{run}), los parámetros, las métricas, el modelo entrenado y otros archivos~\cite{zaharia}. Las ejecuciones se agrupan en \emph{experimentos}.
+
+Usamos el conjunto \texttt{diabetes} de scikit-learn: 442 pacientes, 10 variables clínicas estandarizadas y una medida cuantitativa de la progresión de la enfermedad un año después.
+
+\cod{24_datos}{Datos y partición en entrenamiento y prueba.}
+
+Comparamos dos regresiones Ridge y cuatro bosques aleatorios. Cada modelo se entrena dentro de un bloque \texttt{with mlflow.start\_run()}, y todo lo que se registra en él queda asociado a esa ejecución.
+
+\cod{24_tracking}{Seis ejecuciones registradas y ordenadas por RMSE.}
+
+\begin{interpretacion}El mejor modelo es un bosque de 300 árboles con profundidad máxima 3 (RMSE de 52.4 y $R^2$ de 0.504). Los bosques sin límite de profundidad son peores: con 331 pacientes, los árboles profundos sobreajustan. La diferencia con la regresión Ridge ($\alpha=0.1$) es de apenas 0.66 puntos de RMSE; en un proyecto real habría que valorar si esa mejora compensa la menor interpretabilidad.\end{interpretacion}
+
+Con la interfaz web (\texttt{mlflow ui}) estas ejecuciones se exploran, filtran y comparan con gráficas. El modelo elegido se inscribe en el \emph{registro de modelos}, que le asigna una versión. A partir de ahí, cualquier sistema puede cargarlo por su nombre y versión, sin saber en qué notebook se entrenó.
+
+\cod{24_registro}{Registro del mejor modelo y carga por nombre y versión.}
+
+\section{Empaquetar y servir el modelo}
+La forma más común de desplegar un modelo es una API web: otro sistema envía los datos de un caso y recibe la predicción. FastAPI permite declararla en pocas líneas y valida automáticamente los datos de entrada con Pydantic. El modelo se guarda junto con la lista de variables y su versión, para que la API siempre las use en el orden correcto.
+
+\cod{24_api}{API de predicción probada con el cliente de pruebas de FastAPI.}
+
+La API responde con el código 200 y la predicción, que coincide con la del modelo registrado. Cuando falta un campo, responde 422 sin llegar al modelo: la validación de entrada evita predicciones con datos incompletos. En producción, la misma aplicación se ejecuta con un servidor como Uvicorn y se empaqueta en un contenedor Docker con sus dependencias fijas, de modo que se comporte igual en cualquier servidor.
+
+\begin{nota}Para ejecutar la API fuera del notebook, guarde la aplicación en \texttt{api.py} y ejecute \texttt{uvicorn api:app --reload}. FastAPI genera documentación interactiva en \texttt{/docs}. El capítulo~28 construye una interfaz para usuarios con Streamlit sobre un modelo como este.\end{nota}
+
+\section{Monitoreo y deriva de datos}
+Un modelo aprende la relación entre variables en un periodo. Si la población cambia (\emph{deriva de datos}) o cambia la relación entre las variables y la respuesta (\emph{deriva de concepto}), sus predicciones se degradan sin que nadie lo note. La respuesta real suele llegar tarde (en el caso, un año después), así que se vigilan primero las entradas.
+
+El índice de estabilidad poblacional compara la distribución de una variable en los datos de referencia ($p_i$) y en los actuales ($q_i$), agrupadas en intervalos:
+\[
+\mathrm{PSI}=\sum_i (q_i-p_i)\ln\frac{q_i}{p_i}.
+\]
+Una regla práctica frecuente es considerar estable un PSI menor que 0.1, un cambio moderado entre 0.1 y 0.25, y un cambio importante por encima de 0.25.
+
+\begin{amano}
+Una variable se dividió en cuartiles con los datos de entrenamiento, así que $p_i=0.25$ en cada intervalo. En producción, las proporciones son 0.10, 0.20, 0.30 y 0.40.
+\begin{align*}
+\mathrm{PSI}&=(0.10-0.25)\ln\tfrac{0.10}{0.25}+(0.20-0.25)\ln\tfrac{0.20}{0.25}\\
+&\quad+(0.30-0.25)\ln\tfrac{0.30}{0.25}+(0.40-0.25)\ln\tfrac{0.40}{0.25}\\
+&=0.1374+0.0112+0.0091+0.0705=0.228.
+\end{align*}
+El cambio es moderado y cercano al límite: conviene investigarlo. Observe que cada término es positivo, porque $(q-p)$ y $\ln(q/p)$ siempre tienen el mismo signo.
+\end{amano}
+
+Simulamos que, en producción, el índice de masa corporal de los pacientes aumenta. Calculamos el PSI de cada variable y la prueba de Kolmogorov-Smirnov, que contrasta si dos muestras provienen de la misma distribución.
+
+\cod{24_psi}{PSI y prueba KS por variable; se muestran las cuatro con mayor PSI.}
+
+\figura[0.7]{f24_deriva}{Distribución de \texttt{bmi} en entrenamiento y en producción simulada.}
+
+Solo \texttt{bmi} supera el umbral (PSI de 0.458, $p<0.001$). Las demás variables tienen PSI de 0.08 a 0.11 por pura variación de muestreo, con $p$ altos en la prueba KS: con 111 pacientes, un PSI cercano a 0.1 no basta como alarma. Conviene combinar ambos indicadores y fijar umbrales con datos históricos.
+
+\cod{24_desempeno}{Efecto de la deriva en las predicciones y en el error.}
+
+\begin{interpretacion}Con la deriva, la predicción media sube 21.7 puntos y el RMSE pasa de 52.4 a 61.6. El monitoreo de entradas habría dado la alerta antes de conocer los resultados reales. Las respuestas posibles son revisar la calidad de los datos (¿cambió la forma de medir el peso?), reentrenar con datos recientes o, si la población cambió de verdad, revisar si el modelo sigue siendo válido.\end{interpretacion}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Entregar un notebook en lugar de un \emph{pipeline} reproducible con dependencias fijas.
+\item No registrar qué datos, parámetros y versión de las bibliotecas produjeron el modelo en producción.
+\item Aplicar en producción un preprocesamiento distinto al del entrenamiento; guardarlo dentro de un \texttt{Pipeline} lo evita.
+\item Desplegar sin validar los datos de entrada.
+\item No monitorear, o monitorear solo la exactitud cuando la respuesta real llega meses después.
+\item Reentrenar automáticamente sin revisar por qué se degradó el modelo.
+\end{itemize}
+
+\section{Resumen}
+MLOps aplica la automatización, el versionado y el monitoreo al ciclo de vida de los modelos. MLflow registra experimentos y versiona modelos para que cualquier resultado pueda reproducirse; FastAPI convierte un modelo en un servicio con validación de entradas, y el PSI y la prueba KS detectan cambios en los datos antes de que el desempeño se desplome. La meta es que el modelo siga siendo útil y confiable después de la primera entrega.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Calcule el PSI cuando las proporciones de referencia son 0.2, 0.3, 0.3, 0.2 y las actuales 0.2, 0.3, 0.3, 0.2. ¿Y si las actuales son 0.4, 0.3, 0.2, 0.1?
+\item Ordene las etapas del ciclo de vida para este caso: un modelo de riesgo de crédito que se reentrena cada trimestre y se consulta desde la aplicación móvil del banco.
+\item ¿Qué información mínima registraría de cada experimento para poder reproducirlo un año después?
+\item Explique la diferencia entre deriva de datos y deriva de concepto con un ejemplo de salud pública.
+\item ¿Qué código HTTP debe devolver la API si recibe una edad en texto? ¿Por qué no conviene que el modelo intente predecir?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Agregue un \texttt{GradientBoostingRegressor} con dos tasas de aprendizaje al experimento. ¿Cambia el mejor modelo?
+\item Ejecute \texttt{mlflow ui} en su computadora y compare las ejecuciones con la vista de gráficas.
+\item Agregue a la API un \emph{endpoint} \texttt{/salud} que devuelva la versión del modelo y la fecha de entrenamiento.
+\item Simule una deriva en \texttt{s5} con distintos desplazamientos y encuentre a partir de cuál el PSI supera 0.25.
+\item Reentrene el mejor modelo con datos que incluyan la deriva y registre la nueva versión en MLflow.
+\end{enumerate}
+\material{24\_mlops\_ciclo\_de\_vida\_de\_los\_modelos.ipynb}

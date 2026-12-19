@@ -1,0 +1,18 @@
+\begin{codigo}
+from sklearn.model_selection import cross_val_score
+filas = []
+for capas, alfa, es in [((256, 256), 1e-6, False), ((256, 256), 1.0, False), ((256, 256), 1e-6, True)]:
+    m = make_pipeline(StandardScaler(), MLPClassifier(hidden_layer_sizes=capas, alpha=alfa,
+                      early_stopping=es, max_iter=3000, random_state=0)).fit(X_tr, y_tr)
+    filas.append({"configuración": f"{capas}, alpha={alfa}, early_stopping={es}",
+                  "pérdida final": m[-1].loss_,
+                  "exactitud entrenamiento": m.score(X_tr, y_tr),
+                  "exactitud prueba": m.score(X_te, y_te)})
+print(pd.DataFrame(filas).round(4).to_string(index=False))
+\end{codigo}
+\begin{salida}
+                                configuración  pérdida final  exactitud entrenamiento  exactitud prueba
+(256, 256), alpha=1e-06, early_stopping=False         0.0013                   1.0000             0.965
+  (256, 256), alpha=1.0, early_stopping=False         0.0821                   0.9883             0.965
+ (256, 256), alpha=1e-06, early_stopping=True         0.0452                   0.9718             0.972
+\end{salida}

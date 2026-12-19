@@ -1,0 +1,30 @@
+\begin{codigo}
+from itertools import combinations
+
+tickets = [{"pan", "leche"}, {"pan", "pañales", "cerveza", "huevo"},
+           {"leche", "pañales", "cerveza", "refresco"},
+           {"pan", "leche", "pañales", "cerveza"},
+           {"pan", "leche", "pañales", "refresco"}]
+n = len(tickets)
+soporte = lambda c: sum(c <= t for t in tickets) / n
+productos = sorted(set().union(*tickets))
+reglas = []
+for a, b in combinations(productos, 2):
+    for x, y in [(a, b), (b, a)]:
+        s_xy = soporte({x, y})
+        if s_xy >= 0.4:
+            conf = s_xy / soporte({x})
+            reglas.append({"regla": f"{x} -> {y}", "soporte": s_xy,
+                           "confianza": conf, "lift": conf / soporte({y})})
+tabla_reglas = pd.DataFrame(reglas).sort_values(["lift", "confianza"], ascending=False)
+print(tabla_reglas.head(6).round(2).to_string(index=False))
+\end{codigo}
+\begin{salida}
+              regla  soporte  confianza  lift
+ cerveza -> pañales      0.6       1.00  1.25
+  refresco -> leche      0.4       1.00  1.25
+refresco -> pañales      0.4       1.00  1.25
+  leche -> refresco      0.4       0.50  1.25
+pañales -> refresco      0.4       0.50  1.25
+ pañales -> cerveza      0.6       0.75  1.25
+\end{salida}

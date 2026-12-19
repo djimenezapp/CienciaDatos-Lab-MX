@@ -1,0 +1,17 @@
+\begin{codigo}
+from lime.lime_tabular import LimeTabularExplainer
+
+lime_exp = LimeTabularExplainer(X_tr.values, feature_names=list(X.columns),
+                                class_names=["benigno", "maligno"], mode="classification",
+                                random_state=0)
+e = lime_exp.explain_instance(caso.values[0], rf.predict_proba, num_features=5)
+for regla, peso in e.as_list():
+    print(f"{peso:+.3f}  {regla}")
+\end{codigo}
+\begin{salida}
++0.122  worst perimeter > 126.85
++0.121  worst area > 1123.25
++0.102  worst radius > 19.19
++0.051  area error > 45.39
++0.047  mean area > 796.65
+\end{salida}

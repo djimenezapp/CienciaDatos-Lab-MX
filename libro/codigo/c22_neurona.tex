@@ -1,0 +1,15 @@
+\begin{codigo}
+import numpy as np
+
+def sigmoide(z): return 1 / (1 + np.exp(-z))
+def relu(z): return np.maximum(0, z)
+
+x = np.array([2.0, 1.0])
+w = np.array([0.5, -1.0])
+b = 0.2
+z = w @ x + b
+print(f"z = {z:.2f}   sigmoide(z) = {sigmoide(z):.4f}   ReLU(z) = {relu(z):.2f}")
+\end{codigo}
+\begin{salida}
+z = 0.20   sigmoide(z) = 0.5498   ReLU(z) = 0.20
+\end{salida}

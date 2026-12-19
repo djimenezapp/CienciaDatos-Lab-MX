@@ -1,0 +1,11 @@
+\begin{codigo}
+from sklearn.decomposition import PCA
+
+pca = PCA(n_components=2).fit(Z)
+P = pca.transform(Z)
+print("Varianza explicada:", pca.explained_variance_ratio_.round(3),
+      "acumulada:", pca.explained_variance_ratio_.sum().round(3))
+\end{codigo}
+\begin{salida}
+Varianza explicada: [0.669 0.202] acumulada: 0.871
+\end{salida}

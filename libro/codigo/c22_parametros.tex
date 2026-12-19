@@ -1,0 +1,10 @@
+\begin{codigo}
+red = modelos["Red neuronal (16, 8)"][-1]
+n_par = sum(W.size for W in red.coefs_) + sum(v.size for v in red.intercepts_)
+print("Capas:", [W.shape for W in red.coefs_])
+print("Parámetros entrenables:", n_par, "  épocas:", red.n_iter_)
+\end{codigo}
+\begin{salida}
+Capas: [(30, 16), (16, 8), (8, 1)]
+Parámetros entrenables: 641   épocas: 81
+\end{salida}

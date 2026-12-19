@@ -19,15 +19,18 @@ Bibliografía del programa: Bruce y Bruce (2020); EMC Education Services (2015);
 
 ## 2. Tecmilenio: *Aplicaciones avanzadas en ciencia de datos* (MTCA2406)
 
-Temas recibidos en .rar (HTML del curso). Se usan como guía temática; los casos de estudio se reconstruyen con datos simulados propios.
+Los ocho temas se recibieron en .rar (HTML del curso; el 5 y el 7 llegaron duplicados). Se usan como guía temática; los casos de estudio se reconstruyen con datos simulados propios o con conjuntos incluidos en scikit-learn.
 
 | Tema | Contenido | Capítulos |
 |---|---|---|
 | 1. Diseño de soluciones analíticas | CRISP-DM, ASUM-DM, Scrum (roles, sprints, *Definition of Done*), integración híbrida por sprints, canvas analítico, KPI/OKR, pruebas A/B, ROI, caso CompraFácil | 2, 3 |
-| 2. Integración de datos | Estructurados, semiestructurados y no estructurados; TF-IDF; imágenes; `json_normalize`; VIF; pipelines con `ColumnTransformer`; caso RetailMax (ventas + clima + reseñas + imágenes) | 12, 13, 14, 22 |
+| 2. Integración de datos | Estructurados, semiestructurados y no estructurados; TF-IDF; imágenes; `json_normalize`; VIF; pipelines con `ColumnTransformer`; caso RetailMax (ventas + clima + reseñas + imágenes) | 12, 13, 14, 23 |
 | 3. Ensambles y optimización supervisada | Bagging, Random Forest, boosting (GBM, XGBoost, LightGBM, HistGradientBoosting), validación cruzada, Grid/RandomizedSearch, F1, ROC-AUC; caso TelcoMax (abandono) | 19, 20 |
-| 4. Modelos no supervisados | K-Means, jerárquico, DBSCAN, codo y silueta, PCA y t-SNE, interpretación empresarial; caso RetailMax Clientes; reglas de asociación y anomalías (SuperMarket+) | 21 |
-| 5–8 (pendientes de recibir) | Redes neuronales, MLOps, IA explicable, aplicaciones sectoriales y comunicación ejecutiva | 23, 25, 26 |
+| 4. Modelos no supervisados | K-Means, jerárquico, DBSCAN (pasos para contar clústeres y ruido), codo y silueta, PCA y t-SNE, reglas de asociación, anomalías | **21 (escrito)** |
+| 5. Redes neuronales y aprendizaje profundo | Neurona, activaciones, MLP, pérdida, retropropagación, SGD y Adam, sobreajuste, dropout, parada temprana; Keras con Breast Cancer; comparación con logística y Random Forest | **22 (escrito)** |
+| 6. MLOps | Ciclo de vida, roles, versionado y registro, MLflow (experimentos y parrilla de hiperparámetros con California Housing), empaquetado con FastAPI/Flask, monitoreo | **24 (escrito)** |
+| 7. Modelos explicables | Interpretabilidad global y local, LIME, SHAP (force, waterfall, beeswarm), permutación, PDP, sensibilidad; caso de clínica oncológica con Breast Cancer | **25 (escrito)** |
+| 8. Aplicaciones sectoriales y comunicación ejecutiva | Retail, salud, finanzas y manufactura; transacciones atípicas; caso ServiCore B2B (churn): de la probabilidad a prioridades de atención y visualización ejecutiva | **26 (escrito)** |
 
 ## 3. Trabajos previos (conversaciones)
 
@@ -48,3 +51,10 @@ Temas recibidos en .rar (HTML del curso). Se usan como guía temática; los caso
 - Los algoritmos se presentan desde la óptica del proyecto; su desarrollo matemático completo está en *Machine Learning con Python*.
 - Los datos de ejemplo son simulados o abiertos (datos.gob.mx, INEGI, SINAICA, DGE, datos CDMX) y se declara cuando son simulados.
 - Estructura, estilo y flujo de compilación iguales a MachineLearning-Lab-MX.
+
+## 5. Adaptaciones al integrar los temas 4 a 8
+
+- Tema 5: TensorFlow no se ejecuta en el entorno de compilación; los resultados del capítulo 22 se obtuvieron con `MLPClassifier` de scikit-learn y la versión en Keras se incluye como código para Colab.
+- Tema 6: `fetch_california_housing` requiere descarga; el capítulo 24 usa el conjunto `diabetes`, incluido en scikit-learn. Se agregó el monitoreo de deriva con PSI y prueba KS.
+- Tema 8: el caso de abandono se reconstruyó con datos simulados y se añadió el caso de negocio (beneficio, costo y retorno).
+- Se agregó el capítulo 22 al índice, que pasa de 28 a 29 capítulos.

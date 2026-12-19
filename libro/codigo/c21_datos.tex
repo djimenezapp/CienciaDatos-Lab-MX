@@ -1,0 +1,38 @@
+\begin{codigo}
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(21)
+grupos = {  # (n, recencia, frecuencia, monto)
+    "frecuentes": (150, 12, 40, 28),
+    "ocasionales": (200, 60, 12, 9),
+    "grandes compras": (80, 35, 8, 45),
+    "en riesgo": (120, 200, 4, 5),
+}
+partes = []
+for g, (n, r, f, m) in grupos.items():
+    partes.append(pd.DataFrame({
+        "recencia": rng.gamma(6, r / 6, n).round(),
+        "frecuencia": rng.poisson(f, n),
+        "monto": rng.gamma(8, m / 8, n).round(1),
+        "grupo_real": g}))
+clientes = pd.concat(partes, ignore_index=True)
+extremos = pd.DataFrame({"recencia": [3, 5, 2], "frecuencia": [160, 140, 180],
+                         "monto": [210.0, 190.0, 260.0], "grupo_real": "atípico"})
+clientes = pd.concat([clientes, extremos], ignore_index=True)
+X = clientes[["recencia", "frecuencia", "monto"]]
+print(clientes.shape)
+print(X.describe().round(1))
+\end{codigo}
+\begin{salida}
+(553, 4)
+       recencia  frecuencia  monto
+count     553.0       553.0  553.0
+mean       69.2        18.0   20.2
+std        75.9        18.0   22.3
+min         2.0         0.0    1.9
+25%        16.0         6.0    6.6
+50%        43.0        11.0   11.9
+75%        83.0        32.0   28.9
+max       436.0       180.0  260.0
+\end{salida}

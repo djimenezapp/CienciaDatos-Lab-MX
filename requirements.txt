@@ -1,7 +1,13 @@
 numpy
 pandas
+scipy
 scikit-learn>=1.5
 matplotlib
+mlflow
+fastapi
+httpx
+shap
+lime
 nbformat
 nbclient
 ipykernel

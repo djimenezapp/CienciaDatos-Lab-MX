@@ -1,0 +1,32 @@
+\begin{codigo}
+import numpy as np
+import pandas as pd
+from sklearn.ensemble import IsolationForest
+
+rng = np.random.default_rng(26)
+n, m = 2000, 40
+normales = pd.DataFrame({"monto": rng.gamma(3, 100, n),
+                         "hora": rng.normal(14, 3.5, n).clip(0, 23.9),
+                         "distancia_km": rng.gamma(2, 10, n), "fraude": False})
+raras = pd.DataFrame({"monto": rng.gamma(4, 130, m),
+                      "hora": np.where(rng.random(m) < 0.5, rng.uniform(0, 5, m), rng.normal(14, 3.5, m).clip(0, 23.9)),
+                      "distancia_km": rng.gamma(2.5, 25, m), "fraude": True})
+tx = pd.concat([normales, raras], ignore_index=True)
+iso = IsolationForest(contamination=0.02, random_state=0)
+tx["alerta"] = iso.fit_predict(tx[["monto", "hora", "distancia_km"]]) == -1
+print(tx.groupby("alerta")[["monto", "hora", "distancia_km"]].mean().round(1))
+print(pd.crosstab(tx.fraude, tx.alerta, rownames=["fraude real"], colnames=["alerta"]))
+prec = tx.loc[tx.alerta, "fraude"].mean(); rec = tx.loc[tx.fraude, "alerta"].mean()
+print(f"De las alertas, {prec:.0%} son fraude; se detecta el {rec:.0%} de los fraudes.")
+\end{codigo}
+\begin{salida}
+        monto  hora  distancia_km
+alerta                           
+False   302.7  14.1          19.9
+True    611.4  11.0          53.7
+alerta       False  True 
+fraude real              
+False         1979     21
+True            20     20
+De las alertas, 49% son fraude; se detecta el 50% de los fraudes.
+\end{salida}
