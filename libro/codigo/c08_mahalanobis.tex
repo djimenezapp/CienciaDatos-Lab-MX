@@ -1,0 +1,12 @@
+\begin{codigo}
+S = np.array([[0.3, 0.2], [0.2, 0.3]])
+VI = np.linalg.inv(S)
+A, B, C = np.array([0.5, 0.5]), np.array([0, 1]), np.array([1.5, 1.5])
+for nombre, P in [("A-B", B), ("A-C", C)]:
+    print(f"{nombre}: euclidiana = {distance.euclidean(A, P):.3f}   "
+          f"Mahalanobis² = {distance.mahalanobis(A, P, VI) ** 2:.1f}")
+\end{codigo}
+\begin{salida}
+A-B: euclidiana = 0.707   Mahalanobis² = 5.0
+A-C: euclidiana = 1.414   Mahalanobis² = 4.0
+\end{salida}

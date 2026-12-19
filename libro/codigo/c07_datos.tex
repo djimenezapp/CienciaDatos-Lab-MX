@@ -1,0 +1,26 @@
+\begin{codigo}
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(6)
+n = 300
+carrera = rng.choice(["ISC", "IIA", "LCD"], n, p=[0.5, 0.3, 0.2])
+horas = rng.gamma(4, 2.5, n).round(1)
+alumnos = pd.DataFrame({
+    "edad": rng.integers(18, 27, n),
+    "horas_estudio": horas,
+    "promedio": np.clip(6.2 + 0.18 * horas + rng.normal(0, 0.6, n), 5, 10).round(1),
+    "ingreso": (rng.lognormal(9.7, 0.6, n) / 100).round() * 100,
+    "carrera": carrera,
+    "becado": rng.random(n) < 0.35,
+})
+alumnos.loc[rng.choice(n, 9, replace=False), "promedio"] = np.nan
+print(alumnos.shape)
+PET, ACE, AMB, GRI = "#0F4C5C", "#5E8196", "#C8893A", "#BBBBBB"   # paleta del libro
+plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "font.size": 9,
+                     "axes.prop_cycle": plt.cycler(color=[PET, AMB, ACE])})
+\end{codigo}
+\begin{salida}
+(300, 6)
+\end{salida}

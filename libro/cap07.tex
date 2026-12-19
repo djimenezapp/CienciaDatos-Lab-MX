@@ -1,0 +1,147 @@
+\chapter{Visualización de datos}
+\begin{objetivos}
+\item Elegir el tipo de gráfica según la pregunta: distribución, comparación, relación, composición o evolución.
+\item Construir e interpretar histogramas, diagramas de caja, gráficas de barras, diagramas de dispersión y mapas de calor con matplotlib.
+\item Construir a mano un diagrama de caja y elegir el número de intervalos de un histograma.
+\item Aplicar buenas prácticas y reconocer gráficas engañosas.
+\end{objetivos}
+
+\section{Por qué visualizar}
+El cuarteto de Anscombe del capítulo~1 mostró que cuatro conjuntos con la misma media, la misma varianza y la misma correlación pueden tener formas completamente distintas. Una gráfica revela en segundos lo que una tabla esconde: la forma de una distribución, los valores atípicos, las tendencias y los grupos. Como suele decirse en clase, una buena gráfica vale más que mil filas de Excel.
+
+La visualización cumple dos funciones distintas en un proyecto:
+\begin{itemize}
+\item \textbf{Exploratoria}: para que el analista entienda los datos. Se hacen muchas gráficas rápidas, y la mayoría no se muestra a nadie.
+\item \textbf{Explicativa}: para comunicar un hallazgo a otras personas. Se hacen pocas gráficas, cuidadas y con un mensaje claro (capítulo~26).
+\end{itemize}
+
+\section{Qué gráfica usar}
+La gráfica se elige por la pregunta que se quiere responder y por el tipo de atributo (capítulo~5), no por su apariencia.
+
+\begin{table}[htbp]\centering\small
+\caption{Gráficas según la pregunta.}
+\begin{tabularx}{\linewidth}{YYY}\toprule
+Pregunta & Gráfica & Tipo de atributo\\\midrule
+¿Cómo se distribuye una variable? & Histograma, densidad, diagrama de caja & Numérico\\
+¿Cómo se comparan grupos? & Barras (con frecuencias o un resumen); cajas lado a lado & Categórico contra numérico\\
+¿Cómo se relacionan dos variables? & Diagrama de dispersión; mapa de calor de correlaciones & Numérico contra numérico\\
+¿Qué parte del total representa cada categoría? & Barras apiladas al 100\,\%; con muy pocas categorías, gráfica de pastel & Categórico\\
+¿Cómo cambia en el tiempo? & Líneas & Numérico ordenado en el tiempo\\
+¿Dónde ocurre? & Mapa de coropletas o de puntos & Espacial (capítulo~27)\\\bottomrule
+\end{tabularx}\end{table}
+
+En los ejemplos se usan los 300 estudiantes simulados del capítulo~6, que tienen edad, horas de estudio, promedio, ingreso familiar, carrera y beca.
+
+\cod{07_datos}{Datos de los ejemplos y paleta de colores del libro.}
+
+\section{Distribución: el histograma}
+Un histograma divide el rango de una variable numérica en intervalos (\emph{bins}) y dibuja una barra con el número de observaciones en cada uno. El número de intervalos cambia lo que se ve: con muy pocos se pierde la forma; con demasiados, la gráfica se llena de ruido.
+
+\cod{07_histograma}{El mismo histograma con 5, 15 y 60 intervalos.}
+
+\figura{f07_histogramas}{Horas de estudio a la semana con tres números de intervalos.}
+
+Con 15 intervalos se aprecia la forma: la mayoría estudia entre 5 y 15 horas, y una cola a la derecha llega a más de 30. Con 5 intervalos la cola casi desaparece; con 60, las barras sueltas sugieren picos que son puro ruido.
+
+\begin{amano}
+La regla de Sturges propone $k=1+\log_2 n$ intervalos. Con $n=300$: $\log_2 300=\ln 300/\ln 2=5.704/0.693=8.23$, así que $k=1+8.23\approx9$. Con $n=8$ estudiantes, $k=1+3=4$. Es un punto de partida: con distribuciones asimétricas o muchos datos conviene probar más intervalos. Por omisión, \texttt{plt.hist} usa 10.
+\end{amano}
+
+\section{Distribución y atípicos: el diagrama de caja}
+El diagrama de caja (\emph{boxplot}) dibuja el resumen de cinco números del capítulo~6. La caja va de $Q_1$ a $Q_3$, con una línea en la mediana; los bigotes llegan hasta el último dato que no rebasa $1.5\,\text{IQR}$ desde la caja, y los puntos fuera de ese límite se dibujan uno por uno como posibles atípicos (regla de Tukey).
+
+\begin{amano}
+Los promedios ordenados de los ocho estudiantes son 6.8, 7.0, 7.5, 8.0, 8.2, 8.9, 9.1 y 9.5.
+\begin{enumerate}
+\item Cuartiles (posición $p(n-1)$): $Q_1=7.0+0.75(7.5-7.0)=7.375$; mediana $=(8.0+8.2)/2=8.1$; $Q_3=8.9+0.25(9.1-8.9)=8.95$.
+\item $\text{IQR}=8.95-7.375=1.575$, y $1.5\,\text{IQR}=2.36$.
+\item Límites: $7.375-2.36=5.01$ y $8.95+2.36=11.31$. Ningún promedio los rebasa.
+\item Los bigotes llegan al mínimo (6.8) y al máximo (9.5) de los datos.
+\end{enumerate}
+Si se agrega un estudiante con promedio 2.0 (el ejercicio 2.3.2), queda por debajo de 5.01 y aparecería como un punto aislado.
+\end{amano}
+
+\cod{07_caja}{Diagrama de caja del ingreso y diagramas lado a lado del promedio por carrera.}
+
+\figura{f07_cajas}{Ingreso familiar con sus atípicos (izquierda) y promedio por carrera (derecha).}
+
+La caja del ingreso está pegada a la izquierda y hay diez familias por encima del límite: es la cola larga que ya mostraba la asimetría de 2.68 del capítulo~6. Estos atípicos no son errores, son familias con ingresos altos; el diagrama los señala, pero decidir qué hacer con ellos es tarea del analista (capítulo~11). Las cajas de las tres carreras se traslapan casi por completo, lo que confirma que sus promedios no difieren de forma importante.
+
+\section{Comparación: gráficas de barras}
+Las barras comparan una cantidad entre categorías: conteos, porcentajes o un resumen como la media. Para que se lean bien:
+\begin{itemize}
+\item El eje de la cantidad debe empezar en cero, porque el ojo compara longitudes.
+\item Las barras se ordenan por su valor, salvo que las categorías tengan un orden natural (meses, niveles).
+\item Con nombres largos, las barras horizontales se leen mejor.
+\item Si se anotan los valores sobre las barras, el eje con marcas sobra.
+\end{itemize}
+
+\cod{07_barras}{Porcentaje de estudiantes con beca por carrera.}
+
+\figura[0.6]{f07_barras}{Porcentaje de estudiantes becados por carrera, ordenado de menor a mayor.}
+
+\section{Relación: el diagrama de dispersión}
+El diagrama de dispersión coloca cada objeto como un punto con dos variables numéricas como coordenadas. Muestra la dirección, la forma y la fuerza de la relación, además de grupos y atípicos. Un tercer atributo categórico puede codificarse con el color. Con muchos puntos superpuestos, la transparencia (\texttt{alpha}) ayuda a ver dónde se concentran.
+
+\cod{07_dispersion}{Horas de estudio contra promedio, coloreado por carrera, con la recta de mínimos cuadrados.}
+
+\figura[0.65]{f07_dispersion}{Relación entre horas de estudio y promedio. La recta se dibuja hasta donde alcanza el promedio máximo de 10.}
+
+\begin{interpretacion}La relación es positiva y aproximadamente lineal: cada hora adicional de estudio a la semana se asocia con 0.16 puntos más de promedio. A partir de unas 22 horas, la recta alcanzaría 10 y los puntos se acumulan en ese techo: la escala de calificación no permite más. Un modelo lineal predeciría promedios imposibles para quienes estudian 30 horas. Los colores se mezclan sin patrón, así que la relación es la misma en las tres carreras.\end{interpretacion}
+
+\section{Muchas variables: mapa de calor de correlaciones}
+Con varias variables numéricas, un mapa de calor de la matriz de correlaciones da un panorama rápido de qué pares están relacionados. Conviene usar una escala de color divergente centrada en cero, de modo que el color distinga las correlaciones positivas de las negativas.
+
+\cod{07_calor}{Matriz de correlaciones de las variables numéricas.}
+
+\figura[0.5]{f07_calor}{Mapa de calor de correlaciones de Pearson.}
+
+Solo el par horas de estudio y promedio tiene una correlación importante (0.81). Recuerde que una correlación cercana a cero solo descarta una relación \emph{lineal}: siempre conviene revisar los diagramas de dispersión de los pares que interesan (capítulo~8).
+
+\section{Buenas prácticas y gráficas engañosas}
+\begin{enumerate}
+\item \textbf{Elija la gráfica según el dato y la pregunta} (tabla de la sección anterior).
+\item \textbf{Etiquete los ejes con nombre y unidades}, y escriba títulos claros; en una gráfica explicativa, el título es el mensaje.
+\item \textbf{No sature de colores.} Use el color para codificar un atributo o para resaltar, no para decorar. Prefiera paletas que distingan también las personas con daltonismo.
+\item \textbf{Evite el 3D, las sombras y los adornos}: distorsionan las proporciones y no agregan información.
+\item \textbf{Cuide los ejes.} En barras, el eje empieza en cero; si se compara entre paneles, la escala debe ser la misma.
+\item \textbf{Use pocas categorías en una gráfica de pastel}, o mejor barras: el ojo compara longitudes mejor que ángulos.
+\end{enumerate}
+
+\cod{07_engano}{El mismo promedio por carrera con el eje truncado y con el eje desde cero.}
+
+\figura{f07_eje}{Un eje truncado exagera una diferencia de 0.17 puntos entre carreras.}
+
+Con el eje de 7.80 a 8.05, la barra de ISC parece más de cuatro veces más alta que la de IIA; con el eje desde cero, se ve lo que en realidad es: una diferencia de 0.17 puntos en una escala de 10. Truncar el eje es aceptable en gráficas de líneas que muestran variaciones pequeñas, siempre que se indique, pero no en barras.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Usar el número de intervalos por omisión sin revisar si oculta o inventa la forma de la distribución.
+\item Interpretar como errores todos los puntos fuera de los bigotes del diagrama de caja.
+\item Graficar barras con el eje truncado.
+\item Superponer miles de puntos opacos en un diagrama de dispersión y concluir que ``no hay patrón''.
+\item Unir con líneas categorías que no tienen orden, como las carreras.
+\item Usar colores sin significado o paletas que no distinguen las personas con daltonismo.
+\end{itemize}
+
+\section{Resumen}
+La gráfica se elige por la pregunta: histogramas y cajas para distribuciones, barras para comparar categorías, dispersión para relaciones entre dos variables numéricas y mapas de calor para muchas correlaciones a la vez. El número de intervalos de un histograma y la escala de los ejes cambian lo que se percibe. Una buena gráfica etiqueta sus ejes, usa el color con propósito y no distorsiona las proporciones. Visualizar es el complemento indispensable de la estadística descriptiva.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item ¿Qué gráfica usaría para cada pregunta? (a) ¿Cómo se distribuye la afluencia diaria de una estación del Metro? (b) ¿Qué línea del Metro transportó más pasajeros en 2025? (c) ¿Hay relación entre la temperatura y el ozono? (d) ¿Cómo cambió la afluencia mes a mes desde 2019?
+\item Con la regla de Sturges, ¿cuántos intervalos propondría para 50, 1\,000 y 100\,000 datos?
+\item Construya a mano el diagrama de caja de las edades 19, 19, 20, 20, 21, 22, 23 y 24. ¿Hay atípicos?
+\item Repita el diagrama de caja de los promedios de los ocho estudiantes agregando un noveno estudiante con promedio 10. ¿Aparece como atípico?
+\item Un periódico muestra las ventas de dos empresas con barras cuyo eje empieza en 950 millones; una vende 1\,000 millones y la otra 1\,050. ¿Cuántas veces más alta se ve la segunda barra? ¿Cuál es la diferencia real en porcentaje?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Mini-reto: con los ocho estudiantes del curso, grafique el histograma de la edad y el diagrama de caja del promedio. Agregue un promedio atípico (2.0 o 10.0) y vuelva a graficar (ejercicios 2.3.1 y 2.3.2).
+\item Grafique edad contra promedio de los ocho estudiantes (ejercicio 2.3.3). ¿Se ve una relación? Calcule la correlación.
+\item Grafique la densidad del ingreso con \texttt{alumnos["ingreso"].plot.kde()} y compárela con el histograma.
+\item Haga una matriz de diagramas de dispersión con la función \texttt{scatter\_matrix} del módulo \texttt{pandas.plotting}.
+\item Descargue la afluencia diaria del Metro de la CDMX desde el portal de datos abiertos y grafique la serie de una estación con una línea.
+\end{enumerate}
+\material{07\_visualizacion\_de\_datos.ipynb}

@@ -1,0 +1,11 @@
+\begin{codigo}
+par = alumnos[["horas_estudio", "promedio"]].dropna()
+print("Covarianza:", round(par.cov().iloc[0, 1], 3))
+print("Pearson:   ", round(par.corr().iloc[0, 1], 3))
+print("Spearman:  ", round(par.corr(method="spearman").iloc[0, 1], 3))
+\end{codigo}
+\begin{salida}
+Covarianza: 4.129
+Pearson:    0.812
+Spearman:   0.808
+\end{salida}

@@ -1,0 +1,14 @@
+\begin{codigo}
+d1 = np.array([3, 2, 0, 5, 0, 0, 0, 2, 0, 0])
+d2 = np.array([1, 0, 0, 0, 0, 0, 0, 1, 0, 2])
+cos = lambda p, q: p @ q / (np.linalg.norm(p) * np.linalg.norm(q))
+print("cos(d1, d2) =", round(cos(d1, d2), 4))
+u, v, w = np.array([1, 2, 3]), np.array([2, 4, 6]), np.array([1, 0, 0])
+print("cos(u, v) =", round(cos(u, v), 4), "  cos(u, w) =", round(cos(u, w), 4))
+print("euclidiana(u, v) =", round(distance.euclidean(u, v), 3))
+\end{codigo}
+\begin{salida}
+cos(d1, d2) = 0.315
+cos(u, v) = 1.0   cos(u, w) = 0.2673
+euclidiana(u, v) = 3.742
+\end{salida}

@@ -1,0 +1,27 @@
+\begin{codigo}
+df = pd.DataFrame({
+    "edad": [19, 22, 20, 21, 23, 20, 19, 24],
+    "promedio": [8.2, 7.5, 9.1, 6.8, 8.9, 7.0, 9.5, 8.0],
+    "carrera": ["ISC", "ISC", "IIA", "ISC", "IIA", "IIA", "ISC", "ISC"],
+    "becado": [True, False, True, False, True, False, True, False],
+}, index=range(1, 9))
+X = df[["edad", "promedio"]].to_numpy(float)
+D = pd.DataFrame(distance.squareform(distance.pdist(X)), index=df.index, columns=df.index)
+print(D.round(2).iloc[:5, :5])
+def mas_cercano(D):
+    M = D.to_numpy().copy(); np.fill_diagonal(M, np.inf)
+    i, j = np.unravel_index(M.argmin(), M.shape)
+    return D.index[i], D.columns[j], M[i, j]
+print("Par más parecido (sin estandarizar): estudiantes %d y %d, d = %.2f" % mas_cercano(D))
+print("Más parecido al estudiante 1:", D[1].drop(1).idxmin())
+\end{codigo}
+\begin{salida}
+      1     2     3     4     5
+1  0.00  3.08  1.35  2.44  4.06
+2  3.08  0.00  2.56  1.22  1.72
+3  1.35  2.56  0.00  2.51  3.01
+4  2.44  1.22  2.51  0.00  2.90
+5  4.06  1.72  3.01  2.90  0.00
+Par más parecido (sin estandarizar): estudiantes 4 y 6, d = 1.02
+Más parecido al estudiante 1: 7
+\end{salida}

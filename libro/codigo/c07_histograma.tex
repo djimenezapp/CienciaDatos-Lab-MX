@@ -1,0 +1,9 @@
+\begin{codigo}
+fig, ejes = plt.subplots(1, 3, figsize=(10, 2.8), sharey=False)
+for ax, b in zip(ejes, [5, 15, 60]):
+    ax.hist(alumnos["horas_estudio"], bins=b, edgecolor="white")
+    ax.set_title(f"{b} intervalos")
+    ax.set_xlabel("Horas de estudio a la semana")
+ejes[0].set_ylabel("Número de estudiantes")
+fig.tight_layout()
+\end{codigo}

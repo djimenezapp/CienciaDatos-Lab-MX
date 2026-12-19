@@ -1,0 +1,16 @@
+\begin{codigo}
+def entropia(conteos):
+    p = np.asarray(conteos, float); p = p[p > 0] / p.sum()
+    return float(-(p * np.log2(p)).sum())
+print("H(color de cabello) =", round(entropia([75, 15, 5, 0, 5]), 4),
+      "  máximo posible =", round(np.log2(5), 4))
+tabla = pd.DataFrame({"A": [5, 30], "B": [30, 20], "C": [10, 5]}, index=["Licenciatura", "Posgrado"])
+H_e, H_c, H_ec = entropia(tabla.sum(axis=1)), entropia(tabla.sum(axis=0)), entropia(tabla.to_numpy().ravel())
+print(f"H(estatus) = {H_e:.4f}   H(calificación) = {H_c:.4f}   H(conjunta) = {H_ec:.4f}")
+print(f"Información mutua = {H_e + H_c - H_ec:.4f}")
+\end{codigo}
+\begin{salida}
+H(color de cabello) = 1.154   máximo posible = 2.3219
+H(estatus) = 0.9928   H(calificación) = 1.4406   H(conjunta) = 2.2710
+Información mutua = 0.1625
+\end{salida}

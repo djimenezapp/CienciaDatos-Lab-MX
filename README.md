@@ -2,7 +2,7 @@
 
 **Del dato a la decisión: exploración, preprocesamiento, bodegas de datos y modelos**
 
-Daniel Jiménez Alcantar · Versión 0.2 · Diciembre de 2026
+Daniel Jiménez Alcantar · Versión 0.3 · Diciembre de 2026
 
 Libro y manual del alumno del curso *Introducción a la Ciencia de Datos* del Centro de Investigación en Computación (CIC) del IPN. Cada capítulo combina explicación conceptual, ejemplos resueltos a mano, código en Python ejecutado, interpretación de resultados y ejercicios.
 
@@ -11,6 +11,9 @@ Libro y manual del alumno del curso *Introducción a la Ciencia de Datos* del Ce
 - 📘 [Libro completo](pdf/Ciencia_de_Datos_con_Python.pdf)
 - [Capítulo 1. Introducción a la ciencia de datos](pdf/Capitulo_01_Introduccion_a_la_ciencia_de_datos.pdf)
 - [Capítulo 5. Objetos, atributos y tipos de datos](pdf/Capitulo_05_Objetos_atributos_y_tipos_de_datos.pdf)
+- [Capítulo 6. Estadística descriptiva](pdf/Capitulo_06_Estadistica_descriptiva.pdf)
+- [Capítulo 7. Visualización de datos](pdf/Capitulo_07_Visualizacion_de_datos.pdf)
+- [Capítulo 8. Medidas de similitud y distancia](pdf/Capitulo_08_Medidas_de_similitud_y_distancia.pdf)
 - [Capítulo 21. Segmentación y detección de patrones](pdf/Capitulo_21_Segmentacion_y_deteccion_de_patrones.pdf)
 - [Capítulo 22. Redes neuronales y aprendizaje profundo aplicado](pdf/Capitulo_22_Redes_neuronales_y_aprendizaje_profundo_aplicado.pdf)
 - [Capítulo 24. MLOps: ciclo de vida de los modelos](pdf/Capitulo_24_MLOps_ciclo_de_vida_de_los_modelos.pdf)
@@ -31,9 +34,9 @@ GitHub muestra los PDF en el navegador y permite descargarlos.
 | 4 | Python para ciencia de datos: entorno, NumPy y pandas | | Plan | |
 | | **Parte II. Conociendo los datos** | | | |
 | 5 | Objetos, atributos y tipos de datos | U2 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/05_objetos_atributos_y_tipos_de_datos.ipynb) |
-| 6 | Estadística descriptiva | U2 | Plan | |
-| 7 | Visualización de datos | U2 | Plan | |
-| 8 | Medidas de similitud y distancia | U2 | Plan | |
+| 6 | Estadística descriptiva | U2 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/06_estadistica_descriptiva.ipynb) |
+| 7 | Visualización de datos | U2 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/07_visualizacion_de_datos.ipynb) |
+| 8 | Medidas de similitud y distancia | U2 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/08_medidas_de_similitud_y_distancia.ipynb) |
 | | **Parte III. Preprocesamiento de datos** | | | |
 | 9 | Calidad de datos y panorama del preprocesamiento | U3 | Plan | |
 | 10 | Datos faltantes e imputación | U3 | Plan | |
@@ -97,6 +100,6 @@ En Overleaf basta con subir la carpeta `libro/` y compilar `main.tex` con pdfLaT
 
 ## Cómo citar
 
-> Jiménez Alcantar, D. (2026). *Ciencia de Datos con Python: del dato a la decisión* (versión 0.2). https://github.com/djimenezapp/CienciaDatos-Lab-MX
+> Jiménez Alcantar, D. (2026). *Ciencia de Datos con Python: del dato a la decisión* (versión 0.3). https://github.com/djimenezapp/CienciaDatos-Lab-MX
 
 Comentarios y correcciones: abra un *issue* en este repositorio.

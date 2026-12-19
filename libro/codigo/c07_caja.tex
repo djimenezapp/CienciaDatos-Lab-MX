@@ -1,0 +1,16 @@
+\begin{codigo}
+fig, (a, b) = plt.subplots(1, 2, figsize=(9, 3))
+a.boxplot(alumnos["ingreso"] / 1000, vert=False, widths=0.5)
+a.set_xlabel("Ingreso familiar mensual (miles de pesos)"); a.set_yticks([])
+grupos = [alumnos.loc[alumnos.carrera == c, "promedio"].dropna() for c in ["ISC", "IIA", "LCD"]]
+b.boxplot(grupos, tick_labels=["ISC", "IIA", "LCD"], widths=0.5)
+b.set_ylabel("Promedio")
+fig.tight_layout()
+q1, q3 = alumnos["ingreso"].quantile([0.25, 0.75])
+lim = q3 + 1.5 * (q3 - q1)
+print(f"Límite superior de Tukey: {lim:,.0f} pesos;",
+      "familias por encima:", (alumnos["ingreso"] > lim).sum())
+\end{codigo}
+\begin{salida}
+Límite superior de Tukey: 52,838 pesos; familias por encima: 10
+\end{salida}

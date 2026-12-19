@@ -1,0 +1,24 @@
+\begin{codigo}
+import numpy as np
+import pandas as pd
+
+df = pd.DataFrame({
+    "id": [1, 2, 3, 4, 5, 6, 7, 8],
+    "edad": [19, 22, 20, 21, 23, 20, 19, 24],
+    "promedio": [8.2, 7.5, 9.1, 6.8, 8.9, 7.0, 9.5, 8.0],
+    "carrera": ["ISC", "ISC", "IIA", "ISC", "IIA", "IIA", "ISC", "ISC"],
+    "becado": [True, False, True, False, True, False, True, False],
+})
+print(df[["edad", "promedio"]].describe().round(2))
+\end{codigo}
+\begin{salida}
+        edad  promedio
+count   8.00      8.00
+mean   21.00      8.12
+std     1.85      0.99
+min    19.00      6.80
+25%    19.75      7.38
+50%    20.50      8.10
+75%    22.25      8.95
+max    24.00      9.50
+\end{salida}

@@ -1,0 +1,14 @@
+\begin{codigo}
+prom = alumnos.groupby("carrera")["promedio"].mean().sort_values()
+fig, (a, b) = plt.subplots(1, 2, figsize=(9, 2.6))
+a.bar(prom.index, prom.values, color=GRI); a.set_ylim(7.8, 8.05)
+a.set_title("Eje truncado: parece una gran diferencia")
+b.bar(prom.index, prom.values, color=GRI); b.set_ylim(0, 10)
+b.set_title("Eje desde cero: la diferencia es pequeña")
+for ax in (a, b): ax.set_ylabel("Promedio")
+fig.tight_layout()
+print(prom.round(2).to_dict())
+\end{codigo}
+\begin{salida}
+{'IIA': 7.85, 'LCD': 7.92, 'ISC': 8.02}
+\end{salida}

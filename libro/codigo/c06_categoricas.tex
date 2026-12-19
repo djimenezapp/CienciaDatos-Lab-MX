@@ -1,0 +1,17 @@
+\begin{codigo}
+frec = alumnos.carrera.value_counts()
+print(pd.DataFrame({"frecuencia": frec, "porcentaje": (100 * frec / n).round(1)}))
+print(pd.crosstab(alumnos.carrera, alumnos.becado, normalize="index").round(3) * 100)
+\end{codigo}
+\begin{salida}
+         frecuencia  porcentaje
+carrera                        
+ISC             145        48.3
+IIA              85        28.3
+LCD              70        23.3
+becado   False  True 
+carrera              
+IIA       65.9   34.1
+ISC       60.7   39.3
+LCD       60.0   40.0
+\end{salida}

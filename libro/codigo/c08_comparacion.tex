@@ -1,0 +1,15 @@
+\begin{codigo}
+x = np.array([1, 2, 4, 3, 0, 0, 0]); y = np.array([1, 2, 3, 4, 0, 0, 0])
+filas = []
+for nombre, yy in [("y", y), ("y × 2", 2 * y), ("y + 5", y + 5)]:
+    filas.append({"comparación": f"x con {nombre}", "coseno": cos(x, yy),
+                  "correlación": np.corrcoef(x, yy)[0, 1],
+                  "euclidiana": distance.euclidean(x, yy)})
+print(pd.DataFrame(filas).round(4).to_string(index=False))
+\end{codigo}
+\begin{salida}
+comparación  coseno  correlación  euclidiana
+    x con y  0.9667       0.9364      1.4142
+x con y × 2  0.9667       0.9364      5.8310
+x con y + 5  0.8259       0.9364     13.3041
+\end{salida}

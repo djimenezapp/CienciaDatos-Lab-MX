@@ -1,0 +1,12 @@
+\begin{codigo}
+x = np.array([10, 12, 14, 15, 13, 11, 12, 14])
+x2 = np.append(x, 120)
+from scipy import stats
+for nombre, v in [("sin atípico", x), ("con atípico", x2)]:
+    print(f"{nombre:12s} media = {v.mean():6.2f}   mediana = {np.median(v):5.1f}   "
+          f"media recortada 20 % = {stats.trim_mean(v, 0.2):5.2f}")
+\end{codigo}
+\begin{salida}
+sin atípico  media =  12.62   mediana =  12.5   media recortada 20 % = 12.67
+con atípico  media =  24.56   mediana =  13.0   media recortada 20 % = 13.00
+\end{salida}

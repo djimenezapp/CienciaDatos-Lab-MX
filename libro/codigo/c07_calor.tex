@@ -1,0 +1,20 @@
+\begin{codigo}
+corr = alumnos[["edad", "horas_estudio", "promedio", "ingreso"]].corr()
+fig, ax = plt.subplots(figsize=(4.6, 3.6))
+im = ax.imshow(corr, cmap="RdBu_r", vmin=-1, vmax=1)
+ax.set_xticks(range(4), corr.columns, rotation=30, ha="right"); ax.set_yticks(range(4), corr.columns)
+for i in range(4):
+    for j in range(4):
+        ax.text(j, i, f"{corr.iloc[i, j]:.2f}", ha="center", va="center",
+                color="white" if abs(corr.iloc[i, j]) > 0.5 else "black")
+fig.colorbar(im, shrink=0.8)
+fig.tight_layout()
+print(corr.round(2))
+\end{codigo}
+\begin{salida}
+               edad  horas_estudio  promedio  ingreso
+edad           1.00          -0.04     -0.05    -0.01
+horas_estudio -0.04           1.00      0.81     0.04
+promedio      -0.05           0.81      1.00    -0.05
+ingreso       -0.01           0.04     -0.05     1.00
+\end{salida}

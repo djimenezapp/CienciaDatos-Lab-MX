@@ -1,0 +1,26 @@
+\begin{codigo}
+rng = np.random.default_rng(6)
+n = 300
+carrera = rng.choice(["ISC", "IIA", "LCD"], n, p=[0.5, 0.3, 0.2])
+horas = rng.gamma(4, 2.5, n).round(1)
+alumnos = pd.DataFrame({
+    "edad": rng.integers(18, 27, n),
+    "horas_estudio": horas,
+    "promedio": np.clip(6.2 + 0.18 * horas + rng.normal(0, 0.6, n), 5, 10).round(1),
+    "ingreso": (rng.lognormal(9.7, 0.6, n) / 100).round() * 100,
+    "carrera": carrera,
+    "becado": rng.random(n) < 0.35,
+})
+alumnos.loc[rng.choice(n, 9, replace=False), "promedio"] = np.nan
+print(alumnos.head())
+print("Faltantes por columna:", alumnos.isna().sum().to_dict())
+\end{codigo}
+\begin{salida}
+   edad  horas_estudio  promedio  ingreso carrera  becado
+0    18            3.4       6.7  28700.0     IIA    True
+1    21           11.6       7.9  27000.0     ISC    True
+2    22           11.4       7.8  26700.0     ISC   False
+3    25           10.4       8.2   8000.0     ISC   False
+4    25           10.1       8.0  68600.0     LCD    True
+Faltantes por columna: {'edad': 0, 'horas_estudio': 0, 'promedio': 9, 'ingreso': 0, 'carrera': 0, 'becado': 0}
+\end{salida}

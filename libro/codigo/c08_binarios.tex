@@ -1,0 +1,14 @@
+\begin{codigo}
+x = np.array([1, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+y = np.array([0, 0, 0, 0, 0, 0, 1, 0, 0, 1])
+f11 = np.sum((x == 1) & (y == 1)); f00 = np.sum((x == 0) & (y == 0))
+f10 = np.sum((x == 1) & (y == 0)); f01 = np.sum((x == 0) & (y == 1))
+print(f"f11={f11} f00={f00} f10={f10} f01={f01}")
+print("SMC     =", (f11 + f00) / len(x))
+print("Jaccard =", 1 - distance.jaccard(x, y))
+\end{codigo}
+\begin{salida}
+f11=0 f00=7 f10=1 f01=2
+SMC     = 0.7
+Jaccard = 0.0
+\end{salida}

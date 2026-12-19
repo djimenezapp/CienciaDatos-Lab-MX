@@ -1,0 +1,231 @@
+\chapter{Medidas de similitud y distancia}
+\begin{objetivos}
+\item Distinguir entre similitud, disimilitud y proximidad, y calcularlas para atributos simples de cada escala.
+\item Calcular a mano las distancias euclidiana, Manhattan, de Chebyshev y de Mahalanobis, y explicar cuándo estandarizar.
+\item Comparar objetos binarios con SMC y Jaccard, documentos con el coseno y patrones con la correlación.
+\item Elegir la medida adecuada según el dominio y su comportamiento ante cambios de escala y traslación.
+\item Calcular entropía e información mutua, y combinar atributos de distintos tipos con la similitud de Gower.
+\end{objetivos}
+
+\section{Por qué medir similitud}
+Agrupar clientes, recomendar una película, encontrar el documento más parecido a otro o detectar un registro que no se parece a ninguno: todas estas tareas dependen de una medida de qué tan parecidos son dos objetos. Algoritmos como K-Means, DBSCAN, los $k$ vecinos más cercanos y los sistemas de recomendación toman una medida de proximidad como base (capítulo~21). Elegir la medida equivocada produce resultados sin sentido aunque el algoritmo funcione perfectamente~\cite{tan}.
+
+\begin{itemize}
+\item Una \textbf{similitud} es una medida numérica de qué tanto se parecen dos objetos. Es mayor cuanto más se parecen y suele estar entre 0 y 1.
+\item Una \textbf{disimilitud} mide qué tanto difieren. Es menor cuanto más se parecen; su mínimo suele ser 0 y su máximo varía. Una \emph{distancia} es una disimilitud con ciertas propiedades.
+\item \textbf{Proximidad} se refiere a cualquiera de las dos.
+\end{itemize}
+
+\section{Atributos simples}
+Para un solo atributo, la medida depende de su escala (capítulo~5).
+
+\begin{table}[htbp]\centering\small
+\caption{Disimilitud $d$ y similitud $s$ entre dos valores $x$ e $y$ de un atributo.}
+\begin{tabularx}{\linewidth}{YYY}\toprule
+Escala & Disimilitud & Similitud\\\midrule
+Nominal & $d=0$ si $x=y$; $d=1$ si $x\neq y$ & $s=1$ si $x=y$; $s=0$ si $x\neq y$\\
+Ordinal ($n$ valores, codificados de 0 a $n-1$) & $d=|x-y|/(n-1)$ & $s=1-d$\\
+Intervalo o razón & $d=|x-y|$ & $s=-d$, \; $s=1/(1+d)$ \; o \; $s=1-(d-d_{\min})/(d_{\max}-d_{\min})$\\\bottomrule
+\end{tabularx}\end{table}
+
+Por ejemplo, con el nivel de dolor (leve = 0, moderado = 1, intenso = 2), la disimilitud entre leve e intenso es $2/2=1$, y entre leve y moderado, $1/2=0.5$.
+
+\section{Distancias entre objetos numéricos}
+\subsection{La familia de Minkowski}
+Si cada objeto tiene $n$ atributos numéricos, se puede ver como un punto en un espacio de $n$ dimensiones. La distancia de Minkowski entre $\mathbf{x}$ y $\mathbf{y}$ es
+\[
+d(\mathbf{x},\mathbf{y})=\Big(\sum_{k=1}^n |x_k-y_k|^r\Big)^{1/r},
+\]
+donde $r$ es un parámetro (no confundirlo con $n$, el número de atributos). Tres casos son los más usados:
+\begin{itemize}
+\item $r=1$: distancia \textbf{Manhattan} o de cuadras, $\sum_k|x_k-y_k|$. Es útil en datos urbanos y en cuadrículas. Para vectores binarios coincide con la \emph{distancia de Hamming}: el número de posiciones en que difieren.
+\item $r=2$: distancia \textbf{euclidiana}, $\sqrt{\sum_k (x_k-y_k)^2}$, la distancia ``normal'' entre dos puntos.
+\item $r\to\infty$: distancia de \textbf{Chebyshev} o del supremo, $\max_k |x_k-y_k|$: la mayor diferencia entre atributos.
+\end{itemize}
+
+\begin{amano}
+Dos estudiantes descritos por (edad, promedio): $\mathbf{a}=(20,\,8.5)$ y $\mathbf{b}=(23,\,7.2)$. Las diferencias son 3 años y 1.3 puntos.
+\begin{itemize}
+\item Manhattan: $3+1.3=4.3$.
+\item Euclidiana: $\sqrt{3^2+1.3^2}=\sqrt{9+1.69}=\sqrt{10.69}=3.27$.
+\item Chebyshev: $\max(3,\,1.3)=3$.
+\end{itemize}
+Las tres distancias están dominadas por la edad. ¿Es razonable que tres años pesen más que 1.3 puntos de promedio? La respuesta depende de la escala de cada atributo, como se ve en la siguiente sección.
+\end{amano}
+
+\cod{08_dos}{Las tres distancias del ejemplo (ejercicio 2.4.1).}
+
+\subsection{Matriz de distancias y estandarización}
+Con $m$ objetos se construye una matriz de $m\times m$ con la distancia entre cada par. Es simétrica y su diagonal es cero, porque la distancia de un objeto consigo mismo es nula. Para los ocho estudiantes del curso, usando edad y promedio:
+
+\cod{08_matriz}{Matriz de distancias euclidianas, par más parecido y estudiante más parecido al 1 (ejercicio 2.4.2 y mini-reto).}
+
+La distancia euclidiana suma diferencias de atributos con unidades distintas. La edad varía entre 19 y 24 años, con desviación estándar de 1.85; el promedio, con desviación de 0.99. Si las escalas difieren, conviene \emph{estandarizar} cada atributo, restando su media y dividiendo entre su desviación estándar, para que todos contribuyan en la misma proporción.
+
+\cod{08_estandarizada}{Las mismas distancias con los atributos estandarizados.}
+
+\begin{interpretacion}La respuesta del mini-reto cambia. Sin estandarizar, el estudiante más parecido al 1 (19 años, 8.2) es el 7 (19 años, 9.5), porque la edad coincide y 1.3 puntos de promedio pesan poco frente a los años. Con los atributos estandarizados, el más parecido es el 3 (20 años, 9.1): un año equivale a 0.54 desviaciones estándar de edad, mientras que 1.3 puntos de promedio equivalen a 1.31 desviaciones. No hay una respuesta correcta en abstracto: estandarizar es una decisión que supone que todos los atributos importan por igual.\end{interpretacion}
+
+\subsection{Distancia de Mahalanobis}
+Estandarizar corrige las escalas, pero no las correlaciones entre atributos. La distancia de Mahalanobis toma en cuenta ambas mediante la matriz de covarianzas $\Sigma$:
+\[
+\text{mahalanobis}(\mathbf{x},\mathbf{y})^2=(\mathbf{x}-\mathbf{y})\,\Sigma^{-1}(\mathbf{x}-\mathbf{y})^\top.
+\]
+Cuando dos atributos están correlacionados, moverse en la dirección de la correlación es ``normal'' y cuesta poco; moverse en contra es inusual y cuesta mucho. Por eso es útil para detectar atípicos multivariados (capítulo~11).
+
+\begin{amano}
+Con la matriz de covarianzas $\Sigma=\begin{pmatrix}0.3&0.2\\0.2&0.3\end{pmatrix}$, cuya inversa es $\Sigma^{-1}=\begin{pmatrix}6&-4\\-4&6\end{pmatrix}$, y los puntos $A=(0.5,0.5)$, $B=(0,1)$ y $C=(1.5,1.5)$:
+\begin{itemize}
+\item $A-B=(0.5,-0.5)$: $(0.5,-0.5)\,\Sigma^{-1}(0.5,-0.5)^\top=6(0.25)-4(-0.25)(2)+6(0.25)=1.5+2+1.5=5$.
+\item $A-C=(-1,-1)$: $6(1)-4(1)(2)+6(1)=6-8+6=4$.
+\end{itemize}
+En distancia euclidiana, $B$ está más cerca de $A$ (0.71 frente a 1.41). Con Mahalanobis, $C$ está más cerca (4 frente a 5), porque $C$ se aleja de $A$ en la dirección de la correlación positiva y $B$ va en contra.
+\end{amano}
+
+\cod{08_mahalanobis}{Euclidiana y Mahalanobis al cuadrado para el ejemplo.}
+
+\subsection{Propiedades de una distancia}
+Una disimilitud $d$ es una \emph{métrica} si cumple, para todos los objetos:
+\begin{enumerate}
+\item \textbf{Positividad}: $d(\mathbf{x},\mathbf{y})\geq0$, y $d(\mathbf{x},\mathbf{y})=0$ solo si $\mathbf{x}=\mathbf{y}$.
+\item \textbf{Simetría}: $d(\mathbf{x},\mathbf{y})=d(\mathbf{y},\mathbf{x})$.
+\item \textbf{Desigualdad del triángulo}: $d(\mathbf{x},\mathbf{z})\leq d(\mathbf{x},\mathbf{y})+d(\mathbf{y},\mathbf{z})$.
+\end{enumerate}
+Las distancias de Minkowski y de Mahalanobis son métricas. La desigualdad del triángulo permite acelerar búsquedas de vecinos. Las similitudes suelen cumplir la simetría y alcanzan su máximo solo cuando los objetos son iguales, aunque hay excepciones, como el coseno, que vale 1 para vectores proporcionales.
+
+\section{Atributos binarios}
+Cuando los objetos solo tienen atributos binarios, se cuentan cuatro casos: $f_{11}$, los atributos donde ambos valen 1; $f_{00}$, donde ambos valen 0; $f_{10}$ y $f_{01}$, donde difieren.
+\begin{itemize}
+\item \textbf{Coeficiente de coincidencia simple} (SMC): $\dfrac{f_{11}+f_{00}}{f_{11}+f_{00}+f_{10}+f_{01}}$. Cuenta por igual las presencias y las ausencias compartidas. Es adecuado para atributos simétricos, como el sexo o tener beca.
+\item \textbf{Coeficiente de Jaccard}: $\dfrac{f_{11}}{f_{11}+f_{10}+f_{01}}$. Ignora las ausencias compartidas. Es el adecuado para atributos asimétricos (capítulo~5), como los productos de un ticket o las palabras de un documento.
+\end{itemize}
+
+\begin{amano}
+$\mathbf{x}=(1,0,0,0,0,0,0,0,0,0)$ e $\mathbf{y}=(0,0,0,0,0,0,1,0,0,1)$: $f_{11}=0$, $f_{00}=7$, $f_{10}=1$ y $f_{01}=2$.
+\begin{itemize}
+\item SMC $=(0+7)/10=0.7$: parecen bastante similares.
+\item Jaccard $=0/(0+1+2)=0$: no comparten ninguna presencia.
+\end{itemize}
+Si los vectores son tickets de compra, Jaccard tiene razón: los dos clientes no compraron nada en común.
+\end{amano}
+
+\cod{08_binarios}{SMC y Jaccard para el ejemplo.}
+
+\section{Similitud del coseno}
+Los documentos se representan como vectores de frecuencias de términos, con miles de componentes y casi todos en cero. Dos documentos son parecidos si usan las mismas palabras en proporciones parecidas, sin importar su longitud. La similitud del coseno mide el ángulo entre los vectores:
+\[
+\cos(\mathbf{x},\mathbf{y})=\frac{\mathbf{x}\cdot\mathbf{y}}{\lVert\mathbf{x}\rVert\,\lVert\mathbf{y}\rVert}.
+\]
+Vale 1 si los vectores apuntan en la misma dirección, 0 si son ortogonales (no comparten términos) y, con frecuencias no negativas, nunca es negativo. Como solo cuentan los productos de componentes distintas de cero, ignora las ausencias compartidas, igual que Jaccard.
+
+\begin{amano}
+$\mathbf{d}_1=(3,2,0,5,0,0,0,2,0,0)$ y $\mathbf{d}_2=(1,0,0,0,0,0,0,1,0,2)$.
+\begin{itemize}
+\item Producto punto: $3(1)+2(1)=5$; las demás componentes multiplican algún cero.
+\item Normas: $\lVert\mathbf{d}_1\rVert=\sqrt{9+4+25+4}=\sqrt{42}=6.481$ y $\lVert\mathbf{d}_2\rVert=\sqrt{1+1+4}=\sqrt6=2.449$.
+\item $\cos(\mathbf{d}_1,\mathbf{d}_2)=5/(6.481\times2.449)=0.315$.
+\end{itemize}
+\end{amano}
+
+\cod{08_coseno}{Coseno de los documentos del ejemplo y de los vectores del ejercicio 2.4.3.}
+
+Los vectores $\mathbf{u}=(1,2,3)$ y $\mathbf{v}=(2,4,6)$ tienen coseno 1 porque apuntan en la misma dirección: $\mathbf{v}$ es $\mathbf{u}$ multiplicado por 2. Sin embargo, su distancia euclidiana es 3.74. Para el coseno, un documento y el mismo documento repetido dos veces son idénticos; para la distancia euclidiana, no.
+
+\section{Correlación}
+La correlación de Pearson (capítulo~6) también sirve como medida de similitud entre dos objetos: mide si sus atributos suben y bajan juntos. Se usa, por ejemplo, para comparar series de tiempo o perfiles de calificaciones de dos usuarios. Su limitación es que solo capta relaciones lineales.
+
+\begin{amano}
+$\mathbf{x}=(-3,-2,-1,0,1,2,3)$ e $\mathbf{y}=(9,4,1,0,1,4,9)$, con $y_k=x_k^2$. La media de $\mathbf{x}$ es 0 y la de $\mathbf{y}$, 4. La suma de productos de desviaciones es $(-3)(5)+(-2)(0)+(-1)(-3)+(0)(-4)+(1)(-3)+(2)(0)+(3)(5)=-15+3-3+15=0$. La correlación es 0, aunque $\mathbf{y}$ depende por completo de $\mathbf{x}$.
+\end{amano}
+
+\cod{08_correlacion}{Una relación perfecta, pero no lineal, con correlación cero.}
+
+\subsection{¿Cuál medida elegir?}
+Las tres medidas más comunes reaccionan de forma distinta cuando se multiplica un vector por una constante (escalamiento) o se le suma una constante (traslación).
+
+\cod{08_comparacion}{Coseno, correlación y distancia euclidiana ante escalamiento y traslación.}
+
+\begin{table}[htbp]\centering\small
+\caption{¿La medida cambia con la transformación?}
+\begin{tabularx}{\linewidth}{lYYY}\toprule
+Transformación & Coseno & Correlación & Euclidiana\\\midrule
+Escalamiento ($\mathbf{y}\times2$) & No cambia & No cambia & Cambia\\
+Traslación ($\mathbf{y}+5$) & Cambia & No cambia & Cambia\\\bottomrule
+\end{tabularx}\end{table}
+
+La elección depende del dominio:
+\begin{itemize}
+\item \textbf{Documentos con frecuencias de palabras}: coseno, porque la longitud del documento no debe importar.
+\item \textbf{Temperaturas de dos ciudades en °C}, si se consideran parecidas cuando tienen valores parecidos: euclidiana.
+\item \textbf{Temperaturas de dos ciudades}, si se consideran parecidas cuando suben y bajan al mismo tiempo, aunque una sea siempre más caliente: correlación.
+\end{itemize}
+
+\section{Medidas basadas en información}
+La teoría de la información ofrece medidas que capturan relaciones no lineales. Un resultado muy probable aporta poca información; uno improbable, mucha. La \emph{entropía} mide la incertidumbre promedio de un atributo con $n$ valores de probabilidades $p_i$:
+\[
+H(X)=-\sum_{i=1}^n p_i\log_2 p_i,
+\]
+en bits. Vale 0 si un valor tiene probabilidad 1 y alcanza su máximo, $\log_2 n$, si todos los valores son igualmente probables.
+
+\begin{amano}
+De 100 personas, 75 tienen cabello negro, 15 castaño, 5 rubio, 0 rojo y 5 otro color.
+\begin{align*}
+H&=-[0.75\log_2 0.75+0.15\log_2 0.15+0.05\log_2 0.05+0.05\log_2 0.05]\\
+&=0.3113+0.4105+0.2161+0.2161=1.154\text{ bits}.
+\end{align*}
+El máximo, con cinco colores igualmente probables, sería $\log_2 5=2.32$ bits. La categoría con frecuencia cero no aporta nada, porque $0\log_2 0$ se toma como 0.
+\end{amano}
+
+La \emph{información mutua} mide cuánta información comparten dos atributos: $I(X,Y)=H(X)+H(Y)-H(X,Y)$, donde $H(X,Y)$ es la entropía de la distribución conjunta. Vale cero si los atributos son independientes y, a diferencia de la correlación, detecta relaciones de cualquier forma, también entre atributos categóricos.
+
+\cod{08_entropia}{Entropía del color de cabello e información mutua entre estatus del estudiante y calificación.}
+
+La información mutua entre el estatus (licenciatura o posgrado) y la calificación (A, B o C) es 0.16 bits: conocer el estatus reduce un poco la incertidumbre sobre la calificación, porque los estudiantes de posgrado obtienen A con más frecuencia.
+
+\section{Atributos de distintos tipos: similitud de Gower}
+Los objetos reales mezclan atributos numéricos, ordinales, nominales y binarios. Un enfoque general consiste en calcular una similitud $s_k$ entre 0 y 1 para cada atributo y promediarlas. Para los numéricos se usa $s_k=1-|x_k-y_k|/\text{rango}_k$; para los nominales, 1 si coinciden y 0 si no. Si un atributo es asimétrico y ambos objetos valen 0, o si falta un valor, ese atributo se excluye del promedio. También se pueden asignar pesos $w_k$ a los atributos más importantes.
+
+\begin{amano}
+Estudiante 1 (19 años, 8.2, ISC, becado) y estudiante 7 (19 años, 9.5, ISC, becado). Los rangos son 5 años para la edad y 2.7 puntos para el promedio.
+\begin{itemize}
+\item Edad: $1-0/5=1$. Promedio: $1-1.3/2.7=0.519$. Carrera: 1. Beca: 1.
+\item Similitud de Gower: $(1+0.519+1+1)/4=0.880$.
+\end{itemize}
+\end{amano}
+
+\cod{08_gower}{Similitud de Gower del estudiante 1 con los demás, de mayor a menor.}
+
+Con los cuatro atributos, el estudiante 7 vuelve a ser el más parecido al 1, porque además de la edad comparten carrera y beca. El 3, que era el más cercano con las variables estandarizadas, estudia otra carrera. Cuantos más atributos se usan, más importa decidir cómo combinarlos.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Calcular distancias euclidianas con atributos de escalas muy distintas sin pensar si conviene estandarizar.
+\item Usar SMC con atributos asimétricos, como productos o palabras: las ausencias compartidas inflan la similitud.
+\item Comparar documentos de longitudes distintas con la distancia euclidiana.
+\item Concluir que dos variables no están relacionadas porque su correlación es cercana a cero.
+\item Convertir atributos nominales en números (1, 2, 3) y calcular distancias euclidianas con ellos.
+\item Usar demasiados atributos sin recordar que, en muchas dimensiones, todas las distancias se parecen (capítulo~5).
+\end{itemize}
+
+\section{Resumen}
+La proximidad entre objetos es la base del agrupamiento, la clasificación por vecinos, la recomendación y la detección de atípicos. Para atributos numéricos se usan las distancias de Minkowski, después de decidir si se estandariza, o la de Mahalanobis, que considera las correlaciones. Para atributos binarios asimétricos se usa Jaccard; para documentos, el coseno, y para patrones que suben y bajan juntos, la correlación. La entropía y la información mutua capturan relaciones de cualquier forma, y la similitud de Gower combina atributos de distintos tipos. Elegir la medida es una decisión del dominio, no un detalle técnico.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Calcule las distancias Manhattan, euclidiana y de Chebyshev entre los estudiantes 2 (22 años, 7.5) y 5 (23 años, 8.9).
+\item Calcule la disimilitud entre ``medio bajo'' y ``alto'' en una escala ordinal de cuatro niveles: bajo, medio bajo, medio alto y alto.
+\item Dos clientes tienen los tickets $\mathbf{x}=(1,1,0,0,1,0)$ e $\mathbf{y}=(1,0,0,0,1,1)$. Calcule SMC y Jaccard. ¿Cuál usaría?
+\item Calcule el coseno entre $\mathbf{u}=(1,2,3)$ y $\mathbf{w}=(1,0,0)$, y compruebe el resultado del código.
+\item Calcule la entropía de una moneda justa y la de una moneda que cae águila 90\,\% de las veces. Interprete.
+\item Calcule la similitud de Gower entre los estudiantes 1 y 3 y compruebe el resultado del código.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Cambie los puntos del ejercicio 2.4.1 y compare cuál distancia crece más al aumentar la diferencia de edad.
+\item Repita el mini-reto con la distancia Manhattan, con y sin estandarizar. ¿Cambia el estudiante más parecido al 1?
+\item Calcule la distancia de Mahalanobis de cada uno de los 300 estudiantes simulados del capítulo~6 al centro de los datos, usando horas de estudio y promedio. ¿Cuáles son los cinco más alejados?
+\item Construya la matriz documento-término de cinco titulares de noticias y calcule la matriz de similitudes del coseno.
+\item Calcule la información mutua entre carrera y beca de los 300 estudiantes simulados con \texttt{sklearn.metrics.mutual\_info\_score}.
+\end{enumerate}
+\material{08\_medidas\_de\_similitud\_y\_distancia.ipynb}

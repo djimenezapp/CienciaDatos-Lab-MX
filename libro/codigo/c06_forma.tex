@@ -1,0 +1,15 @@
+\begin{codigo}
+print(pd.DataFrame({"asimetría": num.skew(), "curtosis": num.kurt()}).round(2))
+print(f"Ingreso: media = {alumnos.ingreso.mean():,.0f}   mediana = {alumnos.ingreso.median():,.0f}")
+mad = stats.median_abs_deviation(alumnos.ingreso, scale="normal")
+print(f"Ingreso: desviación estándar = {alumnos.ingreso.std():,.0f}   MAD escalada = {mad:,.0f}")
+\end{codigo}
+\begin{salida}
+               asimetría  curtosis
+edad               -0.12     -1.30
+horas_estudio       1.13      2.33
+promedio            0.28     -0.67
+ingreso             2.68     14.04
+Ingreso: media = 22,070   mediana = 17,450
+Ingreso: desviación estándar = 15,813   MAD escalada = 10,452
+\end{salida}

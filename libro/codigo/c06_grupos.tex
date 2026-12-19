@@ -1,0 +1,11 @@
+\begin{codigo}
+print(alumnos.groupby("carrera")["promedio"]
+      .agg(["count", "mean", "median", "std", "min", "max"]).round(2))
+\end{codigo}
+\begin{salida}
+         count  mean  median   std  min   max
+carrera                                      
+IIA         82  7.85    7.80  0.98  6.0  10.0
+ISC        142  8.02    7.95  1.00  5.8  10.0
+LCD         67  7.92    7.80  1.08  6.2  10.0
+\end{salida}

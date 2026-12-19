@@ -1,0 +1,16 @@
+\begin{codigo}
+fig, ax = plt.subplots(figsize=(5.5, 3.2))
+for c, color in zip(["ISC", "IIA", "LCD"], [PET, AMB, ACE]):
+    d = alumnos[alumnos.carrera == c]
+    ax.scatter(d["horas_estudio"], d["promedio"], s=14, alpha=0.6, color=color, label=c)
+m, b0 = np.polyfit(alumnos.dropna()["horas_estudio"], alumnos.dropna()["promedio"], 1)
+xs = np.array([0, (10 - b0) / m])            # hasta donde la recta llega a 10, la calificación máxima
+ax.plot(xs, b0 + m * xs, color="#333", lw=1)
+ax.set_xlabel("Horas de estudio a la semana"); ax.set_ylabel("Promedio")
+ax.legend(frameon=False, title="Carrera")
+fig.tight_layout()
+print(f"Recta ajustada: promedio = {b0:.2f} + {m:.3f} × horas")
+\end{codigo}
+\begin{salida}
+Recta ajustada: promedio = 6.32 + 0.164 × horas
+\end{salida}

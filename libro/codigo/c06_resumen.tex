@@ -1,0 +1,14 @@
+\begin{codigo}
+num = alumnos[["edad", "horas_estudio", "promedio", "ingreso"]]
+tabla = num.describe().T
+tabla["IQR"] = tabla["75%"] - tabla["25%"]
+tabla["CV %"] = 100 * tabla["std"] / tabla["mean"]
+print(tabla[["count", "mean", "50%", "std", "IQR", "CV %"]].round(2))
+\end{codigo}
+\begin{salida}
+               count      mean      50%       std       IQR   CV %
+edad           300.0     22.37     22.0      2.67      5.00  11.95
+horas_estudio  300.0      9.84      9.3      4.99      6.13  50.72
+promedio       291.0      7.95      7.9      1.02      1.45  12.77
+ingreso        300.0  22070.33  17450.0  15812.65  16375.00  71.65
+\end{salida}

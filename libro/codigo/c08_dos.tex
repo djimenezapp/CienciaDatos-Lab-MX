@@ -1,0 +1,16 @@
+\begin{codigo}
+import numpy as np
+import pandas as pd
+from scipy.spatial import distance
+
+a = np.array([20, 8.5])      # (edad, promedio)
+b = np.array([23, 7.2])
+print("Euclidiana:", round(distance.euclidean(a, b), 3))
+print("Manhattan: ", round(distance.cityblock(a, b), 3))
+print("Chebyshev: ", round(distance.chebyshev(a, b), 3))
+\end{codigo}
+\begin{salida}
+Euclidiana: 3.27
+Manhattan:  4.3
+Chebyshev:  3.0
+\end{salida}

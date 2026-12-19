@@ -1,0 +1,18 @@
+\begin{codigo}
+rangos = df[["edad", "promedio"]].max() - df[["edad", "promedio"]].min()
+def gower(i, j):
+    s_num = 1 - (df.loc[i, ["edad", "promedio"]] - df.loc[j, ["edad", "promedio"]]).abs() / rangos
+    s_cat = [float(df.loc[i, c] == df.loc[j, c]) for c in ["carrera", "becado"]]
+    return (s_num.sum() + sum(s_cat)) / 4
+sim1 = pd.Series({j: gower(1, j) for j in df.index if j != 1}).sort_values(ascending=False)
+print(sim1.round(3).to_string())
+\end{codigo}
+\begin{salida}
+7    0.880
+3    0.617
+2    0.535
+4    0.520
+5    0.485
+8    0.481
+6    0.339
+\end{salida}

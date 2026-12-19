@@ -1,0 +1,16 @@
+\begin{codigo}
+Z = (X - X.mean(axis=0)) / X.std(axis=0, ddof=1)
+Dz = pd.DataFrame(distance.squareform(distance.pdist(Z)), index=df.index, columns=df.index)
+print("Par más parecido (estandarizado): estudiantes %d y %d, d = %.2f" % mas_cercano(Dz))
+print("Más parecido al estudiante 1:", Dz[1].drop(1).idxmin())
+print("Distancias desde el estudiante 1 (original | estandarizada):")
+print(pd.DataFrame({"original": D[1], "estandarizada": Dz[1]}).drop(1).round(2).T)
+\end{codigo}
+\begin{salida}
+Par más parecido (estandarizado): estudiantes 4 y 6, d = 0.58
+Más parecido al estudiante 1: 3
+Distancias desde el estudiante 1 (original | estandarizada):
+                  2     3     4     5     6     7     8
+original       3.08  1.35  2.44  4.06  1.56  1.30  5.00
+estandarizada  1.77  1.06  1.78  2.27  1.33  1.31  2.71
+\end{salida}
