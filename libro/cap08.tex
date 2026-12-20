@@ -64,7 +64,7 @@ La distancia euclidiana suma diferencias de atributos con unidades distintas. La
 
 \cod{08_estandarizada}{Las mismas distancias con los atributos estandarizados.}
 
-\begin{interpretacion}La respuesta del mini-reto cambia. Sin estandarizar, el estudiante más parecido al 1 (19 años, 8.2) es el 7 (19 años, 9.5), porque la edad coincide y 1.3 puntos de promedio pesan poco frente a los años. Con los atributos estandarizados, el más parecido es el 3 (20 años, 9.1): un año equivale a 0.54 desviaciones estándar de edad, mientras que 1.3 puntos de promedio equivalen a 1.31 desviaciones. No hay una respuesta correcta en abstracto: estandarizar es una decisión que supone que todos los atributos importan por igual.\end{interpretacion}
+\begin{interpretacion}La respuesta del mini-reto cambia. Sin estandarizar, el estudiante más parecido al 1 (19 años, 8.2) es el 7 (19 años, 9.5), porque la edad coincide y 1.3 puntos de promedio pesan poco frente a los años. Con los atributos estandarizados, el más parecido es el 3 (20 años, 9.1). El 3 difiere en un año, que equivale a 0.54 desviaciones estándar de edad, y en 0.9 puntos, que equivalen a 0.91 desviaciones: su distancia es $\sqrt{0.54^2+0.91^2}=1.06$. El 7 solo difiere en 1.3 puntos, pero equivalen a 1.31 desviaciones, una distancia mayor. No hay una respuesta correcta en abstracto: estandarizar es una decisión que supone que todos los atributos importan por igual.\end{interpretacion}
 
 \subsection{Distancia de Mahalanobis}
 Estandarizar corrige las escalas, pero no las correlaciones entre atributos. La distancia de Mahalanobis toma en cuenta ambas mediante la matriz de covarianzas $\Sigma$:
