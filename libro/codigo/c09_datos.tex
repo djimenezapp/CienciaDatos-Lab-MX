@@ -1,0 +1,44 @@
+\begin{codigo}
+import numpy as np
+import pandas as pd
+
+registros = pd.DataFrame({
+    "folio":    ["A-001", "A-002", "A-003", "A-004", "A-005", "B-101", "B-102", "B-103", "B-104", "A-003"],
+    "nombre":   ["Ana López", "José Pérez", "María Ruiz", "Luis Gómez", "Sofía Díaz",
+                 "JOSE PEREZ", "Carmen Vega", "Pedro Sánchez", "Laura Ortiz", "María Ruiz"],
+    "entidad":  ["CDMX", "Ciudad de México", "cdmx", "Edomex", "Estado de México",
+                 "CDMX ", "Puebla", "edo. mex.", "CDMX", "cdmx"],
+    "edad":     [34, 51, 28, 230, 45, 51, None, 62, -3, 28],
+    "peso":     [61.5, 82.0, 55.3, 77.1, None, 180.8, 70.4, 88.0, 59.9, 55.3],
+    "unidad_peso": ["kg", "kg", "kg", "kg", "kg", "lb", "kg", "kg", "kg", "kg"],
+    "fecha":    ["2026-01-10", "2026-01-11", "2026-01-11", "2026-01-12", "2026-01-13",
+                 "12/01/2026", "13/01/2026", "14/01/2026", "15/01/2026", "2026-01-11"],
+    "sexo":     ["M", "H", "M", "H", "M", "H", "M", "H", "F", "M"],
+})
+print(registros)
+\end{codigo}
+\begin{salida}
+   folio         nombre           entidad   edad   peso unidad_peso  \
+0  A-001      Ana López              CDMX   34.0   61.5          kg   
+1  A-002     José Pérez  Ciudad de México   51.0   82.0          kg   
+2  A-003     María Ruiz              cdmx   28.0   55.3          kg   
+3  A-004     Luis Gómez            Edomex  230.0   77.1          kg   
+4  A-005     Sofía Díaz  Estado de México   45.0    NaN          kg   
+5  B-101     JOSE PEREZ             CDMX    51.0  180.8          lb   
+6  B-102    Carmen Vega            Puebla    NaN   70.4          kg   
+7  B-103  Pedro Sánchez         edo. mex.   62.0   88.0          kg   
+8  B-104    Laura Ortiz              CDMX   -3.0   59.9          kg   
+9  A-003     María Ruiz              cdmx   28.0   55.3          kg   
+
+        fecha sexo  
+0  2026-01-10    M  
+1  2026-01-11    H  
+2  2026-01-11    M  
+3  2026-01-12    H  
+4  2026-01-13    M  
+5  12/01/2026    H  
+6  13/01/2026    M  
+7  14/01/2026    H  
+8  15/01/2026    F  
+9  2026-01-11    M
+\end{salida}

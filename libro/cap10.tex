@@ -1,0 +1,115 @@
+\chapter{Datos faltantes e imputación}
+\begin{objetivos}
+\item Distinguir los mecanismos de pérdida MCAR, MAR y MNAR, y explicar por qué determinan si un tratamiento introduce sesgo.
+\item Aplicar la eliminación por filas y por columnas, y reconocer cuándo es aceptable.
+\item Imputar con media, mediana, $k$ vecinos más cercanos y métodos basados en regresión, y calcular a mano una imputación KNN.
+\item Evaluar un método de imputación con valores ocultados a propósito.
+\item Usar indicadores de faltante para conservar la información de la ausencia.
+\end{objetivos}
+
+\section{No todos los faltantes son iguales}
+Un valor faltante es una celda sin dato. Las razones varían: la persona no quiso responder su ingreso, el sensor falló, el campo no aplica (el ingreso de un niño), el sistema de origen no lo registraba o se perdió al integrar dos fuentes. Antes de decidir qué hacer conviene preguntarse \emph{por qué} falta, porque la respuesta determina si el tratamiento introduce sesgo~\cite{little}.
+
+\begin{itemize}
+\item \textbf{MCAR} (\emph{missing completely at random}): la ausencia no depende de ninguna variable. Por ejemplo, un tubo de muestra que se rompió por accidente. Los datos observados son una muestra al azar de los completos.
+\item \textbf{MAR} (\emph{missing at random}): la ausencia depende de otras variables observadas. Por ejemplo, a los pacientes mayores se les pierde con más frecuencia el estudio de glucosa porque faltan más a sus citas, y la edad sí se conoce.
+\item \textbf{MNAR} (\emph{missing not at random}): la ausencia depende del propio valor faltante. Por ejemplo, las personas con ingresos muy altos tienden a no declararlos, o los pacientes con glucosa alta evitan el estudio.
+\end{itemize}
+
+Con MCAR, casi cualquier método razonable funciona. Con MAR, la información de las otras variables permite corregir el sesgo. Con MNAR, ningún método basado solo en los datos observados lo corrige del todo: hace falta conocimiento externo o un modelo de por qué faltan los datos. Desafortunadamente, los datos por sí solos no permiten distinguir MAR de MNAR; hay que razonarlo con el dominio.
+
+\section{Primero, el ejemplo del curso}
+Antes de simular, verifiquemos el ejemplo de imputación por vecinos más cercanos de la Unidad 3.
+
+\begin{amano}
+Cuatro personas con edad e ingreso (en miles): A (25, 50), B (30, 60), C (35, 65) y D (40, ?).
+\begin{enumerate}
+\item \textbf{Distancias} con la variable conocida, la edad: $d(D,A)=|40-25|=15$, $d(D,B)=10$ y $d(D,C)=5$.
+\item \textbf{Vecinos}: con $k=2$, los más cercanos son C (5) y B (10).
+\item \textbf{Imputación}: el promedio de sus ingresos, $(65+60)/2=62.5$.
+\end{enumerate}
+Geométricamente, el punto (40, ?) está más cerca de (35, 65) y (30, 60), así que su ingreso debe parecerse al de ellos: es una interpolación local basada en proximidad.
+\end{amano}
+
+\cod{10_knn_mano}{El mismo ejemplo con \texttt{KNNImputer}.}
+
+\section{Simulación de los tres mecanismos}
+Simulamos 2\,000 pacientes con edad, índice de masa corporal (IMC) y glucosa en ayuno; la glucosa aumenta con la edad y el IMC. Como conocemos los valores reales, podemos medir el efecto de cada mecanismo y de cada método.
+
+\cod{10_datos}{Media y desviación estándar de los datos completos.}
+
+Ahora quitamos valores de glucosa de tres maneras: 30\,\% al azar (MCAR), con mayor probabilidad en pacientes mayores (MAR) y con mayor probabilidad cuando la glucosa es alta (MNAR).
+
+\cod{10_mecanismos}{Porcentaje de faltantes y media de los valores que sí se observaron.}
+
+\begin{interpretacion}Con MCAR, la media de los datos que quedan (117.5) es prácticamente la real (117.2): eliminar las filas incompletas reduce la muestra, pero no sesga. Con MAR, la media cae a 111.1, porque faltan sobre todo los pacientes mayores, que tienen más glucosa. Con MNAR cae a 110.5, aunque solo falta 34\,\% de los datos, porque faltan justamente los valores altos. Un análisis que simplemente ignore los faltantes subestimaría la glucosa de la población.\end{interpretacion}
+
+\section{Eliminación}
+\begin{itemize}
+\item \textbf{Por filas} (\emph{listwise deletion}): se elimina toda observación con algún faltante. Es simple y no introduce valores artificiales, pero reduce el tamaño de la muestra y sesga los resultados si los datos no son MCAR, como acabamos de ver. Con varias columnas incompletas, la pérdida se acumula: si cada una de 10 columnas tiene 5\,\% de faltantes independientes, solo queda $0.95^{10}=60\,\%$ de las filas.
+\item \textbf{Por columnas}: se elimina el atributo si tiene un porcentaje alto de faltantes. Una regla práctica es evaluar la eliminación cuando falta entre 40 y 50\,\%, siempre considerando qué tan importante es la variable.
+\end{itemize}
+
+\section{Imputación}
+Imputar es sustituir cada faltante por un valor estimado.
+\begin{itemize}
+\item \textbf{Media}: $\hat x_{ij}=\bar x_j$. Es muy simple, pero reduce la varianza, distorsiona la distribución y debilita las correlaciones, porque todos los imputados son iguales.
+\item \textbf{Mediana}: robusta frente a atípicos; mejor que la media en distribuciones asimétricas. Tiene los mismos problemas de varianza.
+\item \textbf{Moda}: para atributos categóricos.
+\item \textbf{$k$ vecinos más cercanos}: $\hat x_{ij}=\frac1k\sum_{m\in N_k}x_{mj}$, el promedio de los $k$ objetos más parecidos según las variables observadas. Usa la estructura local y captura relaciones no lineales, pero es costoso con muchos datos y requiere escalar las variables.
+\item \textbf{Iterativa (basada en regresión)}: predice cada variable incompleta a partir de las demás con un modelo, y repite el proceso hasta estabilizarse. Aprovecha las relaciones entre variables.
+\end{itemize}
+
+Para comparar métodos de forma justa, la práctica es ocultar a propósito valores conocidos, imputarlos y medir el error. En la simulación ya conocemos los valores reales del escenario MAR.
+
+\cod{10_metodos}{Error, media, desviación estándar y correlación con la edad según el método de imputación (escenario MAR).}
+
+\figura{f10_imputacion}{Valores imputados (rojo) con la media y con el método iterativo.}
+
+\begin{interpretacion}La media y la mediana tienen el mayor error (18 mg/dL), dejan la media de la glucosa sesgada en 111 y reducen la desviación estándar de 14.4 a 9.3: la figura muestra la línea horizontal de valores idénticos que producen. KNN y el método iterativo usan la edad y el IMC, así que recuperan la media real (116.9 y 117.3) y reducen el error a 10 u 11 mg/dL. Aun así, ninguno recupera toda la variabilidad, y el método iterativo exagera la correlación con la edad (0.72 frente a 0.63 real), porque coloca los imputados sobre una recta sin el ruido natural de los datos.\end{interpretacion}
+
+\begin{nota}La \emph{imputación múltiple} genera varias versiones del conjunto imputado agregando variabilidad aleatoria, ajusta el análisis en cada una y combina los resultados. Así, la incertidumbre de la imputación se refleja en los errores estándar. Es el estándar en investigación clínica y en encuestas.\end{nota}
+
+\section{La ausencia también informa}
+Que un dato falte puede ser, en sí mismo, una señal: en el escenario MAR, quienes no tienen glucosa son mayores. Un \emph{indicador de faltante} es una columna binaria que vale 1 cuando el valor faltaba. Se agrega antes de imputar, y un modelo puede aprovecharlo.
+
+\cod{10_indicador}{Edad media según si la glucosa faltaba.}
+
+La edad media de quienes no tienen glucosa es de 62 años, frente a 38 de quienes sí la tienen. En scikit-learn, \texttt{SimpleImputer(add\_indicator=True)} agrega estos indicadores automáticamente.
+
+\section{El ejercicio del curso}
+\cod{10_estudiantes}{Faltantes en los ocho estudiantes, rellenados con la mediana (edad) y la media (promedio) (ejercicio 2.2.3).}
+
+Con ocho datos, el promedio imputado (7.99) es la media de los otros siete. La estudiante 7 recibe 21 años, la mediana, aunque su edad real era 19: con pocos datos, cualquier imputación es poco confiable, y conviene reportar cuántos valores se imputaron.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Eliminar filas incompletas sin revisar cuántas se pierden ni si faltan al azar.
+\item Imputar con la media y después interpretar varianzas y correlaciones como si fueran reales.
+\item Calcular la media o los vecinos con todos los datos antes de separar entrenamiento y prueba: la información de prueba se filtra al entrenamiento (capítulo~14).
+\item Usar KNN sin escalar las variables.
+\item Imputar variables que no aplican: el número de embarazos de un hombre no falta, es cero o no aplica.
+\item No documentar cuántos valores se imputaron ni con qué método.
+\end{itemize}
+
+\section{Resumen}
+El tratamiento de los faltantes depende de por qué faltan: MCAR, MAR o MNAR. La eliminación es aceptable con pocos faltantes MCAR; en otro caso sesga los resultados. La media y la mediana son simples pero reducen la variabilidad; KNN y los métodos iterativos aprovechan las relaciones entre variables y reducen el error. Ningún método corrige del todo los faltantes MNAR. Los indicadores de faltante conservan la información de la ausencia, y la imputación se evalúa ocultando valores conocidos.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Clasifique como MCAR, MAR o MNAR: (a) una encuesta en línea pierde respuestas cuando falla el servidor; (b) las personas con depresión tienden a no responder la pregunta sobre su estado de ánimo; (c) los hombres responden menos la pregunta de peso, y el sexo se conoce.
+\item Repita la imputación KNN del ejemplo con $k=1$ y con $k=3$.
+\item Con 10 columnas, cada una con 8\,\% de faltantes independientes, ¿qué porcentaje de filas queda completo?
+\item Los promedios 8.2, 7.5, \textit{faltante}, 6.8 y 8.9 se imputan con la media. Calcule la desviación estándar antes (sin el faltante) y después de imputar. ¿Qué observa?
+\item Una persona de 40 años con ingreso faltante tiene como vecinos a personas de 38, 41 y 60 años con ingresos de 20, 22 y 90 mil pesos. Imputarla con $k=3$, ¿es razonable? ¿Qué cambiaría?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Repita la comparación de métodos con el escenario MNAR. ¿Algún método recupera la media real de la glucosa?
+\item Grafique la RMSE de KNN para $k$ de 1 a 30 en el escenario MAR.
+\item Use \texttt{SimpleImputer(add\_indicator=True)} y verifique las columnas que agrega.
+\item Visualice el patrón de faltantes de un conjunto de \texttt{datos.gob.mx} con una gráfica de \texttt{df.isna()}.
+\item Compare la media de la glucosa obtenida con imputación múltiple (cinco ejecuciones de \texttt{IterativeImputer(sample\_posterior=True)}) con la de una sola imputación.
+\end{enumerate}
+\material{10\_datos\_faltantes\_e\_imputacion.ipynb}

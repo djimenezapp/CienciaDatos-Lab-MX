@@ -1,0 +1,11 @@
+\begin{codigo}
+from sklearn.ensemble import IsolationForest
+iso = IsolationForest(contamination=0.01, random_state=0).fit(cuerpo)
+puntaje = -iso.score_samples(cuerpo)
+print("Caso nuevo marcado por Isolation Forest:", bool(iso.predict(cuerpo)[-1] == -1))
+print("Lugar del caso nuevo en el puntaje de anomalía:", int((puntaje >= puntaje[-1]).sum()), "de", len(cuerpo))
+\end{codigo}
+\begin{salida}
+Caso nuevo marcado por Isolation Forest: False
+Lugar del caso nuevo en el puntaje de anomalía: 9 de 501
+\end{salida}

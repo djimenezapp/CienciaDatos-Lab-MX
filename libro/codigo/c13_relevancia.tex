@@ -1,0 +1,18 @@
+\begin{codigo}
+from sklearn.feature_selection import mutual_info_regression
+candidatas = X.drop(columns=["pies2", "anio_construccion"])
+mi = pd.Series(mutual_info_regression(candidatas, precio, random_state=0), index=candidatas.columns)
+print(mi.sort_values(ascending=False).round(3).to_string())
+\end{codigo}
+\begin{salida}
+m2               0.652
+recamaras        0.385
+banos            0.212
+ruido_3          0.049
+antiguedad       0.044
+dist_metro_km    0.011
+ruido_2          0.003
+folio            0.003
+piso             0.002
+ruido_1          0.000
+\end{salida}

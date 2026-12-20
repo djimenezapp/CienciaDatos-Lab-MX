@@ -1,0 +1,14 @@
+\begin{codigo}
+from scipy.stats import chi2_contingency
+tabla = pd.DataFrame({"prefiere deporte": [30, 10], "prefiere lectura": [20, 40]}, index=["H", "M"])
+chi2, p, gl, esperadas = chi2_contingency(tabla, correction=False)
+print("Esperadas:\n", pd.DataFrame(esperadas, index=tabla.index, columns=tabla.columns))
+print(f"χ² = {chi2:.2f}   gl = {gl}   p = {p:.5f}")
+\end{codigo}
+\begin{salida}
+Esperadas:
+    prefiere deporte  prefiere lectura
+H              20.0              30.0
+M              20.0              30.0
+χ² = 16.67   gl = 1   p = 0.00004
+\end{salida}

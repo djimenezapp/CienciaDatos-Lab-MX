@@ -1,0 +1,12 @@
+\begin{codigo}
+from sklearn.decomposition import PCA
+Z = StandardScaler().fit_transform(candidatas.drop(columns="folio"))
+pca = PCA().fit(Z)
+acum = np.cumsum(pca.explained_variance_ratio_)
+print("Varianza explicada acumulada:", acum.round(3))
+print("Componentes para 80 %:", int(np.argmax(acum >= 0.8)) + 1, "de", Z.shape[1])
+\end{codigo}
+\begin{salida}
+Varianza explicada acumulada: [0.272 0.406 0.523 0.635 0.742 0.841 0.937 0.984 1.   ]
+Componentes para 80 %: 6 de 9
+\end{salida}

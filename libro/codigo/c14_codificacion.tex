@@ -1,0 +1,19 @@
+\begin{codigo}
+from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder
+d = pd.DataFrame({"carrera": ["ISC", "IIA", "LCD", "ISC"],
+                  "nivel": ["bajo", "alto", "medio", "medio"]})
+oh = OneHotEncoder(sparse_output=False).fit(d[["carrera"]])
+print(pd.DataFrame(oh.transform(d[["carrera"]]), columns=oh.get_feature_names_out()))
+oe = OrdinalEncoder(categories=[["bajo", "medio", "alto"]])
+print("nivel ->", oe.fit_transform(d[["nivel"]]).ravel())
+print("Orden alfabético (incorrecto):", sorted(d["nivel"].unique()))
+\end{codigo}
+\begin{salida}
+   carrera_IIA  carrera_ISC  carrera_LCD
+0          0.0          1.0          0.0
+1          1.0          0.0          0.0
+2          0.0          0.0          1.0
+3          0.0          1.0          0.0
+nivel -> [0. 2. 1. 1.]
+Orden alfabético (incorrecto): ['alto', 'bajo', 'medio']
+\end{salida}

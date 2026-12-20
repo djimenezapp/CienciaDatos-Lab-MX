@@ -1,0 +1,22 @@
+\begin{codigo}
+for como in ["inner", "left", "right", "outer"]:
+    r = consultas.merge(pacientes, on="id_paciente", how=como)
+    print(f"{como:6s}: {len(r)} filas")
+r = consultas.merge(pacientes, on="id_paciente", how="outer", indicator=True)
+print(r[["folio", "id_paciente", "nombre", "_merge"]])
+\end{codigo}
+\begin{salida}
+inner : 6 filas
+left  : 7 filas
+right : 7 filas
+outer : 8 filas
+   folio  id_paciente      nombre      _merge
+0    1.0          101   Ana López        both
+1    3.0          101   Ana López        both
+2    2.0          102  José Pérez        both
+3    7.0          102  José Pérez        both
+4    NaN          103   Rosa Mena  right_only
+5    4.0          104  Luis Gómez        both
+6    5.0          105  Sofía Díaz        both
+7    6.0          199         NaN   left_only
+\end{salida}

@@ -1,0 +1,7 @@
+\begin{codigo}
+fechas = pd.Series(["2026-01-10", "12/01/2026"])
+print(pd.to_datetime(fechas, format="mixed", dayfirst=True).dt.strftime("%Y-%m-%d").tolist())
+\end{codigo}
+\begin{salida}
+['2026-10-01', '2026-01-12']
+\end{salida}

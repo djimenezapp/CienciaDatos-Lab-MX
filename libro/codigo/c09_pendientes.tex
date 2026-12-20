@@ -1,0 +1,13 @@
+\begin{codigo}
+print("Faltantes después de limpiar:", limpio.isna().sum()[lambda s: s > 0].to_dict())
+dup_nombre = limpio[limpio.duplicated(["clave_nombre", "edad"], keep=False)]
+print("Posibles duplicados con folio distinto:")
+print(dup_nombre[["folio", "nombre", "entidad", "edad", "peso", "fecha"]])
+\end{codigo}
+\begin{salida}
+Faltantes después de limpiar: {'edad': 3, 'peso': 1}
+Posibles duplicados con folio distinto:
+   folio      nombre entidad  edad  peso      fecha
+1  A-002  José Pérez    CDMX  51.0  82.0 2026-01-11
+5  B-101  JOSE PEREZ    CDMX  51.0  82.0 2026-01-12
+\end{salida}

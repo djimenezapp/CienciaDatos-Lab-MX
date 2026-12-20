@@ -1,0 +1,134 @@
+\chapter{Integración de datos de múltiples fuentes}
+\begin{objetivos}
+\item Identificar los problemas al integrar fuentes: esquemas distintos, llaves inconsistentes, unidades diferentes y redundancia.
+\item Combinar tablas con uniones \emph{inner}, \emph{left}, \emph{right} y \emph{outer}, y predecir a mano su número de filas.
+\item Validar la cardinalidad de una unión y detectar registros sin correspondencia.
+\item Resolver entidades que aparecen escritas de forma distinta en dos fuentes.
+\item Detectar redundancia entre atributos con la correlación y la prueba ji cuadrada.
+\item Convertir respuestas semiestructuradas (JSON) en tablas.
+\end{objetivos}
+
+\section{Por qué integrar}
+Pocas preguntas se responden con una sola tabla. Para saber en qué municipios hay más pacientes con fiebre se necesitan las consultas, el padrón de pacientes y el catálogo de municipios. Para predecir ventas, las ventas, el calendario de promociones y el clima. Integrar es combinar datos de varias fuentes en un conjunto coherente~\cite{han}.
+
+Al integrar aparecen cuatro problemas típicos:
+\begin{itemize}
+\item \textbf{Esquemas distintos}: la misma información con otro nombre (\texttt{id\_paciente}, \texttt{num\_exp}) o con otra estructura.
+\item \textbf{Llaves inconsistentes}: claves con distinto tipo o formato, como 9007 y ``09007''.
+\item \textbf{Unidades diferentes}: grados Celsius y Fahrenheit, pesos y dólares, kilómetros y millas.
+\item \textbf{Redundancia}: el mismo dato en dos atributos, o un atributo que se deduce de otros.
+\end{itemize}
+Las técnicas correspondientes son las uniones (\emph{joins}), la normalización de unidades y la resolución de entidades.
+
+\section{El caso: consultas, pacientes y municipios}
+Tres tablas ficticias: las consultas de una red de clínicas, el padrón de pacientes y el catálogo de municipios con su clave del INEGI.
+
+\cod{12_fuentes}{Las tres fuentes.}
+
+Ya se ven los problemas: una consulta es de un paciente (199) que no está en el padrón; una paciente (103) no tiene consultas; dos temperaturas están en Fahrenheit; y la clave de municipio es un número en el padrón y texto con cero inicial en el catálogo.
+
+\section{Tipos de unión}
+Una unión combina dos tablas por una o más columnas llave.
+\begin{itemize}
+\item \textbf{Inner}: solo las filas cuya llave está en ambas tablas.
+\item \textbf{Left}: todas las filas de la tabla izquierda, con la información de la derecha cuando existe y vacíos cuando no.
+\item \textbf{Right}: lo mismo, conservando todas las de la derecha.
+\item \textbf{Outer} (completa): todas las filas de ambas.
+\end{itemize}
+
+\begin{amano}
+Las consultas tienen los pacientes 101, 102, 101, 104, 105, 199 y 102 (7 filas). El padrón tiene 101 a 105 (5 filas, cada uno una vez).
+\begin{itemize}
+\item \textbf{Inner}: las consultas cuyo paciente está en el padrón: todas menos la del 199, es decir, 6 filas.
+\item \textbf{Left} (consultas a la izquierda): las 7 consultas; la del 199 queda sin nombre.
+\item \textbf{Right}: las 6 consultas con correspondencia más la paciente 103, que no tiene consultas: 7 filas.
+\item \textbf{Outer}: las 6 coincidencias, la consulta del 199 y la paciente 103: 8 filas.
+\end{itemize}
+Si un paciente apareciera dos veces en el padrón, cada una de sus consultas se duplicaría en el resultado. Por eso hay que verificar la cardinalidad.
+\end{amano}
+
+\cod{12_joins}{Número de filas de cada unión y origen de cada fila con \texttt{indicator=True}.}
+
+La columna \texttt{\_merge} indica si cada fila vino de ambas tablas (\texttt{both}), solo de la izquierda o solo de la derecha. La consulta del paciente 199 es un problema de integridad que hay que reportar: o falta el paciente en el padrón o el número se capturó mal. El folio aparece como decimal en la unión completa porque la fila de la paciente 103 no tiene folio, y pandas lo representa con \texttt{NaN}, que es un número de punto flotante.
+
+\section{Llaves y cardinalidad}
+\cod{12_llaves}{Una llave con tipos distintos impide la unión; corregida, se valida la cardinalidad.}
+
+Pandas se niega a unir una columna numérica con una de texto. Es una suerte: si las dos fueran texto, ``9007'' y ``09007'' simplemente no coincidirían, y la unión dejaría vacíos sin dar ningún error. Las claves de entidad y municipio del INEGI, los códigos postales y la CURP deben guardarse siempre como texto (capítulo~5).
+
+El parámetro \texttt{validate="many\_to\_one"} comprueba que cada consulta corresponda a lo sumo a un paciente. Si el padrón tuviera un paciente repetido, la unión fallaría en lugar de duplicar consultas en silencio. Las opciones son \texttt{one\_to\_one}, \texttt{one\_to\_many}, \texttt{many\_to\_one} y \texttt{many\_to\_many}.
+
+\section{Unidades}
+La clínica B registra la temperatura en Fahrenheit. Se convierte con $C=(F-32)\times5/9$ antes de cualquier análisis.
+
+\cod{12_unidades}{Temperaturas convertidas a grados Celsius.}
+
+Las temperaturas 101.3 y 99.5\,°F equivalen a 38.5 y 37.5\,°C. Sin la conversión, el promedio de temperatura de la red estaría inflado unos 18 grados, y cualquier umbral de fiebre marcaría a todos los pacientes de la clínica B.
+
+\section{Resolución de entidades}
+Cuando no hay una llave común, hay que decidir qué registros de dos fuentes describen la misma entidad. Es el caso de un padrón y otro sistema que solo comparten el nombre. El proceso habitual es:
+\begin{enumerate}
+\item \textbf{Normalizar}: quitar acentos, mayúsculas, puntos y espacios, y ordenar las palabras para que ``López Ruiz Ana'' y ``Ana López Ruiz'' coincidan.
+\item \textbf{Comparar} con una medida de similitud de cadenas, de 0 a 1.
+\item \textbf{Decidir} con umbrales: arriba de uno se acepta, en una zona intermedia se revisa a mano y abajo se rechaza.
+\end{enumerate}
+
+\cod{12_entidades}{Mejor candidato del padrón para cada nombre del otro sistema.}
+
+\begin{interpretacion}Los nombres con el orden invertido, sin acentos o con ``Ma.'' por ``María'' se emparejan correctamente. ``Luis Gomez'' tiene similitud 0.80 con ``Luis Gómez Soto'' porque le falta un apellido; queda justo en el umbral, y en la práctica convendría confirmarlo con otro dato, como la fecha de nacimiento. ``Pedro Ríos'' no se parece a nadie (0.42) y se marca como nuevo. Los umbrales dependen del costo de equivocarse: unir a dos personas distintas en un expediente clínico es más grave que dejar dos registros sin unir.\end{interpretacion}
+
+\section{Redundancia}
+Integrar fuentes suele traer atributos redundantes: el peso en kilos y en libras, la edad y la fecha de nacimiento, el total y sus componentes. La redundancia aumenta el tamaño de los datos y puede causar multicolinealidad en los modelos (capítulo~13).
+\begin{itemize}
+\item Entre atributos numéricos, se detecta con la correlación (capítulo~6): una correlación cercana a $\pm1$ indica que uno casi se deduce del otro.
+\item Entre atributos categóricos, se usa la prueba ji cuadrada de independencia.
+\end{itemize}
+
+\begin{amano}
+De 100 personas, 30 hombres prefieren deporte y 20 lectura; 10 mujeres prefieren deporte y 40 lectura. Si sexo y preferencia fueran independientes, la frecuencia esperada de cada celda sería $\text{total de fila}\times\text{total de columna}/n$: hombres-deporte, $50\times40/100=20$; hombres-lectura, $50\times60/100=30$; y lo mismo para las mujeres.
+\[
+\chi^2=\sum\frac{(O-E)^2}{E}=\frac{10^2}{20}+\frac{10^2}{30}+\frac{10^2}{20}+\frac{10^2}{30}=5+3.33+5+3.33=16.67.
+\]
+Con $(2-1)(2-1)=1$ grado de libertad, el valor crítico al 5\,\% es 3.84. Como $16.67>3.84$, se rechaza la independencia: los atributos están relacionados y uno aporta información sobre el otro.
+\end{amano}
+
+\cod{12_redundancia}{La misma prueba con \texttt{scipy}.}
+
+\section{Datos semiestructurados}
+Muchas fuentes, sobre todo las API web, entregan JSON con estructuras anidadas: cada estación de monitoreo trae una lista de mediciones. Para integrarlas con tablas hay que ``aplanarlas'', de modo que cada medición sea una fila y la información de la estación se repita.
+
+\cod{12_json}{Una respuesta anidada convertida en tabla con \texttt{json\_normalize}.}
+
+El parámetro \texttt{record\_path} indica qué lista se convierte en filas, y \texttt{meta}, qué campos del nivel superior se repiten. El texto libre y las imágenes requieren otras representaciones, que se estudian en el capítulo~23.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Unir sin revisar cuántas filas tiene el resultado frente a las tablas originales.
+\item Usar \texttt{inner} sin darse cuenta de que se pierden los registros sin correspondencia.
+\item Guardar claves como números y perder los ceros iniciales.
+\item No validar la cardinalidad y duplicar registros por llaves repetidas.
+\item Combinar mediciones en unidades distintas.
+\item Emparejar nombres por coincidencia exacta, o con un umbral tan bajo que se unen personas distintas.
+\end{itemize}
+
+\section{Resumen}
+Integrar combina fuentes con esquemas, llaves y unidades distintas. Las uniones \emph{inner}, \emph{left}, \emph{right} y \emph{outer} conservan distintos subconjuntos de filas, y \texttt{indicator} y \texttt{validate} ayudan a detectar registros sin correspondencia y llaves repetidas. Las unidades se normalizan antes de analizar, la resolución de entidades empareja registros sin llave común mediante similitud de cadenas y umbrales, y la redundancia se detecta con correlación o con la prueba ji cuadrada. Los datos anidados se aplanan con \texttt{json\_normalize}.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item La tabla A tiene las llaves 1, 2, 2, 3 y la tabla B tiene 2, 3, 3, 4, cada una con una columna adicional. ¿Cuántas filas produce cada tipo de unión por la llave?
+\item Convierta 98.6\,°F, 104\,°F y 95\,°F a grados Celsius. ¿Cuáles indican fiebre (38\,°C o más)?
+\item ¿Qué cardinalidad (\texttt{one\_to\_one}, \texttt{many\_to\_one}, \ldots) esperaría al unir (a) ventas con catálogo de productos; (b) alumnos con su CURP en el padrón del IPN; (c) consultas con recetas, si una consulta puede tener varias recetas?
+\item De 200 encuestados, 60 de 80 habitantes de zonas urbanas usan transporte público y 40 de 120 de zonas rurales lo usan. Calcule $\chi^2$ y decida si son independientes al 5\,\%.
+\item Proponga una clave para emparejar alumnos de dos sistemas que no comparten matrícula.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Agregue una consulta con un \texttt{id\_paciente} que no existe y verifique cómo la reporta \texttt{indicator=True} en cada tipo de unión.
+\item Duplique un paciente en el padrón y observe qué ocurre al unir con la validación \texttt{many\_to\_one}.
+\item Integre la afluencia del Metro con el catálogo de estaciones del portal de datos abiertos de la CDMX y reporte las estaciones sin correspondencia.
+\item Pruebe la función \texttt{token\_sort\_ratio} de la biblioteca \texttt{rapidfuzz} como medida de similitud y compare con \texttt{difflib}.
+\item Descargue datos de calidad del aire en JSON de una API pública y conviértalos en tabla.
+\end{enumerate}
+\material{12\_integracion\_de\_datos\_de\_multiples\_fuentes.ipynb}

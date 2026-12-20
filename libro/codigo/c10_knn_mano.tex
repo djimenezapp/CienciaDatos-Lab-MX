@@ -1,0 +1,15 @@
+\begin{codigo}
+import numpy as np
+import pandas as pd
+from sklearn.impute import KNNImputer
+
+ej = pd.DataFrame({"edad": [25, 30, 35, 40], "ingreso": [50, 60, 65, np.nan]}, index=list("ABCD"))
+print(pd.DataFrame(KNNImputer(n_neighbors=2).fit_transform(ej), index=ej.index, columns=ej.columns))
+\end{codigo}
+\begin{salida}
+   edad  ingreso
+A  25.0     50.0
+B  30.0     60.0
+C  35.0     65.0
+D  40.0     62.5
+\end{salida}

@@ -1,0 +1,21 @@
+\begin{codigo}
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import MinMaxScaler, StandardScaler, RobustScaler
+
+x = np.array([[2.0], [4.0], [6.0], [8.0], [10.0], [50.0]])
+tabla = pd.DataFrame({"original": x.ravel(),
+                      "min-max": MinMaxScaler().fit_transform(x).ravel(),
+                      "estándar (z)": StandardScaler().fit_transform(x).ravel(),
+                      "robusto": RobustScaler().fit_transform(x).ravel()})
+print(tabla.round(3).to_string(index=False))
+\end{codigo}
+\begin{salida}
+ original  min-max  estándar (z)  robusto
+      2.0    0.000        -0.683     -1.0
+      4.0    0.042        -0.562     -0.6
+      6.0    0.083        -0.442     -0.2
+      8.0    0.125        -0.321      0.2
+     10.0    0.167        -0.201      0.6
+     50.0    1.000         2.209      8.6
+\end{salida}

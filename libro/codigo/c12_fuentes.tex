@@ -1,0 +1,46 @@
+\begin{codigo}
+import numpy as np
+import pandas as pd
+
+consultas = pd.DataFrame({
+    "folio": [1, 2, 3, 4, 5, 6, 7],
+    "id_paciente": [101, 102, 101, 104, 105, 199, 102],
+    "fecha": pd.to_datetime(["2026-02-01", "2026-02-01", "2026-02-03", "2026-02-04",
+                             "2026-02-05", "2026-02-05", "2026-02-07"]),
+    "temperatura": [36.9, 101.3, 37.4, 38.2, 99.5, 36.6, 37.0],
+    "escala": ["C", "F", "C", "C", "F", "C", "C"],
+})
+pacientes = pd.DataFrame({
+    "id_paciente": [101, 102, 103, 104, 105],
+    "nombre": ["Ana López", "José Pérez", "Rosa Mena", "Luis Gómez", "Sofía Díaz"],
+    "cve_mun": [9007, 9005, 15033, 9007, 15104],       # claves leídas como números
+})
+municipios = pd.DataFrame({
+    "cve_mun": ["09005", "09007", "15033", "15104"],
+    "municipio": ["Gustavo A. Madero", "Iztapalapa", "Ecatepec de Morelos", "Tlalnepantla de Baz"],
+})
+print(consultas, pacientes, municipios, sep="\n\n")
+\end{codigo}
+\begin{salida}
+   folio  id_paciente      fecha  temperatura escala
+0      1          101 2026-02-01         36.9      C
+1      2          102 2026-02-01        101.3      F
+2      3          101 2026-02-03         37.4      C
+3      4          104 2026-02-04         38.2      C
+4      5          105 2026-02-05         99.5      F
+5      6          199 2026-02-05         36.6      C
+6      7          102 2026-02-07         37.0      C
+
+   id_paciente      nombre  cve_mun
+0          101   Ana López     9007
+1          102  José Pérez     9005
+2          103   Rosa Mena    15033
+3          104  Luis Gómez     9007
+4          105  Sofía Díaz    15104
+
+  cve_mun            municipio
+0   09005    Gustavo A. Madero
+1   09007           Iztapalapa
+2   15033  Ecatepec de Morelos
+3   15104  Tlalnepantla de Baz
+\end{salida}

@@ -1,0 +1,26 @@
+\begin{codigo}
+perfil = pd.DataFrame({
+    "tipo": registros.dtypes.astype(str),
+    "faltantes": registros.isna().sum(),
+    "% completo": (100 * registros.notna().mean()).round(1),
+    "valores distintos": registros.nunique(),
+})
+print(perfil)
+print("Filas duplicadas exactas:", registros.duplicated().sum())
+print("Folios repetidos:", registros["folio"].duplicated().sum())
+print("Entidades capturadas:", sorted(registros["entidad"].unique()))
+\end{codigo}
+\begin{salida}
+                tipo  faltantes  % completo  valores distintos
+folio            str          0       100.0                  9
+nombre           str          0       100.0                  9
+entidad          str          0       100.0                  8
+edad         float64          1        90.0                  7
+peso         float64          1        90.0                  8
+unidad_peso      str          0       100.0                  2
+fecha            str          0       100.0                  8
+sexo             str          0       100.0                  3
+Filas duplicadas exactas: 1
+Folios repetidos: 1
+Entidades capturadas: ['CDMX', 'CDMX ', 'Ciudad de México', 'Edomex', 'Estado de México', 'Puebla', 'cdmx', 'edo. mex.']
+\end{salida}

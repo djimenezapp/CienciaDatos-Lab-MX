@@ -1,0 +1,11 @@
+\begin{codigo}
+from scipy import stats
+rng = np.random.default_rng(14)
+ingreso = rng.lognormal(9.7, 0.6, 2000)
+bc, lam = stats.boxcox(ingreso)
+print(f"Asimetría original: {stats.skew(ingreso):.2f}   log: {stats.skew(np.log(ingreso)):.2f}   "
+      f"Box-Cox (λ = {lam:.3f}): {stats.skew(bc):.2f}")
+\end{codigo}
+\begin{salida}
+Asimetría original: 2.22   log: 0.00   Box-Cox (λ = -0.002): -0.00
+\end{salida}

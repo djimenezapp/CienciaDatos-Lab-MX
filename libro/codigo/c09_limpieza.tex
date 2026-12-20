@@ -1,0 +1,37 @@
+\begin{codigo}
+import unicodedata
+
+def normaliza(texto):
+    t = unicodedata.normalize("NFKD", str(texto)).encode("ascii", "ignore").decode()
+    return " ".join(t.lower().replace(".", " ").split())
+
+catalogo = {"cdmx": "CDMX", "ciudad de mexico": "CDMX", "edomex": "México",
+            "estado de mexico": "México", "edo mex": "México", "puebla": "Puebla"}
+limpio = registros.copy()
+limpio["entidad"] = limpio["entidad"].map(normaliza).map(catalogo)
+limpio["clave_nombre"] = limpio["nombre"].map(normaliza)          # solo para comparar
+lb = limpio["unidad_peso"].eq("lb")
+limpio.loc[lb, "peso"] = (limpio.loc[lb, "peso"] * 0.4536).round(1)
+limpio["unidad_peso"] = "kg"
+iso = pd.to_datetime(limpio["fecha"], format="%Y-%m-%d", errors="coerce")
+dmy = pd.to_datetime(limpio["fecha"], format="%d/%m/%Y", errors="coerce")
+limpio["fecha"] = iso.fillna(dmy)                                  # cada formato, por separado
+limpio.loc[~limpio["edad"].between(0, 120), "edad"] = np.nan    # valores imposibles -> faltantes
+limpio["sexo"] = limpio["sexo"].replace({"F": "M"})              # F (femenino) -> M (mujer)
+limpio = limpio.drop_duplicates()
+print(limpio.drop(columns="clave_nombre"))
+print("Entidades:", limpio["entidad"].value_counts().to_dict())
+\end{codigo}
+\begin{salida}
+   folio         nombre entidad  edad  peso unidad_peso      fecha sexo
+0  A-001      Ana López    CDMX  34.0  61.5          kg 2026-01-10    M
+1  A-002     José Pérez    CDMX  51.0  82.0          kg 2026-01-11    H
+2  A-003     María Ruiz    CDMX  28.0  55.3          kg 2026-01-11    M
+3  A-004     Luis Gómez  México   NaN  77.1          kg 2026-01-12    H
+4  A-005     Sofía Díaz  México  45.0   NaN          kg 2026-01-13    M
+5  B-101     JOSE PEREZ    CDMX  51.0  82.0          kg 2026-01-12    H
+6  B-102    Carmen Vega  Puebla   NaN  70.4          kg 2026-01-13    M
+7  B-103  Pedro Sánchez  México  62.0  88.0          kg 2026-01-14    H
+8  B-104    Laura Ortiz    CDMX   NaN  59.9          kg 2026-01-15    M
+Entidades: {'CDMX': 5, 'México': 3, 'Puebla': 1}
+\end{salida}

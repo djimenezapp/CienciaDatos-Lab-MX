@@ -1,0 +1,21 @@
+\begin{codigo}
+try:
+    pacientes.merge(municipios, on="cve_mun")
+except ValueError as e:
+    print("Error:", str(e)[:90])
+pacientes["cve_mun"] = pacientes["cve_mun"].astype(str).str.zfill(5)
+completo = (consultas.merge(pacientes, on="id_paciente", how="left", validate="many_to_one")
+                     .merge(municipios, on="cve_mun", how="left", validate="many_to_one"))
+print(completo[["folio", "nombre", "cve_mun", "municipio"]])
+\end{codigo}
+\begin{salida}
+Error: You are trying to merge on int64 and str columns for key 'cve_mun'. If you wish to proceed
+   folio      nombre cve_mun            municipio
+0      1   Ana López   09007           Iztapalapa
+1      2  José Pérez   09005    Gustavo A. Madero
+2      3   Ana López   09007           Iztapalapa
+3      4  Luis Gómez   09007           Iztapalapa
+4      5  Sofía Díaz   15104  Tlalnepantla de Baz
+5      6         NaN     NaN                  NaN
+6      7  José Pérez   09005    Gustavo A. Madero
+\end{salida}

@@ -1,0 +1,13 @@
+\begin{codigo}
+C = X.corr().abs()
+pares = (C.where(np.triu(np.ones(C.shape, bool), 1)).stack()
+           .sort_values(ascending=False))
+print(pares[pares > 0.8].round(3))
+\end{codigo}
+\begin{salida}
+antiguedad  anio_construccion    1.000
+m2          pies2                1.000
+pies2       recamaras            0.843
+m2          recamaras            0.843
+dtype: float64
+\end{salida}

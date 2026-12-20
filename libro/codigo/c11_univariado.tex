@@ -1,0 +1,15 @@
+\begin{codigo}
+rng = np.random.default_rng(11)
+ingreso = pd.Series(rng.lognormal(9.7, 0.6, 2000))
+q1, q3 = ingreso.quantile([0.25, 0.75])
+iqr = q3 - q1
+fuera_iqr = (ingreso < q1 - 1.5 * iqr) | (ingreso > q3 + 1.5 * iqr)
+fuera_z = ((ingreso - ingreso.mean()) / ingreso.std()).abs() > 3
+log_i = np.log(ingreso)
+fuera_zlog = ((log_i - log_i.mean()) / log_i.std()).abs() > 3
+print(f"Atípicos por IQR: {fuera_iqr.sum()}   por |z| > 3: {fuera_z.sum()}   "
+      f"por |z| > 3 en log(ingreso): {fuera_zlog.sum()}")
+\end{codigo}
+\begin{salida}
+Atípicos por IQR: 94   por |z| > 3: 38   por |z| > 3 en log(ingreso): 6
+\end{salida}

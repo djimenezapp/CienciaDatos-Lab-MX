@@ -1,0 +1,35 @@
+\begin{codigo}
+from sklearn.impute import SimpleImputer
+from sklearn.experimental import enable_iterative_imputer  # noqa: F401
+from sklearn.impute import IterativeImputer
+from sklearn.preprocessing import StandardScaler
+
+d = escenarios["MAR"]
+faltan = d.glucosa.isna()
+metodos = {
+    "media": SimpleImputer(strategy="mean"),
+    "mediana": SimpleImputer(strategy="median"),
+    "KNN (k = 5)": KNNImputer(n_neighbors=5),
+    "iterativa (regresión)": IterativeImputer(random_state=0),
+}
+esc = StandardScaler().fit(d)
+filas = []
+for nombre, imp in metodos.items():
+    Z = imp.fit_transform(esc.transform(d))
+    g = esc.inverse_transform(Z)[:, 2]
+    filas.append({"método": nombre,
+                  "RMSE en los imputados": np.sqrt(np.mean((g[faltan] - completo.glucosa[faltan]) ** 2)),
+                  "media": g.mean(), "desv. estándar": g.std(ddof=1),
+                  "corr. con edad": np.corrcoef(g, d.edad)[0, 1]})
+filas.append({"método": "valores reales", "RMSE en los imputados": 0, "media": completo.glucosa.mean(),
+              "desv. estándar": completo.glucosa.std(), "corr. con edad": np.corrcoef(completo.glucosa, d.edad)[0, 1]})
+print(pd.DataFrame(filas).round(2).to_string(index=False))
+\end{codigo}
+\begin{salida}
+               método  RMSE en los imputados  media  desv. estándar  corr. con edad
+                media                  17.92 111.15            9.25            0.26
+              mediana                  17.99 111.10            9.25            0.26
+          KNN (k = 5)                  11.06 116.85           12.45            0.67
+iterativa (regresión)                   9.93 117.25           12.49            0.72
+       valores reales                   0.00 117.24           14.44            0.63
+\end{salida}

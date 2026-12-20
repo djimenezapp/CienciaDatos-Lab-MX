@@ -1,0 +1,139 @@
+\chapter{Transformación, discretización y \emph{pipelines}}
+\begin{objetivos}
+\item Escalar atributos numéricos con min-max, estandarización y escalamiento robusto, y calcularlos a mano.
+\item Reconocer qué modelos son sensibles a la escala y cuáles no.
+\item Reducir la asimetría con las transformaciones logarítmica y de Box-Cox.
+\item Codificar atributos nominales y ordinales sin introducir un orden falso.
+\item Discretizar atributos continuos por ancho igual, frecuencia igual, K-means y criterios del dominio.
+\item Encadenar el preprocesamiento y el modelo en un \emph{pipeline} para evitar la fuga de información.
+\end{objetivos}
+
+\section{Por qué transformar}
+Muchos algoritmos hacen supuestos sobre sus entradas: que los atributos tienen escalas comparables, que son numéricos o que su distribución es aproximadamente simétrica. Una transformación es una función que se aplica a todos los valores de un atributo y produce otros, de modo que cada valor original corresponde a uno nuevo~\cite{tan}. Las más comunes son el escalamiento, las transformaciones que reducen la asimetría, la codificación de categorías y la discretización.
+
+La sensibilidad cambia según el modelo:
+\begin{itemize}
+\item \textbf{KNN, K-Means, SVM y redes neuronales} son sensibles a la escala, porque usan distancias o productos punto.
+\item \textbf{La regresión} es sensible a la multicolinealidad (capítulo~13) y, con regularización, a la escala.
+\item \textbf{Los árboles y sus ensambles} son robustos: solo comparan cada atributo con un umbral, y escalar no cambia el orden de los valores.
+\end{itemize}
+
+\section{Escalamiento}
+\begin{itemize}
+\item \textbf{Min-max}: $x'=\dfrac{x-\min}{\max-\min}$, lleva los valores al intervalo $[0,1]$. Es sensible a los atípicos, porque el mínimo y el máximo los incluyen.
+\item \textbf{Estandarización} (z): $x'=\dfrac{x-\bar x}{s}$, deja media 0 y desviación 1. Es la más usada.
+\item \textbf{Robusto}: $x'=\dfrac{x-\text{mediana}}{\text{IQR}}$. No se deja arrastrar por los atípicos.
+\end{itemize}
+
+\begin{amano}
+Valores: 2, 4, 6, 8, 10 y 50. Para el 6:
+\begin{itemize}
+\item Min-max: $(6-2)/(50-2)=4/48=0.083$. El atípico comprime los cinco valores normales entre 0 y 0.17.
+\item Estandarización: la media es $80/6=13.33$ y la desviación (dividiendo entre $n$, como hace scikit-learn) es 16.6; $(6-13.33)/16.6=-0.44$.
+\item Robusto: la mediana es $(6+8)/2=7$; con la regla de la posición $p(n-1)$, $Q_1=4.5$ y $Q_3=9.5$, así que IQR $=5$ y $(6-7)/5=-0.2$. Los valores normales quedan entre $-1$ y 0.6, y el 50 en 8.6, claramente aparte.
+\end{itemize}
+\end{amano}
+
+\cod{14_escalas}{Las tres formas de escalar el ejemplo.}
+
+Para ver el efecto en un modelo usamos el conjunto \texttt{wine} de scikit-learn: 178 vinos con 13 atributos químicos cuyas desviaciones estándar van de 0.12 a 314.
+
+\cod{14_impacto}{Exactitud con y sin escalar en KNN y en un árbol de decisión.}
+
+\begin{interpretacion}Sin escalar, KNN acierta 69\,\% de las veces, porque la distancia queda dominada por la prolina, que se mide en cientos. Al estandarizar, todos los atributos cuentan y la exactitud sube a 95\,\%. El árbol obtiene exactamente lo mismo con o sin escalar, porque sus cortes no dependen de las unidades.\end{interpretacion}
+
+\section{Transformaciones para reducir la asimetría}
+Variables como el ingreso, los precios o los tiempos tienen colas largas a la derecha. El \textbf{logaritmo} comprime los valores grandes y suele volver la distribución aproximadamente simétrica; solo se aplica a valores positivos (o se usa $\log(1+x)$ si hay ceros). La transformación de \textbf{Box-Cox} generaliza esta idea con un parámetro $\lambda$ que se elige a partir de los datos:
+\[
+x'=\begin{cases}\dfrac{x^\lambda-1}{\lambda},&\lambda\neq0,\\[4pt] \ln x,&\lambda=0.\end{cases}
+\]
+Con $\lambda=1$ no transforma, con $\lambda=0.5$ se parece a la raíz cuadrada y con $\lambda=0$ es el logaritmo.
+
+\cod{14_log}{Asimetría del ingreso antes y después de transformar.}
+
+La asimetría baja de 2.22 a cero, y Box-Cox elige $\lambda\approx0$, es decir, el logaritmo: es lo esperado, porque los datos se simularon con una distribución lognormal. Recuerde que, tras transformar, los coeficientes de un modelo se interpretan en la escala nueva: en escala logarítmica, como cambios porcentuales.
+
+\section{Codificación de atributos categóricos}
+Los modelos trabajan con números, así que los atributos categóricos se codifican. La codificación debe respetar la escala del atributo (capítulo~5):
+\begin{itemize}
+\item \textbf{Nominales}: \emph{one-hot}, una columna binaria por categoría. Así no se introduce un orden que no existe.
+\item \textbf{Ordinales}: un entero por categoría, \emph{en el orden correcto}, indicado de forma explícita.
+\end{itemize}
+
+\cod{14_codificacion}{Codificación \emph{one-hot} de la carrera y ordinal del nivel.}
+
+Si se codificara la carrera como ISC = 0, IIA = 1 y LCD = 2, un modelo lineal o KNN entendería que LCD está ``el doble de lejos'' de ISC que IIA, lo cual no tiene sentido. Y si el codificador ordinal usara el orden alfabético, ``alto'' quedaría antes que ``bajo''. Con muchas categorías (por ejemplo, los casi 2\,500 municipios del país), \emph{one-hot} produce muchas columnas dispersas; en esos casos se agrupan las categorías poco frecuentes o se usan codificaciones basadas en la respuesta, con cuidado de no filtrar información.
+
+\section{Discretización y binarización}
+Discretizar convierte un atributo continuo en uno ordinal con pocas categorías~\cite{tan}. Simplifica la interpretación (``joven'', ``adulto''), reduce el efecto de los atípicos y algunos algoritmos lo requieren. Los métodos no supervisados más comunes son:
+\begin{itemize}
+\item \textbf{Ancho igual}: divide el rango en intervalos de la misma longitud. Es sensible a los atípicos.
+\item \textbf{Frecuencia igual}: cada intervalo contiene aproximadamente el mismo número de objetos (cuantiles).
+\item \textbf{K-means}: agrupa los valores en una dimensión y corta entre grupos.
+\item \textbf{Según el dominio}: cortes definidos por expertos o normas, como los grupos de edad del INEGI o los rangos de glucosa.
+\end{itemize}
+
+\begin{amano}
+Valores ordenados: 2, 3, 5, 7, 8, 9, 12 y 30.
+\begin{itemize}
+\item \textbf{Ancho igual, 3 intervalos}: el ancho es $(30-2)/3=9.33$, con cortes en 11.33 y 20.67. Los intervalos quedan con 6, 1 y 1 valores: el 30 obliga a desperdiciar un intervalo casi vacío.
+\item \textbf{Frecuencia igual, 4 intervalos}: dos valores en cada uno: \{2, 3\}, \{5, 7\}, \{8, 9\} y \{12, 30\}. El 30 queda junto al 12, aunque está mucho más lejos.
+\end{itemize}
+\end{amano}
+
+Con cuatro grupos simulados (centrados en 2, 6, 10 y 14) más dos atípicos (25 y 27), comparamos los tres métodos automáticos.
+
+\cod{14_discretizacion}{Cortes y número de objetos por intervalo con cada estrategia.}
+
+El ancho igual dedica un intervalo completo a los dos atípicos. La frecuencia igual reparte 60 objetos por intervalo, pero sus cortes no caen entre los grupos. K-means también ``gasta'' un intervalo en los atípicos, como le ocurrió a K-Means en la segmentación del capítulo~21. Ningún método es el mejor siempre; conviene graficar los datos y, si existe, preferir un criterio del dominio.
+
+\cod{14_dominio}{Grupos de edad definidos por criterios del dominio.}
+
+La \emph{binarización} convierte un atributo en uno o varios atributos binarios: un umbral (glucosa $\geq126$ mg/dL) o la codificación \emph{one-hot} de una categoría.
+
+\section{Pipelines y fuga de información}
+Cada transformación aprende algo de los datos: la media y la desviación del escalador, las categorías del codificador, los cortes del discretizador, los atributos que elige un selector. Si se aprenden con \emph{todos} los datos y después se evalúa el modelo con validación cruzada, la información de los datos de prueba ya se filtró al entrenamiento. A esto se le llama \emph{fuga de información} (\emph{data leakage}) y produce métricas optimistas que no se repetirán con datos nuevos.
+
+Para demostrarlo, generamos 100 objetos con 5\,000 atributos de puro ruido y una clase asignada al azar: ningún modelo puede acertar más del 50\,\% de verdad.
+
+\cod{14_fuga}{Selección de atributos antes de la validación cruzada y dentro de un \emph{pipeline}.}
+
+\begin{interpretacion}Al elegir los 20 atributos más relacionados con la clase usando todos los datos, el modelo parece acertar 86\,\% de las veces con datos de puro ruido. La selección encontró, por azar, atributos que se asocian con la clase en esos 100 objetos, incluidos los que después sirven de prueba. Dentro de un \emph{pipeline}, la selección se repite en cada pliegue usando solo los datos de entrenamiento, y la exactitud baja a 45\,\%, que es lo que corresponde al azar.\end{interpretacion}
+
+Un \emph{pipeline} encadena todos los pasos de preprocesamiento y el modelo en un solo objeto. Al entrenarlo, cada paso aprende solo de los datos de entrenamiento; al predecir, aplica exactamente las mismas transformaciones. Con \texttt{ColumnTransformer} se aplican pasos distintos a columnas numéricas y categóricas. Retomamos a los estudiantes del capítulo~6 para predecir si un estudiante tiene promedio de 7.5 o más, con faltantes en las horas de estudio y en la carrera.
+
+\cod{14_pipeline}{\emph{Pipeline} completo: imputación, escalamiento, codificación \emph{one-hot} y regresión logística.}
+
+El \emph{pipeline} imputa con la mediana y estandariza las variables numéricas, imputa con la moda y codifica las categóricas, y entrena la regresión logística, todo dentro de cada pliegue de la validación cruzada. El mismo objeto, ya entrenado, se puede guardar y desplegar como en el capítulo~24, con la garantía de que en producción se aplicará el mismo preprocesamiento.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Escalar, imputar o seleccionar atributos con todos los datos antes de separar entrenamiento y prueba.
+\item Usar min-max con atípicos, que comprimen el resto de los valores.
+\item Codificar categorías nominales con enteros consecutivos.
+\item Dejar que el codificador ordinal use el orden alfabético.
+\item Discretizar sin mirar la distribución, o perder información útil al discretizar sin necesidad.
+\item Escalar para modelos de árboles creyendo que mejorará el resultado.
+\end{itemize}
+
+\section{Resumen}
+El escalamiento iguala la influencia de los atributos en modelos basados en distancias; la versión robusta resiste los atípicos. El logaritmo y Box-Cox reducen la asimetría. Los atributos nominales se codifican con \emph{one-hot} y los ordinales con enteros en su orden. La discretización convierte atributos continuos en categorías por ancho igual, frecuencia igual, K-means o criterios del dominio. Todo el preprocesamiento debe vivir dentro de un \emph{pipeline}, para que se aprenda solo con los datos de entrenamiento y se aplique igual en producción: así se evita la fuga de información.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Escale con min-max y con estandarización (dividiendo entre $n$) los valores 10, 20, 30, 40 y 50.
+\item ¿Qué modelos necesitan escalar los atributos: regresión logística con regularización, bosque aleatorio, K-Means, KNN, \emph{gradient boosting}?
+\item Discretice los valores 1, 4, 4, 5, 7, 8, 9, 15, 16 y 30 en 3 intervalos de ancho igual y en 5 de frecuencia igual.
+\item Proponga una codificación para (a) el estado civil, (b) el nivel de estudios, (c) el código postal y (d) el día de la semana.
+\item Explique con sus palabras por qué la exactitud de 86\,\% en el ejemplo de la fuga de información es falsa.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Agregue al \texttt{ColumnTransformer} una transformación logarítmica del ingreso con \texttt{FunctionTransformer(np.log)}. ¿Cambia la exactitud?
+\item Repita la comparación de KNN con \texttt{MinMaxScaler} y \texttt{RobustScaler}.
+\item Discretice la glucosa del capítulo~10 con los criterios de la Norma Oficial Mexicana para diabetes y compare con la discretización por frecuencia igual.
+\item Repita el experimento de fuga de información imputando con la media de todos los datos antes de validar. ¿El efecto es tan grande? ¿Por qué?
+\item Guarde el \emph{pipeline} entrenado con \texttt{joblib} y úselo para predecir un estudiante nuevo.
+\end{enumerate}
+\material{14\_transformacion\_discretizacion\_y\_pipelines.ipynb}

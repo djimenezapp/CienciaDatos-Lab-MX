@@ -1,0 +1,14 @@
+\begin{codigo}
+rng = np.random.default_rng(10)
+n = 2000
+edad = rng.uniform(20, 80, n)
+imc = rng.normal(27, 4, n)
+glucosa = 60 + 0.5 * edad + 1.2 * imc + rng.normal(0, 10, n)
+completo = pd.DataFrame({"edad": edad, "imc": imc, "glucosa": glucosa}).round(1)
+print(completo.describe().loc[["mean", "std"]].round(2))
+\end{codigo}
+\begin{salida}
+       edad    imc  glucosa
+mean  50.03  26.83   117.24
+std   17.57   4.06    14.44
+\end{salida}

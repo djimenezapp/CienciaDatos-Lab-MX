@@ -1,0 +1,30 @@
+\begin{codigo}
+from sklearn.linear_model import LinearRegression
+def vif(df):
+    res = {}
+    for c in df.columns:
+        otras = df.drop(columns=c)
+        r2 = LinearRegression().fit(otras, df[c]).score(otras, df[c])
+        res[c] = 1 / (1 - r2) if r2 < 1 else np.inf
+    return pd.Series(res)
+cols = ["m2", "pies2", "recamaras", "banos", "antiguedad", "dist_metro_km", "piso"]
+print("VIF con m2 y pies2:\n", vif(X[cols]).round(1).to_string())
+print("VIF sin pies2:\n", vif(X[[c for c in cols if c != "pies2"]]).round(1).to_string())
+\end{codigo}
+\begin{salida}
+VIF con m2 y pies2:
+ m2               5175.2
+pies2            5184.5
+recamaras           4.3
+banos               2.0
+antiguedad          1.0
+dist_metro_km       1.0
+piso                1.0
+VIF sin pies2:
+ m2               3.5
+recamaras        4.2
+banos            1.9
+antiguedad       1.0
+dist_metro_km    1.0
+piso             1.0
+\end{salida}

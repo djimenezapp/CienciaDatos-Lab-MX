@@ -1,0 +1,30 @@
+\begin{codigo}
+from difflib import SequenceMatcher
+import unicodedata
+
+def norm(t):
+    t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode().lower()
+    return " ".join(t.replace(".", " ").split())
+
+padron = ["Ana López Ruiz", "José Pérez", "Rosa María Mena", "Luis Gómez Soto", "Sofía Díaz"]
+otro_sistema = ["LOPEZ RUIZ ANA", "Jose Perez", "Rosa Ma. Mena", "Luis Gomez", "Sofia Dias", "Pedro Ríos"]
+def similitud(a, b):
+    sa, sb = sorted(norm(a).split()), sorted(norm(b).split())
+    return SequenceMatcher(None, " ".join(sa), " ".join(sb)).ratio()
+filas = []
+for b in otro_sistema:
+    mejor = max(padron, key=lambda a: similitud(a, b))
+    filas.append({"otro sistema": b, "mejor candidato": mejor, "similitud": similitud(mejor, b)})
+res = pd.DataFrame(filas)
+res["¿misma persona?"] = np.where(res.similitud >= 0.8, "sí", np.where(res.similitud >= 0.6, "revisar", "no"))
+print(res.round(2).to_string(index=False))
+\end{codigo}
+\begin{salida}
+  otro sistema mejor candidato  similitud ¿misma persona?
+LOPEZ RUIZ ANA  Ana López Ruiz       1.00              sí
+    Jose Perez      José Pérez       1.00              sí
+ Rosa Ma. Mena Rosa María Mena       0.89              sí
+    Luis Gomez Luis Gómez Soto       0.80              sí
+    Sofia Dias      Sofía Díaz       0.90              sí
+    Pedro Ríos  Ana López Ruiz       0.42              no
+\end{salida}

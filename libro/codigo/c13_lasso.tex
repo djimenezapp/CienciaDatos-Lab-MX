@@ -1,0 +1,24 @@
+\begin{codigo}
+from sklearn.linear_model import LassoCV
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+lasso = make_pipeline(StandardScaler(), LassoCV(cv=5, random_state=0)).fit(candidatas, precio)
+coef = pd.Series(lasso[-1].coef_, index=candidatas.columns)
+print(coef.round(3).to_string())
+elegidas = coef[coef.abs() > 1e-3].index.tolist()
+r2 = cross_val_score(LinearRegression(), X[elegidas], precio, cv=5, scoring="r2")
+print(f"{len(elegidas)} atributos elegidos por Lasso: R² validación cruzada = {r2.mean():.3f}")
+\end{codigo}
+\begin{salida}
+m2               0.865
+recamaras        0.000
+banos            0.072
+antiguedad      -0.258
+dist_metro_km   -0.236
+piso             0.029
+folio            0.000
+ruido_1         -0.000
+ruido_2         -0.000
+ruido_3         -0.000
+5 atributos elegidos por Lasso: R² validación cruzada = 0.850
+\end{salida}

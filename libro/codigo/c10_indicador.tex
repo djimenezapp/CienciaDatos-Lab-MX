@@ -1,0 +1,11 @@
+\begin{codigo}
+d2 = d.copy()
+d2["glucosa_faltante"] = d2.glucosa.isna().astype(int)
+d2["glucosa"] = d2.glucosa.fillna(d2.glucosa.median())
+print(d2.groupby("glucosa_faltante")["edad"].mean().round(1).rename("edad media").to_string())
+\end{codigo}
+\begin{salida}
+glucosa_faltante
+0    38.1
+1    62.1
+\end{salida}

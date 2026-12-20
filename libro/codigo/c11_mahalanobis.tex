@@ -1,0 +1,22 @@
+\begin{codigo}
+from scipy.stats import chi2
+n = 500
+estatura = rng.normal(165, 9, n)
+peso = -95 + 0.95 * estatura + rng.normal(0, 7, n)
+cuerpo = pd.DataFrame({"estatura": estatura, "peso": peso})
+cuerpo.loc[n] = [185, 52]          # alto y muy delgado: no es extremo en ninguna variable sola
+zc = (cuerpo - cuerpo.mean()) / cuerpo.std()
+print("z del caso nuevo:", zc.iloc[-1].round(2).to_dict())
+mu = cuerpo.mean().to_numpy()
+VI = np.linalg.inv(np.cov(cuerpo.T))
+dif = cuerpo.to_numpy() - mu
+D2 = np.einsum("ij,jk,ik->i", dif, VI, dif)
+umbral = chi2.ppf(0.999, df=2)
+print(f"Umbral χ²(2; 0.999) = {umbral:.2f}")
+print(f"D² del caso nuevo = {D2[-1]:.1f}   puntos sobre el umbral: {(D2 > umbral).sum()}")
+\end{codigo}
+\begin{salida}
+z del caso nuevo: {'estatura': 2.16, 'peso': -0.92}
+Umbral χ²(2; 0.999) = 13.82
+D² del caso nuevo = 20.0   puntos sobre el umbral: 1
+\end{salida}

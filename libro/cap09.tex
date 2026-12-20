@@ -1,0 +1,128 @@
+\chapter{Calidad de datos y panorama del preprocesamiento}
+\begin{objetivos}
+\item Explicar por qué el preprocesamiento ocupa la mayor parte de un proyecto y cómo afecta a los modelos.
+\item Describir las etapas del \emph{pipeline} de preprocesamiento: limpieza, integración, reducción, transformación y discretización.
+\item Evaluar la calidad de un conjunto de datos con sus dimensiones: completitud, validez, consistencia, unicidad, exactitud y oportunidad.
+\item Construir un perfil de calidad y reglas de validación con pandas.
+\item Corregir inconsistencias de texto, unidades y formatos de fecha.
+\end{objetivos}
+
+\section{Datos reales no son datos limpios}
+Los conjuntos de datos de los cursos suelen venir limpios: sin huecos, sin errores y con un formato uniforme. Los datos reales casi nunca están así. Se capturan a mano, provienen de sistemas distintos, cambian de formato con el tiempo y combinan fuentes con definiciones diferentes. Por eso, en la práctica, entre 70 y 80\,\% del tiempo de un proyecto se dedica a preparar los datos.
+
+El objetivo de esta unidad es construir conjuntos de datos limpios, consistentes y listos para modelar. Un mal preprocesamiento invalida cualquier modelo: un clasificador de riesgo de crédito entrenado con datos de mala calidad negará préstamos a personas solventes y se los dará a quienes no pagarán~\cite{tan}. Los modelos son sensibles, sobre todo, a cuatro problemas: valores atípicos, escalas distintas, multicolinealidad y datos faltantes.
+
+\section{El pipeline de preprocesamiento}
+El preprocesamiento se organiza como una cadena de pasos, desde entender los datos hasta obtener el conjunto final para modelar. Su meta es maximizar la señal y minimizar el ruido~\cite{han}.
+
+\begin{table}[htbp]\centering\small
+\caption{Etapas del preprocesamiento y capítulos donde se estudian.}
+\begin{tabularx}{\linewidth}{lYl}\toprule
+Etapa & Qué resuelve & Capítulo\\\midrule
+Comprensión de los datos & Tipos de atributos, perfil de calidad, reglas & 5 a 9\\
+Limpieza & Faltantes, atípicos, duplicados, inconsistencias, errores de captura & 9 a 11\\
+Integración & Combinar fuentes con esquemas, llaves y unidades distintas & 12\\
+Reducción & Menos atributos u observaciones sin perder información & 13\\
+Transformación & Escalas, codificación de categorías, transformaciones & 14\\
+Discretización & Convertir atributos continuos en categorías & 14\\\bottomrule
+\end{tabularx}\end{table}
+
+El orden no es rígido: al integrar dos fuentes aparecen duplicados que hay que limpiar, y una transformación puede revelar atípicos nuevos. Lo importante es documentar cada decisión, porque cada una cambia los datos con que se entrenará el modelo.
+
+\section{Dimensiones de la calidad de datos}
+``Datos de calidad'' significa datos adecuados para el uso que se les dará. Esa idea se descompone en varias dimensiones medibles.
+
+\begin{table}[htbp]\centering\small
+\caption{Dimensiones de la calidad de datos.}
+\begin{tabularx}{\linewidth}{lYY}\toprule
+Dimensión & Pregunta & Ejemplo de problema\\\midrule
+Completitud & ¿Están todos los valores que deberían estar? & Edad sin capturar\\
+Validez & ¿Los valores cumplen las reglas del dominio? & Edad de 230 años; sexo ``F'' en un catálogo H/M\\
+Consistencia & ¿El mismo dato se representa igual en todas partes? & ``CDMX'', ``cdmx'' y ``Ciudad de México''\\
+Unicidad & ¿Cada entidad aparece una sola vez? & El mismo paciente con dos folios\\
+Exactitud & ¿El valor corresponde a la realidad? & Peso capturado en libras como si fueran kilos\\
+Oportunidad & ¿Los datos están actualizados para la decisión? & Padrón con dos años de retraso\\\bottomrule
+\end{tabularx}\end{table}
+
+Algunos problemas se detectan con reglas automáticas (validez, unicidad); otros solo se descubren comparando con otra fuente o con el conocimiento del dominio (exactitud). Tan \textit{et al.} distinguen además el \emph{ruido}, una modificación aleatoria de los valores originales, como la distorsión de una llamada telefónica, de los \emph{valores atípicos}, observaciones legítimas pero muy distintas a las demás~\cite{tan}. El ruido se reduce, pero rara vez se elimina; los atípicos se estudian en el capítulo~11.
+
+\section{El caso: un registro de pacientes}
+Dos clínicas capturan pacientes en formatos distintos, y alguien consolidó ambos archivos. Los datos son ficticios, pero cada problema es típico de los registros reales.
+
+\cod{09_datos}{Registro consolidado de dos clínicas.}
+
+A simple vista se notan varios problemas, pero en un archivo de cien mil filas no se puede revisar a ojo. Lo primero es construir un \emph{perfil de calidad}.
+
+\section{Perfil de calidad}
+Un perfil resume, para cada atributo, su tipo, sus faltantes y sus valores distintos. Revela problemas que la tabla no muestra.
+
+\cod{09_perfil}{Perfil de calidad del registro.}
+
+\begin{amano}
+La completitud de un atributo es el porcentaje de valores presentes. En el registro hay 10 filas; la edad falta en una: $9/10=90\,\%$. La completitud del conjunto es la proporción de celdas presentes: $(10\times8-2)/(10\times8)=78/80=97.5\,\%$. Pero la completitud no garantiza calidad: la edad de 230 años cuenta como presente.
+\end{amano}
+
+El perfil muestra que la fecha quedó como texto, que el folio tiene 9 valores distintos en 10 filas (hay uno repetido) y que la entidad tiene 8 valores distintos para lo que deberían ser 3 estados.
+
+\section{Reglas de validación}
+Una regla de validación expresa una condición que los datos deben cumplir según el dominio: rangos posibles, catálogos de valores, unicidad de claves y relaciones entre campos. Conviene escribirlas como código para aplicarlas cada vez que lleguen datos nuevos.
+
+\cod{09_reglas}{Porcentaje de filas que cumplen cada regla.}
+
+La mitad de las filas viola al menos una regla. Las violaciones no se corrigen igual: una edad de $-3$ o de 230 no se puede adivinar, así que se convierte en faltante; un sexo ``F'' sí tiene una corrección evidente; un peso en libras se convierte a kilogramos.
+
+\section{Corregir inconsistencias}
+Las correcciones más comunes son:
+\begin{itemize}
+\item \textbf{Texto}: quitar espacios sobrantes, unificar mayúsculas, quitar acentos para comparar y mapear variantes a un catálogo oficial (por ejemplo, el catálogo de entidades del INEGI).
+\item \textbf{Unidades}: convertir todo a una sola unidad usando la columna que indica la unidad original (1 libra $=0.4536$ kg).
+\item \textbf{Fechas}: leer cada formato por separado, nunca dejar que el programa adivine.
+\item \textbf{Valores imposibles}: convertirlos en faltantes para tratarlos en el capítulo~10.
+\item \textbf{Duplicados exactos}: eliminarlos.
+\end{itemize}
+
+\cod{09_limpieza}{Corrección de entidad, unidades, fechas, valores imposibles y duplicados exactos.}
+
+Observe dos decisiones. Primero, los nombres originales se conservan con sus acentos y la versión normalizada se guarda en una columna aparte, solo para comparar: limpiar no debe destruir información. Segundo, las fechas se leyeron con un formato explícito para cada fuente. Si se deja que pandas adivine, ocurre esto:
+
+\cod{09_trampa}{Una fecha ISO mal interpretada al pedir ``día primero''.}
+
+La fecha \texttt{2026-01-10} (10 de enero) se convirtió en 1 de octubre sin ningún aviso. Este tipo de error no aparece en ningún perfil: las fechas resultantes son válidas, solo que son falsas. Es un problema de exactitud.
+
+\cod{09_pendientes}{Problemas que la limpieza automática no resolvió.}
+
+\begin{interpretacion}Quedan tres edades y un peso faltantes, que se tratarán en el capítulo~10. Además, José Pérez aparece con dos folios, uno de cada clínica, con la misma edad y, ya convertido, el mismo peso. Probablemente es la misma persona atendida en ambas clínicas: un duplicado que no es idéntico y que solo se detecta comparando por nombre normalizado. Decidir si son la misma persona requiere más evidencia, como la CURP o la fecha de nacimiento (capítulos~11 y 12).\end{interpretacion}
+
+\begin{nota}Lleve una bitácora de limpieza: qué regla se aplicó, a cuántas filas y por qué. Si un resultado del modelo se cuestiona meses después, la bitácora permite reconstruir qué se hizo con los datos. En un proyecto real, las reglas se escriben en un módulo de validación que se ejecuta automáticamente con cada carga, como en el monitoreo del capítulo~24.\end{nota}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Empezar a modelar sin construir un perfil de calidad.
+\item Confundir completitud con calidad: un valor presente puede ser inválido o falso.
+\item Dejar que el software adivine formatos de fecha o tipos de dato.
+\item Sobrescribir los datos originales al limpiar, sin conservar una copia ni registrar los cambios.
+\item Corregir a mano en una hoja de cálculo, de forma que la limpieza no se puede repetir.
+\item Eliminar todas las filas con algún problema sin medir cuántas se pierden ni si se pierden al azar.
+\end{itemize}
+
+\section{Resumen}
+El preprocesamiento convierte datos reales en datos modelables mediante limpieza, integración, reducción, transformación y discretización. La calidad se evalúa en varias dimensiones: completitud, validez, consistencia, unicidad, exactitud y oportunidad. Un perfil de calidad y un conjunto de reglas de validación escritas como código permiten detectar los problemas de forma sistemática. Las correcciones deben ser reproducibles, conservar los datos originales y quedar documentadas.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Clasifique cada problema en una dimensión de calidad: (a) un código postal con cuatro dígitos; (b) el mismo cliente registrado tres veces; (c) un padrón de beneficiarios actualizado en 2023 que se usa en 2026; (d) un precio capturado en dólares en una columna de pesos; (e) la colonia escrita ``Sta. María'' y ``Santa María''.
+\item Una tabla tiene 2\,000 filas y 15 columnas, con 1\,200 celdas vacías. Calcule su completitud. Si 1\,000 de esas celdas están en una sola columna, ¿qué haría con esa columna?
+\item Escriba tres reglas de validación para un registro de consultas médicas.
+\item Convierta a kilogramos un peso de 154 libras y explique cómo detectaría que un peso se capturó en la unidad equivocada si no hubiera columna de unidad.
+\item La fecha 03/04/2026 viene de un sistema estadounidense. ¿Qué día es? ¿Cómo evitaría el error en pandas?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Agregue una regla que verifique que la fecha no sea posterior a hoy y otra que marque pesos fuera de 2 a 300 kg.
+\item Escriba una función \texttt{perfil(df)} que agregue al perfil del capítulo el mínimo y el máximo de las columnas numéricas y los cinco valores más frecuentes de las de texto.
+\item Descargue un conjunto de \texttt{datos.gob.mx} y construya su perfil de calidad. Reporte los tres problemas más graves.
+\item Normalice una columna de nombres de municipios con acentos, mayúsculas y abreviaturas, y compárela con el catálogo de municipios del INEGI.
+\item Guarde en un archivo CSV la bitácora de limpieza del caso: regla, filas afectadas y acción.
+\end{enumerate}
+\material{09\_calidad\_de\_datos\_y\_panorama\_del\_preprocesamiento.ipynb}

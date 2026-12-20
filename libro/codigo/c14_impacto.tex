@@ -1,0 +1,21 @@
+\begin{codigo}
+from sklearn.datasets import load_wine
+from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeClassifier
+Xw, yw = load_wine(return_X_y=True)
+print("Rango de los 13 atributos: de", Xw.std(0).min().round(2), "a", Xw.std(0).max().round(1), "(desv. estándar)")
+for nombre, m in [("KNN sin escalar", KNeighborsClassifier()),
+                  ("KNN escalado", make_pipeline(StandardScaler(), KNeighborsClassifier())),
+                  ("Árbol sin escalar", DecisionTreeClassifier(random_state=0)),
+                  ("Árbol escalado", make_pipeline(StandardScaler(), DecisionTreeClassifier(random_state=0)))]:
+    print(f"{nombre:18s} exactitud = {cross_val_score(m, Xw, yw, cv=5).mean():.3f}")
+\end{codigo}
+\begin{salida}
+Rango de los 13 atributos: de 0.12 a 314.0 (desv. estándar)
+KNN sin escalar    exactitud = 0.691
+KNN escalado       exactitud = 0.949
+Árbol sin escalar  exactitud = 0.888
+Árbol escalado     exactitud = 0.888
+\end{salida}

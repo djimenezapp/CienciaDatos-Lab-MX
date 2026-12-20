@@ -1,0 +1,13 @@
+\begin{codigo}
+import sqlite3
+con = sqlite3.connect(":memory:")
+con.execute("CREATE TABLE cliente (curp TEXT PRIMARY KEY, nombre TEXT)")
+con.execute("INSERT INTO cliente VALUES ('LOPA900502MDFXXX01', 'Ana López')")
+try:
+    con.execute("INSERT INTO cliente VALUES ('LOPA900502MDFXXX01', 'ana lopez')")
+except sqlite3.IntegrityError as e:
+    print("Rechazado por la base de datos:", e)
+\end{codigo}
+\begin{salida}
+Rechazado por la base de datos: UNIQUE constraint failed: cliente.curp
+\end{salida}

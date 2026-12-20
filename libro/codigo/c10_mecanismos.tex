@@ -1,0 +1,22 @@
+\begin{codigo}
+def con_faltantes(prob):
+    d = completo.copy()
+    d.loc[rng.random(n) < prob, "glucosa"] = np.nan
+    return d
+p_mcar = np.full(n, 0.3)
+p_mar = 1 / (1 + np.exp(-(completo.edad - 50) / 8))                 # depende de la edad (observada)
+p_mnar = 1 / (1 + np.exp(-(completo.glucosa - 125) / 6))            # depende de la propia glucosa
+escenarios = {"MCAR": con_faltantes(p_mcar), "MAR": con_faltantes(p_mar), "MNAR": con_faltantes(p_mnar)}
+filas = [{"mecanismo": "sin faltantes", "% faltante": 0.0, "media observada": completo.glucosa.mean()}]
+for k, d in escenarios.items():
+    filas.append({"mecanismo": k, "% faltante": 100 * d.glucosa.isna().mean(),
+                  "media observada": d.glucosa.mean()})
+print(pd.DataFrame(filas).round(1).to_string(index=False))
+\end{codigo}
+\begin{salida}
+    mecanismo  % faltante  media observada
+sin faltantes         0.0            117.2
+         MCAR        29.6            117.5
+          MAR        49.8            111.1
+         MNAR        34.4            110.5
+\end{salida}

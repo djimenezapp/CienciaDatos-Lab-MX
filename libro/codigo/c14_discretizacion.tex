@@ -1,0 +1,18 @@
+\begin{codigo}
+from sklearn.preprocessing import KBinsDiscretizer
+grupos = np.concatenate([rng.normal(c, 0.6, 60) for c in (2, 6, 10, 14)] + [np.array([25.0, 27.0])])
+filas = {}
+for estrategia, nombre in [("uniform", "ancho igual"), ("quantile", "frecuencia igual"), ("kmeans", "k-means")]:
+    kb = KBinsDiscretizer(n_bins=4, encode="ordinal", strategy=estrategia, quantile_method="averaged_inverted_cdf"
+                          if estrategia == "quantile" else "linear").fit(grupos.reshape(-1, 1))
+    etiquetas = kb.transform(grupos.reshape(-1, 1)).ravel()
+    filas[nombre] = {"cortes": np.round(kb.bin_edges_[0][1:-1], 1).tolist(),
+                     "objetos por intervalo": np.bincount(etiquetas.astype(int), minlength=4).tolist()}
+print(pd.DataFrame(filas).T.to_string())
+\end{codigo}
+\begin{salida}
+                             cortes objetos por intervalo
+ancho igual       [7.2, 13.8, 20.4]      [119, 81, 40, 2]
+frecuencia igual   [5.1, 8.6, 12.6]      [60, 61, 60, 61]
+k-means           [6.9, 11.9, 20.0]      [116, 64, 60, 2]
+\end{salida}

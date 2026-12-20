@@ -1,0 +1,12 @@
+\begin{codigo}
+S = np.array([[2.0, 1.0], [1.0, 2.0]])
+valores, vectores = np.linalg.eigh(S)
+print("Valores propios:", valores, "  proporción:", (valores / valores.sum()).round(2))
+print("Vectores propios (columnas):\n", vectores.round(3))
+\end{codigo}
+\begin{salida}
+Valores propios: [1. 3.]   proporción: [0.25 0.75]
+Vectores propios (columnas):
+ [[-0.707  0.707]
+ [ 0.707  0.707]]
+\end{salida}

@@ -1,0 +1,13 @@
+\begin{codigo}
+p1, p99 = ingreso.quantile([0.01, 0.99])
+opciones = {"sin tratar": ingreso, "eliminar (IQR)": ingreso[~fuera_iqr],
+            "winsorizar 1-99 %": ingreso.clip(p1, p99)}
+print(pd.DataFrame({k: {"n": len(s), "media": s.mean(), "mediana": s.median(), "desv.": s.std()}
+                    for k, s in opciones.items()}).T.round(0))
+\end{codigo}
+\begin{salida}
+                        n    media  mediana    desv.
+sin tratar         2000.0  19594.0  16550.0  12792.0
+eliminar (IQR)     1906.0  17670.0  15929.0   8985.0
+winsorizar 1-99 %  2000.0  19463.0  16550.0  12041.0
+\end{salida}

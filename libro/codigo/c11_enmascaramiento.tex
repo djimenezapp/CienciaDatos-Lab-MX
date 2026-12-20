@@ -1,0 +1,10 @@
+\begin{codigo}
+v = np.array([10, 12, 14, 15, 13, 11, 12, 14, 120])
+z = (v - v.mean()) / v.std(ddof=1)
+mad = np.median(np.abs(v - np.median(v)))
+z_rob = (v - np.median(v)) / (1.4826 * mad)
+print(f"z clásico del 120: {z[-1]:.2f}    z robusto del 120: {z_rob[-1]:.1f}")
+\end{codigo}
+\begin{salida}
+z clásico del 120: 2.66    z robusto del 120: 72.2
+\end{salida}

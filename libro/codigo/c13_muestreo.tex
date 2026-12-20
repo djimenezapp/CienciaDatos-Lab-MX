@@ -1,0 +1,20 @@
+\begin{codigo}
+from sklearn.model_selection import train_test_split
+clase = pd.Series(np.where(rng.random(10000) < 0.02, "fraude", "normal"))
+filas = []
+for semilla in range(200):
+    a, _ = train_test_split(clase, train_size=500, random_state=semilla)
+    e, _ = train_test_split(clase, train_size=500, random_state=semilla, stratify=clase)
+    filas.append({"simple": (a == "fraude").sum(), "estratificado": (e == "fraude").sum()})
+f = pd.DataFrame(filas)
+print("Fraudes en muestras de 500 (200 repeticiones):")
+print(f.describe().loc[["mean", "std", "min", "max"]].round(1))
+\end{codigo}
+\begin{salida}
+Fraudes en muestras de 500 (200 repeticiones):
+      simple  estratificado
+mean    10.8           11.0
+std      3.1            0.0
+min      3.0           11.0
+max     19.0           11.0
+\end{salida}

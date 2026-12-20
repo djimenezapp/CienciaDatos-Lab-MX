@@ -1,0 +1,143 @@
+\chapter{Reducción de datos}
+\begin{objetivos}
+\item Explicar por qué reducir atributos u observaciones: costo de cómputo, sobreajuste, redundancia y la maldición de la dimensionalidad.
+\item Detectar atributos redundantes con la correlación y el factor de inflación de la varianza (VIF), y calcular el VIF a mano.
+\item Seleccionar atributos relevantes con filtros univariados y con métodos que evalúan las variables en conjunto.
+\item Reducir dimensiones con el análisis de componentes principales (PCA) y calcularlo a mano en dos dimensiones.
+\item Reducir observaciones con muestreo simple, estratificado y agregación.
+\end{objetivos}
+
+\section{¿Por qué reducir?}
+Reducir significa obtener una representación más pequeña de los datos que conserve, en lo posible, la información útil para el análisis~\cite{han}. Hay tres motivos:
+\begin{itemize}
+\item \textbf{Disminuir el costo computacional}: menos atributos u observaciones significan menos memoria y menos tiempo.
+\item \textbf{Reducir el sobreajuste}: con muchos atributos y pocos datos, un modelo aprende ruido. Además, en muchas dimensiones las distancias pierden significado (capítulo~5).
+\item \textbf{Eliminar redundancia}: atributos que repiten información causan multicolinealidad, inestabilidad en los coeficientes y dificultades para interpretar.
+\end{itemize}
+
+Se puede reducir en dos direcciones: \emph{columnas}, con selección de atributos o PCA, y \emph{filas}, con muestreo o agregación.
+
+\section{El caso: precios de departamentos}
+Simulamos 600 departamentos con 12 atributos. El precio depende del área, los baños, la antigüedad, la distancia al Metro y, un poco, del piso. Algunos atributos son redundantes: el área en pies cuadrados repite la de metros cuadrados, y el año de construcción repite la antigüedad. Otros son irrelevantes: el folio y tres columnas de ruido.
+
+\cod{13_datos}{Seiscientos departamentos con 12 atributos.}
+
+\section{Atributos redundantes}
+\subsection{Correlación}
+El primer filtro es la matriz de correlaciones: pares con correlación absoluta muy alta, por ejemplo mayor que 0.9, contienen casi la misma información.
+
+\cod{13_correlacion}{Pares de atributos con correlación absoluta mayor que 0.8.}
+
+Los pares área–pies cuadrados y antigüedad–año de construcción tienen correlación 1: en cada par, un atributo es una transformación lineal del otro. Recámaras y área están muy correlacionadas (0.84), pero no son redundantes, porque describen cosas distintas.
+
+\subsection{Factor de inflación de la varianza}
+La correlación solo compara pares. Un atributo puede ser redundante respecto a una combinación de varios. El VIF lo detecta: se ajusta una regresión de cada atributo $X_j$ contra todos los demás y se calcula
+\[
+\text{VIF}_j=\frac{1}{1-R_j^2},
+\]
+donde $R_j^2$ es el coeficiente de determinación de esa regresión. Si $X_j$ no se relaciona con los demás, $R_j^2=0$ y VIF $=1$. Una regla práctica considera preocupante un VIF mayor que 5 y grave uno mayor que 10.
+
+\begin{amano}
+Si los demás atributos explican 90\,\% de la variación de $X_j$ ($R_j^2=0.9$), el VIF es $1/(1-0.9)=10$: la varianza del coeficiente de $X_j$ en una regresión es diez veces la que tendría sin esa relación. Con $R_j^2=0.75$, VIF $=4$; con $R_j^2=0.99$, VIF $=100$.
+\end{amano}
+
+\cod{13_vif}{VIF de los atributos de vivienda, con y sin la columna redundante.}
+
+Con ambas medidas del área, los VIF superan los 5\,000. Al quitar \texttt{pies2}, el VIF de \texttt{m2} baja a 3.5 y el de recámaras queda en 4.2: correlacionados, pero aceptables.
+
+\section{Atributos irrelevantes}
+Un atributo es irrelevante si no aporta información para la tarea, como el folio. Hay tres familias de métodos para elegir atributos:
+\begin{itemize}
+\item \textbf{Filtros}: evalúan cada atributo por separado con una medida de relación con la respuesta, como la correlación, la prueba $\chi^2$ (capítulo~12) o la información mutua (capítulo~8). Son rápidos, pero no ven interacciones ni redundancias.
+\item \textbf{Envolventes} (\emph{wrappers}): prueban subconjuntos de atributos entrenando el modelo, como la eliminación recursiva. Son más precisos y más costosos.
+\item \textbf{Integrados} (\emph{embedded}): el propio modelo elige mientras aprende, como la regresión Lasso, que lleva a cero los coeficientes de los atributos que no ayudan, o la importancia en los árboles.
+\end{itemize}
+
+\cod{13_relevancia}{Información mutua de cada atributo con el precio.}
+
+\cod{13_comparacion}{Desempeño con todos los atributos y con los seleccionados por información mutua.}
+
+\begin{interpretacion}El filtro de información mutua conservó el área, las recámaras, los baños y la antigüedad, pero también una columna de ruido (\texttt{ruido\_3}), y dejó fuera la distancia al Metro y el piso, cuyos efectos son reales pero pequeños frente a la variación del precio. El resultado empeoró: $R^2$ de 0.847 con todo y de 0.793 con la selección. Los filtros univariados son útiles para descartar lo obvio, pero con efectos pequeños su estimación es ruidosa.\end{interpretacion}
+
+\cod{13_lasso}{Coeficientes de Lasso (con atributos estandarizados) y desempeño con los atributos que conserva.}
+
+Lasso evalúa los atributos en conjunto: lleva a cero el folio, las tres columnas de ruido y las recámaras, cuya información ya está en el área, y conserva la distancia al Metro y el piso. Con 5 de los 12 atributos, el $R^2$ sube a 0.850: un modelo más pequeño y un poco mejor.
+
+\section{Análisis de componentes principales}
+PCA no elige atributos: crea otros nuevos. Busca las direcciones en que los datos varían más y proyecta los datos sobre ellas. Las direcciones son los vectores propios de la matriz de covarianzas (o de correlaciones, si se estandariza), y la varianza en cada dirección es su valor propio. Los componentes son combinaciones lineales de los atributos originales, no están correlacionados entre sí y se ordenan por la varianza que explican~\cite{tan}.
+
+\begin{amano}
+Dos atributos estandarizados con matriz de covarianzas $S=\begin{pmatrix}2&1\\1&2\end{pmatrix}$.
+\begin{enumerate}
+\item Valores propios: $\det(S-\lambda I)=(2-\lambda)^2-1=0$, de donde $2-\lambda=\pm1$: $\lambda_1=3$ y $\lambda_2=1$.
+\item Vector propio de $\lambda_1=3$: $(S-3I)\mathbf{v}=\mathbf{0}$ da $-v_1+v_2=0$, es decir, la dirección $(1,1)/\sqrt2$, a 45 grados.
+\item Proporción de varianza: $3/(3+1)=75\,\%$ en el primer componente y 25\,\% en el segundo.
+\end{enumerate}
+Con un solo componente, $z=(x_1+x_2)/\sqrt2$, se conserva el 75\,\% de la variabilidad con la mitad de los atributos.
+\end{amano}
+
+\cod{13_pca_mano}{Valores y vectores propios del ejemplo.}
+
+\cod{13_pca}{Varianza explicada acumulada por los componentes de los nueve atributos (estandarizados) sin redundancias ni folio.}
+
+Se necesitan 6 de 9 componentes para conservar el 80\,\% de la varianza: los atributos de este conjunto son casi independientes entre sí, salvo el grupo de tamaño (área, recámaras, baños), así que PCA no logra comprimir mucho. PCA rinde más cuando hay muchos atributos correlacionados, como los 30 de las medidas de tumores (capítulo~21) o los píxeles de una imagen. Su costo es la interpretación: un componente mezcla todos los atributos. Además, PCA no mira la variable de respuesta, así que puede descartar una dirección de poca varianza que sea justo la que predice.
+
+\section{Muestreo}
+El muestreo reduce el número de observaciones. Es útil para explorar rápido, para entrenar con conjuntos que no caben en memoria y para equilibrar clases. Su principio es que una muestra funciona casi tan bien como el conjunto completo si es \emph{representativa}, es decir, si tiene aproximadamente las mismas propiedades de interés~\cite{tan}.
+\begin{itemize}
+\item \textbf{Aleatorio simple}: cada objeto tiene la misma probabilidad de ser elegido, sin reemplazo (cada objeto una vez) o con reemplazo (puede repetirse).
+\item \textbf{Estratificado}: se divide la población en grupos y se muestrea cada uno en proporción a su tamaño, o con un tamaño fijo. Garantiza que los grupos pequeños estén representados.
+\end{itemize}
+
+\cod{13_muestreo}{Número de fraudes en 200 muestras de 500 transacciones, cuando el fraude es 2\,\% de la población.}
+
+Con muestreo simple, el número de fraudes varía de 3 a 19 entre muestras; con muestreo estratificado, siempre son 11. Por eso \texttt{train\_test\_split(..., stratify=y)} es la opción recomendada con clases desbalanceadas.
+
+\begin{amano}
+¿Qué tamaño de muestra se necesita para obtener al menos un objeto de cada uno de 10 grupos del mismo tamaño? La probabilidad de que un grupo dado no aparezca en una muestra de 20 es $0.9^{20}=0.122$, así que en promedio faltarán $10\times0.122=1.2$ grupos. La probabilidad de ver los 10 se calcula con el principio de inclusión y exclusión:
+\[
+P=\sum_{j=0}^{10}(-1)^j\binom{10}{j}\Big(\frac{10-j}{10}\Big)^m,
+\]
+que vale 0.215 con $m=20$, 0.629 con $m=30$ y 0.982 con $m=60$. Para estar razonablemente seguros, la muestra debe ser varias veces mayor que el número de grupos.
+\end{amano}
+
+\cod{13_grupos}{Probabilidad de representar los 10 grupos según el tamaño de la muestra.}
+
+\section{Agregación}
+Agregar combina varios objetos en uno: días en meses, consultas en pacientes, colonias en alcaldías. Reduce el número de observaciones, cambia la escala del análisis y produce datos más estables, porque los promedios varían menos que los valores individuales. A cambio, se pierde el detalle.
+
+\cod{13_agregacion}{Desviación estándar de una temperatura simulada de 10 años en escala diaria, mensual y anual.}
+
+La desviación estándar baja de 3.74\,°C en los datos diarios a 2.81 en los promedios mensuales y a 0.13 en los anuales. Con datos anuales se pierde la estacionalidad completa; con mensuales se conserva y desaparece el ruido diario. La escala de agregación debe corresponder a la pregunta (la \emph{resolución} del capítulo~5).
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Seleccionar atributos con todos los datos y después evaluar con validación cruzada: la selección ya vio los datos de prueba.
+\item Confiar ciegamente en un filtro univariado; los efectos pequeños pero reales pueden quedar fuera.
+\item Aplicar PCA sin estandarizar atributos con escalas distintas.
+\item Interpretar los componentes principales como si fueran los atributos originales.
+\item Muestrear al azar con clases desbalanceadas y obtener muestras sin casos de la clase rara.
+\item Agregar a una escala que borra el patrón que se busca.
+\end{itemize}
+
+\section{Resumen}
+Reducir disminuye el costo, el sobreajuste y la redundancia. Los atributos redundantes se detectan con la correlación y el VIF; los irrelevantes, con filtros, envolventes o métodos integrados como Lasso, que evalúan los atributos en conjunto. PCA crea componentes no correlacionados que concentran la varianza, a costa de la interpretación. El muestreo estratificado garantiza que los grupos pequeños estén representados, y la agregación estabiliza los datos a cambio de detalle.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Calcule el VIF de un atributo cuyo $R^2$ contra los demás es 0.5, 0.8 y 0.95. ¿Cuáles serían preocupantes?
+\item Calcule los valores propios de $S=\begin{pmatrix}4&2\\2&1\end{pmatrix}$ y la proporción de varianza del primer componente. ¿Qué indica?
+\item En una población con 5\,\% de casos positivos, ¿cuántos positivos espera en una muestra estratificada de 400?
+\item Calcule la probabilidad de que un grupo dado no aparezca en una muestra de 30 extracciones de 10 grupos iguales.
+\item Dé un ejemplo en el que agregar por mes ocultaría el patrón que interesa y otro en el que lo revelaría.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Quite \texttt{m2} en lugar de \texttt{pies2} y vuelva a calcular el VIF. ¿Cambia la conclusión?
+\item Seleccione atributos con \texttt{RFECV} (eliminación recursiva con validación cruzada) y compare con Lasso.
+\item Aplique PCA a los 30 atributos del conjunto de tumores de scikit-learn. ¿Cuántos componentes explican el 95\,\% de la varianza?
+\item Ponga la selección de atributos dentro de un \texttt{Pipeline} para que se repita en cada pliegue de la validación cruzada y compare el $R^2$.
+\item Agregue la afluencia diaria del Metro por semana y por mes, y compare su variabilidad.
+\end{enumerate}
+\material{13\_reduccion\_de\_datos.ipynb}

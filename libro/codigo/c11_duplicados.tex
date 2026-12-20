@@ -1,0 +1,26 @@
+\begin{codigo}
+clientes = pd.DataFrame({
+    "nombre": ["Ana López", "ana lopez ", "José Pérez", "Luis Gómez", "José Pérez"],
+    "nacimiento": ["1990-05-02", "1990-05-02", "1975-11-20", "1988-03-14", "1975-11-20"],
+    "correo": ["ana@correo.mx", "ana.lopez@correo.mx", "jperez@correo.mx", "lg@correo.mx", "jperez@correo.mx"],
+})
+print("Duplicados exactos:", clientes.duplicated().sum())
+import hashlib, unicodedata
+def clave(fila):
+    nombre = unicodedata.normalize("NFKD", fila["nombre"]).encode("ascii", "ignore").decode()
+    texto = " ".join(nombre.lower().split()) + "|" + fila["nacimiento"]
+    return hashlib.sha256(texto.encode()).hexdigest()[:12]
+clientes["hash"] = clientes.apply(clave, axis=1)
+print(clientes[["nombre", "nacimiento", "hash"]])
+print("Duplicados por clave normalizada:", clientes["hash"].duplicated().sum())
+\end{codigo}
+\begin{salida}
+Duplicados exactos: 1
+       nombre  nacimiento          hash
+0   Ana López  1990-05-02  07bc162336c7
+1  ana lopez   1990-05-02  07bc162336c7
+2  José Pérez  1975-11-20  a0e6974f6dfe
+3  Luis Gómez  1988-03-14  d8f2000e1890
+4  José Pérez  1975-11-20  a0e6974f6dfe
+Duplicados por clave normalizada: 2
+\end{salida}

@@ -1,0 +1,16 @@
+\begin{codigo}
+f = completo["escala"].eq("F")
+completo.loc[f, "temperatura"] = ((completo.loc[f, "temperatura"] - 32) * 5 / 9).round(1)
+completo["escala"] = "C"
+print(completo[["folio", "nombre", "temperatura"]].to_string(index=False))
+\end{codigo}
+\begin{salida}
+ folio     nombre  temperatura
+     1  Ana López         36.9
+     2 José Pérez         38.5
+     3  Ana López         37.4
+     4 Luis Gómez         38.2
+     5 Sofía Díaz         37.5
+     6        NaN         36.6
+     7 José Pérez         37.0
+\end{salida}

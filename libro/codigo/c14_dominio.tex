@@ -1,0 +1,7 @@
+\begin{codigo}
+edades = pd.Series([15, 22, 37, 45, 61, 70, 84])
+print(pd.cut(edades, bins=[0, 17, 29, 59, 120], labels=["menor", "joven", "adulto", "adulto mayor"]).tolist())
+\end{codigo}
+\begin{salida}
+['menor', 'joven', 'adulto', 'adulto', 'adulto mayor', 'adulto mayor', 'adulto mayor']
+\end{salida}

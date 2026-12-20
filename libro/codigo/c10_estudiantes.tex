@@ -1,0 +1,17 @@
+\begin{codigo}
+df = pd.DataFrame({"edad": [19, 22, 20, 21, 23, 20, 19, 24],
+                   "promedio": [8.2, 7.5, 9.1, 6.8, 8.9, 7.0, 9.5, 8.0]})
+df_nan = df.copy()
+df_nan.loc[2, "promedio"] = np.nan
+df_nan.loc[6, "edad"] = np.nan
+print(df_nan.isna().sum().to_dict())
+df_nan["edad"] = df_nan["edad"].fillna(df_nan["edad"].median())
+df_nan["promedio"] = df_nan["promedio"].fillna(df_nan["promedio"].mean())
+print(df_nan.loc[[2, 6]].round(2))
+\end{codigo}
+\begin{salida}
+{'edad': 1, 'promedio': 1}
+   edad  promedio
+2  20.0      7.99
+6  21.0      9.50
+\end{salida}

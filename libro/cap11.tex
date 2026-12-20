@@ -1,0 +1,146 @@
+\chapter{Valores atípicos y registros duplicados}
+\begin{objetivos}
+\item Definir un valor atípico y distinguir entre atípicos que son ruido y atípicos que son el objetivo del análisis.
+\item Detectar atípicos univariados con el rango intercuartílico y el z-score, incluida su versión robusta.
+\item Detectar atípicos multivariados con la distancia de Mahalanobis y con Isolation Forest.
+\item Elegir un tratamiento: conservar, eliminar, winsorizar o transformar.
+\item Detectar registros duplicados exactos y aproximados con claves normalizadas, \emph{hashing} y llaves primarias.
+\end{objetivos}
+
+\section{¿Qué es un valor atípico?}
+Un valor atípico (\emph{outlier}) es una observación que se desvía significativamente del patrón general de los datos. Puede tener dos orígenes muy distintos~\cite{tan}:
+\begin{itemize}
+\item \textbf{Un error o ruido} que interfiere con el análisis: una edad de 230 años, un peso capturado en gramos.
+\item \textbf{Un caso legítimo y valioso}, que a veces es justamente lo que se busca: un fraude con tarjeta, una intrusión en una red, un paciente con una respuesta excepcional al tratamiento.
+\end{itemize}
+Por eso, detectar un atípico no equivale a eliminarlo. Primero se detecta y después se investiga su causa. Los modelos son sensibles a ellos en distinta medida: la regresión lineal, la media y la desviación estándar se dejan arrastrar; los árboles y la mediana son más robustos.
+
+\section{Atípicos en una variable}
+\subsection{Rango intercuartílico}
+La regla de Tukey (capítulos~6 y 7) marca como atípico todo valor que cumpla
+\[
+x<Q_1-1.5\,\text{IQR}\qquad\text{o}\qquad x>Q_3+1.5\,\text{IQR},\qquad \text{IQR}=Q_3-Q_1.
+\]
+No supone ninguna distribución y es robusta, porque los cuartiles no se dejan arrastrar por los extremos. Es adecuada para datos con colas largas, como los financieros.
+
+\subsection{Z-score}
+El z-score mide a cuántas desviaciones estándar está un dato de la media:
+\[
+z=\frac{x-\mu}{\sigma}.
+\]
+Si los datos siguen una distribución normal, 68\,\% están a menos de una desviación de la media, 95\,\% a menos de dos y 99.7\,\% a menos de tres. Por eso la regla habitual marca como atípico un valor con $|z|>3$: bajo normalidad, ocurre en menos de 3 de cada 1\,000 casos.
+
+\begin{amano}
+Datos: 10, 12, 14, 16 y 18. La media es $\mu=14$ y la desviación estándar es aproximadamente 3. Llega un valor nuevo, $x=25$:
+\[
+z=\frac{25-14}{3}=\frac{11}{3}\approx3.67.
+\]
+Como $|z|>3$, se considera atípico. Con más precisión, la desviación estándar es 2.83 si se divide entre $n$ y 3.16 si se divide entre $n-1$, lo que da $z=3.89$ o $z=3.48$; la conclusión no cambia.
+\end{amano}
+
+\cod{11_zscore}{El ejemplo con las dos versiones de la desviación estándar.}
+
+El z-score tiene dos limitaciones. Supone una distribución aproximadamente normal, de modo que en datos muy asimétricos marca demasiados o muy pocos casos. Además, la media y la desviación estándar se calculan con todos los datos, incluido el atípico, que infla la desviación y ``esconde'' su propio z-score. A esto se le llama \emph{enmascaramiento}.
+
+\begin{amano}
+En las calificaciones 10, 12, 14, 15, 13, 11, 12, 14 y 120 del capítulo~6, la media es 24.56 y la desviación estándar muestral, 35.9. El z-score del 120 es $(120-24.56)/35.9=2.66$: ¡no rebasa 3! El atípico infló la desviación estándar de unos 1.6 puntos a casi 36.
+
+El \emph{z-score robusto} usa la mediana y la desviación absoluta mediana (MAD): $z_r=(x-\text{mediana})/(1.4826\,\text{MAD})$, donde la constante 1.4826 hace que la MAD sea comparable con la desviación estándar bajo normalidad. Aquí la mediana es 13 y la MAD es 1, así que $z_r=(120-13)/1.4826=72.2$: el atípico es evidente.
+\end{amano}
+
+\cod{11_enmascaramiento}{Z-score clásico y robusto del valor 120.}
+
+\subsection{Distribuciones asimétricas}
+Comparamos las reglas en 2\,000 ingresos simulados con una distribución lognormal, que tiene una cola larga a la derecha.
+
+\cod{11_univariado}{Número de atípicos según la regla, en una variable asimétrica.}
+
+La regla del IQR marca 94 ingresos (4.7\,\%) y el z-score, 38. Ninguna está ``mal'': en una distribución con cola larga, los valores altos son parte natural de los datos. Si se transforma con el logaritmo, que vuelve simétrica una lognormal (capítulo~14), el z-score marca solo 6, que son los realmente inusuales. La transformación adecuada suele ser mejor respuesta que eliminar.
+
+\section{Atípicos multivariados}
+Un objeto puede ser normal en cada variable por separado y anómalo en su combinación. Una persona de 185\,cm es alta pero común; una de 52\,kg también es común. Una persona de 185\,cm y 52\,kg es muy inusual.
+
+La distancia de Mahalanobis (capítulo~8) al centro de los datos tiene en cuenta escalas y correlaciones. Euclidiana mide distancias en círculos; Mahalanobis, en elipses que siguen la forma real de la nube de puntos. Para $p$ variables,
+\[
+D^2=(\mathbf{x}-\boldsymbol\mu)^\top\,\Sigma^{-1}\,(\mathbf{x}-\boldsymbol\mu),
+\]
+donde $\boldsymbol\mu$ es el vector de medias y $\Sigma$ la matriz de covarianzas. Si los datos son aproximadamente normales, $D^2$ sigue una distribución ji cuadrada con $p$ grados de libertad, lo que da un umbral: por ejemplo, el percentil 99.9 de $\chi^2_2$ es 13.82.
+
+\cod{11_mahalanobis}{Un caso alto y delgado: z-score por variable y distancia de Mahalanobis.}
+
+\figura[0.7]{f11_mahalanobis}{Elipses de Mahalanobis (90, 99 y 99.9\,\%). Las líneas punteadas marcan aproximadamente $\pm3$ desviaciones estándar de cada variable.}
+
+\begin{interpretacion}El caso nuevo tiene z-scores de 2.16 en estatura y $-0.92$ en peso: ninguna regla univariada lo marcaría. Su $D^2=20.0$ supera el umbral de 13.82 y es el único punto fuera de la elipse del 99.9\,\%. Mahalanobis detecta que, para alguien de su estatura, el peso es muy bajo. Como la media y la covarianza también se dejan arrastrar por los atípicos, en la práctica se usan versiones robustas, como \texttt{MinCovDet} de scikit-learn.\end{interpretacion}
+
+\subsection{Isolation Forest}
+Isolation Forest (capítulo~21) aísla cada punto con cortes aleatorios: los atípicos se aíslan con menos cortes. No supone ninguna distribución y funciona bien con muchas dimensiones, por lo que es útil en fraude y seguridad informática.
+
+\cod{11_isolation}{Isolation Forest con el mismo caso.}
+
+En este ejemplo, Isolation Forest coloca al caso en el lugar 9 de 501, pero no lo marca con 1\,\% de contaminación. Como sus cortes son paralelos a los ejes, le cuesta más detectar atípicos que solo lo son respecto a una relación lineal entre variables. Ningún detector es el mejor siempre: conviene combinar varios y revisar los casos marcados.
+
+\section{¿Qué hacer con los atípicos?}
+\begin{itemize}
+\item \textbf{Corregir} si se identifica el error (un peso en gramos se convierte a kilogramos).
+\item \textbf{Eliminar} si es un error imposible de corregir y no es lo que se estudia. Se debe reportar cuántos se eliminaron.
+\item \textbf{Winsorizar}: sustituir los valores extremos por un percentil, por ejemplo el 1 y el 99. Conserva la observación y limita su influencia.
+\item \textbf{Transformar} la variable (logaritmo, raíz) para reducir la asimetría.
+\item \textbf{Conservar} y usar métodos robustos (mediana, árboles, regresión robusta), sobre todo si los atípicos son legítimos.
+\item \textbf{Estudiar} por separado, cuando el atípico es el objetivo (fraude, anomalías clínicas).
+\end{itemize}
+
+\cod{11_tratamiento}{Efecto de cada tratamiento en el resumen del ingreso.}
+
+Eliminar los 94 ingresos marcados por el IQR baja la media de 19\,594 a 17\,670 pesos y la desviación estándar en 30\,\%: el análisis describiría una población sin sus familias de mayores ingresos, que sí existen. Winsorizar cambia mucho menos el resumen. La mediana es casi la misma en los tres casos, una vez más por su robustez.
+
+\section{Registros duplicados}
+Un duplicado es una observación idéntica o casi idéntica a otra. Sobrerrepresenta a ciertos objetos, sesga las estimaciones y, si un duplicado queda en entrenamiento y su copia en prueba, infla las métricas del modelo. Aparecen sobre todo al integrar fuentes heterogéneas: la misma persona con dos correos, dos folios o su nombre escrito de dos formas.
+
+\subsection{Duplicados exactos y aproximados}
+\texttt{duplicated()} solo encuentra filas idénticas. Para los duplicados aproximados se construye una \emph{clave normalizada} con los campos que identifican a la entidad, quitando acentos, mayúsculas y espacios, y se compara esa clave.
+
+\subsection{Hashing}
+Una función \emph{hash} convierte una fila en una cadena corta de longitud fija: $h(\mathbf{x}_i)=\text{hash}(x_{i1}\,x_{i2}\cdots x_{ip})$. Si dos filas tienen el mismo hash, son (con altísima probabilidad) iguales. Comparar hashes es rápido y escala a millones de registros, porque basta ordenarlos o agruparlos en lugar de comparar todos los pares.
+
+\cod{11_duplicados}{Duplicados exactos y por clave normalizada (nombre y fecha de nacimiento) con un hash SHA-256.}
+
+\texttt{duplicated()} encuentra solo el segundo José Pérez. La clave normalizada encuentra también a Ana López, escrita con minúsculas, sin acentos y con un espacio de más, aunque tenga otro correo. Antes de eliminar, conviene decidir qué registro conservar (el más reciente, el más completo) y fusionar la información útil de ambos.
+
+\subsection{Llaves primarias}
+La mejor forma de evitar duplicados es impedirlos desde el origen. En una base de datos relacional, una \texttt{PRIMARY KEY} garantiza que no haya dos filas con la misma llave, como la CURP de una persona o el folio de una consulta.
+
+\cod{11_llave}{Una base de datos rechaza una segunda fila con la misma llave primaria.}
+
+\begin{nota}¿Cuándo \emph{no} eliminar duplicados? Cuando representan eventos reales repetidos: dos compras idénticas del mismo cliente el mismo día, dos consultas por la misma causa. La pregunta no es si las filas son iguales, sino si describen la misma entidad o el mismo evento.\end{nota}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Eliminar automáticamente todo lo que marca una regla, sin investigar la causa.
+\item Usar el z-score con datos muy asimétricos o con atípicos que inflan la desviación estándar.
+\item Buscar atípicos variable por variable cuando el problema está en la combinación.
+\item Detectar atípicos con todos los datos antes de separar entrenamiento y prueba.
+\item Considerar duplicados solo las filas idénticas.
+\item Eliminar duplicados que en realidad son eventos repetidos legítimos.
+\end{itemize}
+
+\section{Resumen}
+Un atípico puede ser un error o el caso más interesante; se detecta, se investiga y después se decide. Para una variable, el IQR es robusto y no supone normalidad; el z-score supone normalidad y sufre de enmascaramiento, lo que corrige su versión robusta con la mediana y la MAD. Para varias variables, Mahalanobis considera escalas y correlaciones, e Isolation Forest no supone ninguna distribución. Los tratamientos van de corregir a conservar con métodos robustos. Los duplicados se detectan con claves normalizadas y \emph{hashing}, y se previenen con llaves primarias.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Con los datos 4, 6, 7, 7, 8, 9, 10 y 30, calcule los límites de Tukey (posición $p(n-1)$) y diga qué valores son atípicos.
+\item Con los mismos datos, calcule el z-score del 30 con la desviación muestral y el z-score robusto. ¿Qué regla lo detecta?
+\item Una prueba de laboratorio tiene media 100 y desviación 15. ¿Qué valores serían atípicos con $|z|>3$? ¿Qué porcentaje de una población normal quedaría fuera?
+\item Dé un ejemplo de un caso que sea atípico multivariado pero no univariado en un registro de pacientes.
+\item Dos registros tienen nombre ``María José Hernández'' y ``Ma. José Hdez.'', la misma fecha de nacimiento y distinto teléfono. ¿Son duplicados? ¿Qué campo usaría para confirmarlo?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Agregue al conjunto de estatura y peso un caso de 150\,cm y 95\,kg. ¿Lo detectan el z-score univariado, Mahalanobis e Isolation Forest?
+\item Repita la detección de Mahalanobis con \texttt{sklearn.covariance.MinCovDet} y compare las distancias.
+\item Aplique las tres reglas univariadas a la variable de horas de estudio de los 300 estudiantes del capítulo~6.
+\item Use \texttt{pd.util.hash\_pandas\_object} para encontrar filas duplicadas en un conjunto de \texttt{datos.gob.mx}.
+\item Busque duplicados aproximados de nombres con \texttt{difflib.SequenceMatcher} y un umbral de 0.85.
+\end{enumerate}
+\material{11\_valores\_atipicos\_y\_registros\_duplicados.ipynb}

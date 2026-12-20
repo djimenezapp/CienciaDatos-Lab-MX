@@ -1,0 +1,13 @@
+\begin{codigo}
+dias = pd.date_range("2016-01-01", "2025-12-31", freq="D")
+t = np.arange(len(dias))
+temp = 17 + 4 * np.sin(2 * np.pi * (t - 100) / 365.25) + rng.normal(0, 2.5, len(dias))
+serie = pd.Series(temp, index=dias)
+for nombre, s in [("diaria", serie), ("mensual", serie.resample("MS").mean()), ("anual", serie.resample("YS").mean())]:
+    print(f"{nombre:8s} n = {len(s):5d}   desviación estándar = {s.std():.2f} °C")
+\end{codigo}
+\begin{salida}
+diaria   n =  3653   desviación estándar = 3.74 °C
+mensual  n =   120   desviación estándar = 2.81 °C
+anual    n =    10   desviación estándar = 0.13 °C
+\end{salida}

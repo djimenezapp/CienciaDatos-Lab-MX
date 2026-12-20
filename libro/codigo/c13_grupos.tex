@@ -1,0 +1,14 @@
+\begin{codigo}
+from math import comb
+def p_todos(k, m):            # probabilidad de ver los k grupos (iguales) en m extracciones
+    return sum((-1) ** j * comb(k, j) * ((k - j) / k) ** m for j in range(k + 1))
+for m in [10, 20, 30, 40, 60]:
+    print(f"muestra de {m:2d}: P(los 10 grupos representados) = {p_todos(10, m):.3f}")
+\end{codigo}
+\begin{salida}
+muestra de 10: P(los 10 grupos representados) = 0.000
+muestra de 20: P(los 10 grupos representados) = 0.215
+muestra de 30: P(los 10 grupos representados) = 0.629
+muestra de 40: P(los 10 grupos representados) = 0.858
+muestra de 60: P(los 10 grupos representados) = 0.982
+\end{salida}

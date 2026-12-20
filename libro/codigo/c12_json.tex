@@ -1,0 +1,16 @@
+\begin{codigo}
+respuesta_api = [
+    {"estacion": "MER", "alcaldia": "Venustiano Carranza",
+     "mediciones": [{"hora": 8, "pm25": 31.0}, {"hora": 9, "pm25": 28.4}]},
+    {"estacion": "UIZ", "alcaldia": "Iztapalapa",
+     "mediciones": [{"hora": 8, "pm25": 40.2}]},
+]
+tabla_api = pd.json_normalize(respuesta_api, record_path="mediciones", meta=["estacion", "alcaldia"])
+print(tabla_api)
+\end{codigo}
+\begin{salida}
+   hora  pm25 estacion             alcaldia
+0     8  31.0      MER  Venustiano Carranza
+1     9  28.4      MER  Venustiano Carranza
+2     8  40.2      UIZ           Iztapalapa
+\end{salida}

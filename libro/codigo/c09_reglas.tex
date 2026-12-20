@@ -1,0 +1,18 @@
+\begin{codigo}
+reglas = {
+    "edad entre 0 y 120": registros["edad"].between(0, 120) | registros["edad"].isna(),
+    "sexo en {H, M}": registros["sexo"].isin(["H", "M"]),
+    "folio único": ~registros["folio"].duplicated(keep=False),
+    "unidad de peso en kg": registros["unidad_peso"].eq("kg"),
+}
+validez = pd.DataFrame(reglas)
+print((100 * validez.mean()).round(1).rename("% de filas que cumplen").to_string())
+print("Filas que violan alguna regla:", (~validez.all(axis=1)).sum(), "de", len(registros))
+\end{codigo}
+\begin{salida}
+edad entre 0 y 120      80.0
+sexo en {H, M}          90.0
+folio único             80.0
+unidad de peso en kg    90.0
+Filas que violan alguna regla: 5 de 10
+\end{salida}

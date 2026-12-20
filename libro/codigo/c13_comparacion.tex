@@ -1,0 +1,13 @@
+\begin{codigo}
+from sklearn.model_selection import cross_val_score
+seleccion = mi[mi > 0.02].index.tolist()
+for nombre, cols_ in [("12 atributos", X.columns.tolist()), (f"{len(seleccion)} seleccionados", seleccion)]:
+    r2 = cross_val_score(LinearRegression(), X[cols_], precio, cv=5, scoring="r2")
+    print(f"{nombre:16s} R² validación cruzada = {r2.mean():.3f}")
+print("Seleccionados:", seleccion)
+\end{codigo}
+\begin{salida}
+12 atributos     R² validación cruzada = 0.847
+5 seleccionados  R² validación cruzada = 0.793
+Seleccionados: ['m2', 'recamaras', 'banos', 'antiguedad', 'ruido_3']
+\end{salida}

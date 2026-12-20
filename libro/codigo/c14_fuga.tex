@@ -1,0 +1,15 @@
+\begin{codigo}
+from sklearn.feature_selection import SelectKBest, f_classif
+from sklearn.linear_model import LogisticRegression
+X_ruido = rng.normal(size=(100, 5000))
+y_azar = rng.integers(0, 2, 100)
+mal = SelectKBest(f_classif, k=20).fit_transform(X_ruido, y_azar)           # selecciona con TODOS los datos
+print("Selección antes de validar: exactitud =",
+      cross_val_score(LogisticRegression(max_iter=1000), mal, y_azar, cv=5).mean().round(3))
+bien = make_pipeline(SelectKBest(f_classif, k=20), LogisticRegression(max_iter=1000))
+print("Selección dentro del pipeline: exactitud =", cross_val_score(bien, X_ruido, y_azar, cv=5).mean().round(3))
+\end{codigo}
+\begin{salida}
+Selección antes de validar: exactitud = 0.86
+Selección dentro del pipeline: exactitud = 0.45
+\end{salida}
