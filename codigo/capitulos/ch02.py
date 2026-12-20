@@ -83,9 +83,11 @@ print(f"Abandono en el 10 % de mayor riesgo: {y_te.iloc[top].mean():.2f}  vs. {y
 import joblib, tempfile, os
 ruta = os.path.join(tempfile.mkdtemp(), "modelo_abandono_v1.joblib")
 joblib.dump(elegido, ruta)
-semana = X_te.sample(400, random_state=1)
-lista = semana.assign(riesgo=joblib.load(ruta).predict_proba(semana)[:, 1]).sort_values("riesgo", ascending=False)
-print("Clientes a contactar esta semana (riesgo > 0.5):", int((lista.riesgo > 0.5).sum()))
+activos = X_te.assign(riesgo=joblib.load(ruta).predict_proba(X_te)[:, 1])  # clientes activos
+lista = activos.nlargest(400, "riesgo")  # capacidad del equipo
+print(f"Clientes calificados: {len(activos)}   a contactar: {len(lista)}")
+print(f"Riesgo mínimo dentro de la lista: {lista.riesgo.min():.2f}")
+print(f"Abandonos esperados: {lista.riesgo.sum():.0f} en la lista, de {activos.riesgo.sum():.0f} en total")
 print(lista.head(3).round(2).to_string())
 # %% [md] ## Ejercicio
 Cambie el criterio de éxito a ROC-AUC de 0.80. ¿Qué haría el equipo si el modelo no lo cumple? ¿A qué fase regresaría?

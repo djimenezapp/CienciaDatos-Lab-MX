@@ -13,7 +13,7 @@ Un proyecto de ciencia de datos no es un notebook. Involucra personas con distin
 Las metodologías ofrecen un mapa: qué hacer, en qué orden, qué entregar y cuándo regresar. La más usada es CRISP-DM; las metodologías ágiles aportan la forma de organizar el trabajo en ciclos cortos.
 
 \section{CRISP-DM}
-CRISP-DM (\emph{Cross-Industry Standard Process for Data Mining}) es la metodología estándar más utilizada para estructurar proyectos de ciencia de datos, analítica avanzada y minería de datos~\cite{crisp}. Fue propuesta en 1999 por un consorcio de empresas y no depende de ninguna herramienta ni industria. Su enfoque es cíclico y flexible: orienta las acciones desde la comprensión del problema hasta el despliegue, y permite regresar a fases anteriores cuando aparece información nueva.
+CRISP-DM (\emph{Cross-Industry Standard Process for Data Mining}) es la metodología estándar más utilizada para estructurar proyectos de ciencia de datos, analítica avanzada y minería de datos~\cite{crisp}. La desarrolló a partir de 1996 un consorcio de empresas, y su guía 1.0 se publicó en 2000; no depende de ninguna herramienta ni industria. Su enfoque es cíclico y flexible: orienta las acciones desde la comprensión del problema hasta el despliegue, y permite regresar a fases anteriores cuando aparece información nueva.
 
 \figura[0.6]{f02_crisp}{Ciclo de CRISP-DM. Las flechas punteadas indican los regresos más frecuentes.}
 
@@ -41,8 +41,8 @@ ASUM-DM (\emph{Analytics Solutions Unified Method}) es una evolución de CRISP-D
 Conforme los proyectos analíticos se volvieron más complejos y cambiantes, los equipos adoptaron prácticas ágiles, en especial Scrum, que organiza el trabajo en ciclos cortos llamados \emph{sprints}, de una a cuatro semanas.
 
 \begin{itemize}
-\item \textbf{Roles}: el \emph{Product Owner} representa a los usuarios y al negocio, y prioriza lo que se debe construir; el \emph{Scrum Master} facilita el proceso y elimina obstáculos; el equipo de desarrollo (científicos e ingenieros de datos) se organiza para entregar.
-\item \textbf{Eventos}: la planeación del \emph{sprint}, donde se eligen tareas del \emph{backlog}; las reuniones diarias breves (\emph{daily stand-ups}); la revisión, donde se muestra lo construido a los interesados, y la retrospectiva, donde el equipo decide cómo mejorar.
+\item \textbf{Roles}: el \emph{Product Owner} representa a los usuarios y al negocio, y prioriza lo que se debe construir; el \emph{Scrum Master} facilita el proceso y elimina obstáculos; los desarrolladores (en ciencia de datos, científicos e ingenieros de datos) se organizan para entregar.
+\item \textbf{Eventos}: la planeación del \emph{sprint}, donde se eligen tareas del \emph{backlog}; la reunión diaria breve (\emph{Daily Scrum}); la revisión, donde se muestra lo construido a los interesados, y la retrospectiva, donde el equipo decide cómo mejorar.
 \item \textbf{Artefactos}: el \emph{backlog} del producto, con \emph{historias de usuario} (``como gerente de marketing, quiero saber qué clientes están en riesgo de abandonar para ofrecerles un beneficio''), y la \emph{definición de terminado} (\emph{Definition of Done}), los criterios para considerar completa una tarea, como ``notebook ejecutado de principio a fin, revisado por otra persona y con métricas registradas''.
 \end{itemize}
 
@@ -95,7 +95,7 @@ Un tercio de los clientes abandonó, y faltan 120 tickets promedio. Ambos hechos
 
 \cod{02_despliegue}{Lista semanal de clientes a contactar.}
 
-De 400 clientes revisados en la semana, 87 superan una probabilidad de 0.5. Elegir ese umbral es una decisión de negocio, que depende del costo de contactar y del valor de retener a un cliente: es el tema del capítulo~3.
+Se califica a los 1\,000 clientes activos y se contacta a los 400 de mayor riesgo, la capacidad semanal del equipo. Esa lista concentra unos 227 de los 329 abandonos esperados (69\,\%) contactando solo al 40\,\% de los clientes, y en ella entran clientes con riesgo desde 0.32. Ampliar o reducir la lista es una decisión de negocio, que depende del costo de contactar y del valor de retener a un cliente: es el tema del capítulo~3.
 
 \section{Errores frecuentes}
 \begin{itemize}
