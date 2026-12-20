@@ -1,0 +1,22 @@
+\begin{codigo}
+rng2 = np.random.default_rng(170)
+fechas = db.sql("SELECT id_fecha FROM dim_tiempo").df().id_fecha
+turnos = pd.DataFrame([(f, a, round(rng2.uniform(5.5, 8.0), 1)) for f in fechas for a in range(1, 31)
+                       if rng2.random() < 0.8], columns=["id_fecha", "id_agente", "horas_conectado"])
+db.register("hechos_turno", turnos)
+print(q("""
+WITH c AS (SELECT a.supervisor, count(*) AS contactos
+           FROM hechos_contacto h JOIN dim_agente a USING (id_agente) JOIN dim_tiempo t USING (id_fecha)
+           WHERE t.anio = 2026 GROUP BY ALL),
+     h AS (SELECT a.supervisor, sum(horas_conectado) AS horas
+           FROM hechos_turno x JOIN dim_agente a USING (id_agente) JOIN dim_tiempo t USING (id_fecha)
+           WHERE t.anio = 2026 GROUP BY ALL)
+SELECT supervisor, contactos, round(horas) AS horas, round(contactos / horas, 3) AS contactos_por_hora
+FROM c JOIN h USING (supervisor) ORDER BY supervisor""").to_string(index=False))
+\end{codigo}
+\begin{salida}
+supervisor  contactos   horas  contactos_por_hora
+ Hernández       6550 19680.0               0.333
+  Martínez       6684 19490.0               0.343
+   Ramírez       6703 19590.0               0.342
+\end{salida}

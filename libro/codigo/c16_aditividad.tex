@@ -1,0 +1,18 @@
+\begin{codigo}
+por_canal = db.sql("""
+SELECT ca.canal, count(h.satisfaccion) AS encuestas,
+       sum(h.satisfaccion) AS suma, avg(h.satisfaccion) AS promedio
+FROM hechos_contacto h JOIN dim_canal ca USING (id_canal)
+GROUP BY ALL ORDER BY encuestas DESC""").df()
+print(por_canal.round(3).to_string(index=False))
+print(f"Promedio de los promedios:        {por_canal.promedio.mean():.3f}")
+print(f"Promedio correcto (suma / conteo): {por_canal.suma.sum() / por_canal.encuestas.sum():.3f}")
+\end{codigo}
+\begin{salida}
+   canal  encuestas    suma  promedio
+Teléfono       8410 29304.0     3.484
+    Chat       4128 15440.0     3.740
+  Correo       1389  5208.0     3.749
+Promedio de los promedios:        3.658
+Promedio correcto (suma / conteo): 3.587
+\end{salida}

@@ -1,0 +1,30 @@
+\begin{codigo}
+cubo = db.sql("""
+SELECT cl.region, ca.canal, t.trimestre,
+       GROUPING(cl.region, ca.canal, t.trimestre) AS nivel,
+       count(*) AS contactos
+FROM hechos_contacto h
+JOIN dim_cliente cl USING (id_cliente)
+JOIN dim_canal   ca USING (id_canal)
+JOIN dim_tiempo  t  USING (id_fecha)
+WHERE t.anio = 2026
+GROUP BY CUBE (cl.region, ca.canal, t.trimestre)""").df()
+nombres = {0: "(región, canal, trimestre)", 1: "(región, canal)", 2: "(región, trimestre)", 3: "(región)",
+           4: "(canal, trimestre)", 5: "(canal)", 6: "(trimestre)", 7: "() vértice"}
+resumen = cubo.groupby("nivel").agg(celdas=("contactos", "size"), total=("contactos", "sum"))
+resumen.index = [nombres[i] for i in resumen.index]
+print(resumen.to_string())
+print("Cuboides:", cubo.nivel.nunique(), "  celdas en total:", len(cubo))
+\end{codigo}
+\begin{salida}
+                            celdas  total
+(región, canal, trimestre)      48  19937
+(región, canal)                 12  19937
+(región, trimestre)             16  19937
+(región)                         4  19937
+(canal, trimestre)              12  19937
+(canal)                          3  19937
+(trimestre)                      4  19937
+() vértice                       1  19937
+Cuboides: 8   celdas en total: 100
+\end{salida}

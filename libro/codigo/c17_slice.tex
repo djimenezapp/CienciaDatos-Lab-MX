@@ -1,0 +1,13 @@
+\begin{codigo}
+rebanada = q(f"""SELECT cl.region, t.trimestre, count(*) AS contactos
+                 {BASE} WHERE t.anio = 2026 AND ca.canal = 'Chat' GROUP BY ALL""")
+print(rebanada.pivot(index="region", columns="trimestre", values="contactos"))
+\end{codigo}
+\begin{salida}
+trimestre    1    2    3    4
+region                       
+Centro     739  754  790  869
+Norte      286  271  291  275
+Occidente  226  189  194  222
+Sur        242  199  220  208
+\end{salida}

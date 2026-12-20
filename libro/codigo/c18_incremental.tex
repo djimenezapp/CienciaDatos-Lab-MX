@@ -1,0 +1,29 @@
+\begin{codigo}
+def carga_incremental():
+    marca = db.sql("SELECT max(ultimo_id) FROM control_etl").fetchall()[0][0]
+    # Extraer: solo lo posterior a la marca de agua
+    db.sql(f"CREATE OR REPLACE TEMP TABLE etapa AS SELECT * FROM contactos_oltp WHERE id_contacto > {marca}")
+    # Transformar: fechas nuevas en la dimensión de tiempo
+    db.sql("""INSERT INTO dim_tiempo
+              SELECT DISTINCT CAST(strftime(fecha_hora, '%Y%m%d') AS INTEGER), CAST(fecha_hora AS DATE),
+                     day(fecha_hora), month(fecha_hora), quarter(fecha_hora), year(fecha_hora), isodow(fecha_hora)
+              FROM etapa
+              WHERE CAST(strftime(fecha_hora, '%Y%m%d') AS INTEGER) NOT IN (SELECT id_fecha FROM dim_tiempo)""")
+    # Cargar los hechos
+    db.sql("""INSERT INTO hechos_contacto
+              SELECT CAST(strftime(fecha_hora, '%Y%m%d') AS INTEGER), id_cliente, id_agente, id_motivo, id_canal,
+                     duracion_seg, espera_seg, CAST(resuelto AS INTEGER), 0, NULL
+              FROM etapa""")
+    n, nuevo_max = db.sql("SELECT count(*), max(id_contacto) FROM etapa").fetchall()[0]
+    if n:
+        db.sql(f"INSERT INTO control_etl VALUES ('hechos_contacto', {nuevo_max}, now())")
+    return n
+print("Primera ejecución, filas cargadas:", carga_incremental())
+print("Segunda ejecución, filas cargadas:", carga_incremental())
+print("Hechos en la bodega:", db.sql("SELECT count(*) FROM hechos_contacto").fetchall()[0][0])
+\end{codigo}
+\begin{salida}
+Primera ejecución, filas cargadas: 300
+Segunda ejecución, filas cargadas: 0
+Hechos en la bodega: 40300
+\end{salida}

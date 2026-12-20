@@ -104,6 +104,42 @@ Se incluyen respuestas breves de los ejercicios de la sección \emph{A mano} de 
 \item (a) \emph{One-hot}. (b) Ordinal en el orden de los niveles. (c) No como número: agrupar por alcaldía o entidad, o usarlo como llave para traer atributos del lugar. (d) \emph{One-hot} o codificación cíclica con seno y coseno.
 \item Respuesta abierta. Los atributos se eligieron viendo también los datos de prueba, así que el modelo se evaluó con información que no tendría ante datos nuevos.
 \end{enumerate}
+
+\section*{Capítulo 15}
+\begin{enumerate}
+\item Respuesta abierta.
+\item (a) OLTP. (b) OLAP. (c) OLTP. (d) OLAP.
+\item $2\,500\times365\times10=9\,125\,000$ filas; $9\,125\,000\times120\approx1.1\times10^9$ bytes, es decir, 1.1\,GB.
+\item Porque el sistema transaccional sobrescribe el domicilio: solo guarda el estado actual y no la historia.
+\item Respuesta abierta. Por ejemplo: un \emph{data mart} académico (calificaciones y reprobación, para coordinadores) y uno financiero (pagos y adeudos, para administración).
+\end{enumerate}
+
+\section*{Capítulo 16}
+\begin{enumerate}
+\item Respuesta abierta. Por ejemplo: hechos de venta; medidas importe, unidades y descuento; dimensiones tiempo (día $<$ mes $<$ año), producto (producto $<$ categoría), sucursal y cliente.
+\item (a) Aditiva. (b) Semiaditiva. (c) No aditiva. (d) Aditiva. (e) Semiaditiva.
+\item $(3+1)(2+1)(3+1)=48$ cuboides.
+\item $(36+5)/50=82\,\%$. El promedio de los porcentajes, $(90+50)/2=70\,\%$, es incorrecto.
+\item Base: (región, canal, trimestre). Tres cuboides de dos dimensiones, tres de una y el vértice ().
+\end{enumerate}
+
+\section*{Capítulo 17}
+\begin{enumerate}
+\item Sobre la región: Teléfono (170, 140) y Chat (80, 110). Sobre el canal: Centro (180, 180) y Sur (70, 70). Vértice: 500.
+\item \emph{Slice} en T1: Centro (120, 60) y Sur (50, 20) para Teléfono y Chat. \emph{Dice} Sur--Teléfono: T1 = 50 y T2 = 40.
+\item (a) \emph{Drill-down}. (b) \emph{Slice}. (c) \emph{Pivot}. (d) \emph{Roll-up}.
+\item Edad: años $\to$ grupo quinquenal $\to$ niñez, adultez o vejez. Fecha: día $\to$ mes $\to$ año. Domicilio: colonia $\to$ alcaldía o municipio $\to$ entidad.
+\item Si un agente tiene 3 contactos y 2 registros de turno el mismo día, unir sin agregar produce $3\times2=6$ filas: se cuentan 6 contactos y las horas se suman tres veces.
+\end{enumerate}
+
+\section*{Capítulo 18}
+\begin{enumerate}
+\item Proceso: encuestas de satisfacción. Granularidad: una respuesta por contacto encuestado. Dimensiones: tiempo, cliente, agente, motivo y canal. Hecho: la calificación.
+\item Respuesta abierta. Por ejemplo: inscripción (tiempo, alumno, programa); calificaciones (periodo, alumno, materia, profesor); asistencia (tiempo, alumno, materia); pagos (tiempo, alumno, concepto). Alumno y tiempo son dimensiones conformadas.
+\item No se cargan, porque su fecha es anterior a la marca. Se usaría la fecha en que el registro llegó al sistema (no la del evento) o se releería una ventana de traslape eliminando duplicados.
+\item (sk 1, cliente, Puebla, desde la fecha de alta, hasta 2026-04-30, no vigente) y (sk 2, cliente, Jalisco, desde 2026-05-01, hasta 9999-12-31, vigente).
+\item (a) Tipo 1. (b) Tipo 2. (c) Tipo 0.
+\end{enumerate}
 \section*{Capítulo 21}
 \begin{enumerate}
 \item Primera asignación: $\{1\}$ y $\{2,6,7,8,15\}$; centroides 1 y 7.6. Segunda: el 2 pasa al primer grupo; centroides 1.5 y 9. Tercera: sin cambios. Inercia: $0.25+0.25+9+4+1+36=50.5$. El 15 aporta 36 de esa inercia: es candidato a atípico.

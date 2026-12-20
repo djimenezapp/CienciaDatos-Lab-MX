@@ -1,0 +1,12 @@
+\begin{codigo}
+nuevos = contactos.tail(300).copy()
+nuevos["id_contacto"] = nuevos["id_contacto"] + 40000
+nuevos["fecha_hora"] = pd.Timestamp("2027-01-02 08:00") + pd.to_timedelta(rng.uniform(0, 12, 300), unit="h")
+nuevos["fecha_hora"] = nuevos["fecha_hora"].dt.floor("min")
+contactos_hoy = pd.concat([contactos, nuevos], ignore_index=True)
+db.register("contactos_oltp", contactos_hoy)
+print("Contactos en el sistema transaccional:", len(contactos_hoy))
+\end{codigo}
+\begin{salida}
+Contactos en el sistema transaccional: 40300
+\end{salida}

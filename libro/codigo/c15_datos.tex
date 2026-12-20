@@ -1,0 +1,67 @@
+\begin{codigo}
+import numpy as np
+import pandas as pd
+import duckdb
+
+rng = np.random.default_rng(15)
+estados = pd.DataFrame({
+    "id_estado": range(1, 9),
+    "estado": ["Ciudad de México", "México", "Puebla", "Jalisco", "Nuevo León", "Chihuahua", "Yucatán", "Chiapas"],
+    "region": ["Centro", "Centro", "Centro", "Occidente", "Norte", "Norte", "Sur", "Sur"]})
+clientes = pd.DataFrame({"id_cliente": range(1, 5001),
+                         "id_estado": rng.choice(estados.id_estado, 5000, p=[.25, .2, .1, .12, .12, .06, .07, .08]),
+                         "segmento": rng.choice(["residencial", "negocio"], 5000, p=[.8, .2])})
+agentes = pd.DataFrame({"id_agente": range(1, 31),
+                        "agente": [f"Agente {i:02d}" for i in range(1, 31)],
+                        "supervisor": np.repeat(["Martínez", "Ramírez", "Hernández"], 10),
+                        "turno": np.tile(["matutino", "vespertino"], 15)})
+motivos = pd.DataFrame({"id_motivo": range(1, 7),
+                        "motivo": ["Aclaración de cobro", "Falla en servicio", "Contratación",
+                                   "Cambio de domicilio", "Cancelación", "Información general"],
+                        "categoria": ["Facturación", "Técnico", "Ventas", "Trámites", "Ventas", "Información"]})
+canales = pd.DataFrame({"id_canal": [1, 2, 3], "canal": ["Teléfono", "Chat", "Correo"]})
+
+n = 40000
+inicio = pd.Timestamp("2025-01-01")
+contactos = pd.DataFrame({
+    "id_contacto": range(1, n + 1),
+    "fecha_hora": inicio + pd.to_timedelta(rng.uniform(0, 730, n), unit="D"),
+    "id_cliente": rng.integers(1, 5001, n),
+    "id_agente": rng.integers(1, 31, n),
+    "id_motivo": rng.choice(motivos.id_motivo, n, p=[.3, .25, .1, .1, .1, .15]),
+    "id_canal": rng.choice(canales.id_canal, n, p=[.6, .3, .1]),
+})
+contactos["fecha_hora"] = contactos["fecha_hora"].dt.floor("min")
+base = np.array([0, 420, 300, 240, 360, 480, 180])[contactos.id_motivo]
+contactos["duracion_seg"] = (base * rng.gamma(4, 0.25, n)).round()
+contactos["espera_seg"] = (rng.gamma(2, 45, n) * np.where(contactos.id_canal == 1, 1.0, 0.4)).round()
+contactos["resuelto"] = rng.random(n) < np.where(contactos.id_motivo == 2, 0.70, 0.88)
+contactos = contactos.sort_values("fecha_hora", ignore_index=True)
+contactos["id_contacto"] = range(1, n + 1)
+con_encuesta = rng.random(n) < 0.35
+encuestas = pd.DataFrame({"id_encuesta": range(1, con_encuesta.sum() + 1),
+                          "id_contacto": contactos.id_contacto[con_encuesta].to_numpy()})
+r = contactos.set_index("id_contacto").loc[encuestas.id_contacto, "resuelto"].to_numpy()
+e = contactos.set_index("id_contacto").loc[encuestas.id_contacto, "espera_seg"].to_numpy()
+encuestas["satisfaccion"] = np.clip(np.round(2.6 + 1.6 * r - e / 200 + rng.normal(0, 0.8, len(r))), 1, 5).astype(int)
+
+oltp = duckdb.connect()
+for nombre in ["estados", "clientes", "agentes", "motivos", "canales", "contactos", "encuestas"]:
+    oltp.register(nombre, globals()[nombre])
+print(oltp.sql("""SELECT 'contactos' AS tabla, count(*) AS filas FROM contactos
+                  UNION ALL SELECT 'encuestas', count(*) FROM encuestas
+                  UNION ALL SELECT 'clientes', count(*) FROM clientes
+                  UNION ALL SELECT 'agentes', count(*) FROM agentes""").df())
+print(contactos.head(3).to_string())
+\end{codigo}
+\begin{salida}
+       tabla  filas
+0  contactos  40000
+1  encuestas  13927
+2   clientes   5000
+3    agentes     30
+   id_contacto          fecha_hora  id_cliente  id_agente  id_motivo  id_canal  duracion_seg  espera_seg  resuelto
+0            1 2025-01-01 01:44:00        4325          7          2         1         205.0        27.0      True
+1            2 2025-01-01 01:57:00        4228         11          2         2         230.0        36.0     False
+2            3 2025-01-01 02:17:00        2687          5          3         2         502.0        70.0      True
+\end{salida}

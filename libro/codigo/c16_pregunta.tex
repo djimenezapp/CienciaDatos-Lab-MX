@@ -1,0 +1,20 @@
+\begin{codigo}
+print(db.sql("""
+SELECT cl.region, ca.canal,
+       count(*)                               AS contactos,
+       round(avg(h.duracion_seg) / 60, 1)     AS duracion_min,
+       round(avg(h.satisfaccion), 2)          AS satisfaccion
+FROM hechos_contacto h
+JOIN dim_cliente cl USING (id_cliente)
+JOIN dim_canal   ca USING (id_canal)
+JOIN dim_tiempo  t  USING (id_fecha)
+WHERE t.anio = 2026
+GROUP BY ALL ORDER BY ALL""").df().head(4).to_string(index=False))
+\end{codigo}
+\begin{salida}
+region    canal  contactos  duracion_min  satisfaccion
+Centro     Chat       3152           5.6          3.73
+Centro   Correo       1058           5.6          3.81
+Centro Teléfono       6279           5.6          3.49
+ Norte     Chat       1123           5.7          3.67
+\end{salida}

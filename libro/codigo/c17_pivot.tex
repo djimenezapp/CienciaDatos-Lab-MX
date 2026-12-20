@@ -1,0 +1,22 @@
+\begin{codigo}
+d = q(f"""SELECT m.categoria, t.trimestre, avg(h.resuelto) * 100 AS pct_resuelto
+          {BASE} WHERE t.anio = 2026 GROUP BY ALL""")
+tabla = d.pivot_table(index="categoria", columns="trimestre", values="pct_resuelto").round(1)
+print(tabla)
+print(tabla.T)
+\end{codigo}
+\begin{salida}
+trimestre       1     2     3     4
+categoria                          
+Facturación  88.3  88.2  89.6  87.2
+Información  88.8  85.8  87.2  87.8
+Trámites     89.4  88.5  88.2  87.5
+Técnico      67.5  69.1  71.5  70.3
+Ventas       88.7  87.5  87.4  88.7
+categoria  Facturación  Información  Trámites  Técnico  Ventas
+trimestre                                                     
+1                 88.3         88.8      89.4     67.5    88.7
+2                 88.2         85.8      88.5     69.1    87.5
+3                 89.6         87.2      88.2     71.5    87.4
+4                 87.2         87.8      87.5     70.3    88.7
+\end{salida}

@@ -1,0 +1,106 @@
+\chapter{Bodegas de datos: conceptos y arquitectura}
+\begin{objetivos}
+\item Definir una bodega de datos y explicar sus cuatro características según Inmon.
+\item Distinguir los sistemas transaccionales (OLTP) de los analíticos (OLAP) y explicar por qué una base transaccional no es adecuada para el análisis estratégico.
+\item Describir la arquitectura multinivel de una bodega: fuentes, ETL, almacenamiento, servidores OLAP y herramientas.
+\item Distinguir bodega de datos, \emph{data mart} y lago de datos.
+\item Estimar el volumen histórico de una bodega.
+\end{objetivos}
+
+\section{¿Qué es una bodega de datos?}
+Las organizaciones registran su operación en muchos sistemas: uno para las llamadas del centro de atención, otro para las encuestas, otro para los clientes y otro para la facturación. Cada sistema responde bien preguntas de su operación diaria (¿qué folio tiene esta llamada?), pero ninguno responde preguntas de dirección que cruzan fuentes y años (¿cómo ha cambiado la satisfacción por región y canal en los últimos dos años?).
+
+Una \emph{bodega de datos} (\emph{data warehouse}) resuelve ese problema. Bill Inmon la definió como una colección de datos orientada a temas, integrada, no volátil y variante en el tiempo, diseñada para apoyar la toma de decisiones~\cite{inmon,han}. Cada característica tiene un significado preciso:
+\begin{itemize}
+\item \textbf{Orientada a temas}: los datos se organizan alrededor de los temas clave del negocio (clientes, contactos, productos, tiempo), no de las aplicaciones que los generan.
+\item \textbf{Integrada}: reúne fuentes heterogéneas y resuelve sus diferencias de nombres, formatos, códigos y unidades (capítulo~12), de modo que los datos sean coherentes.
+\item \textbf{No volátil}: una vez cargados, los datos no se modifican ni se borran; solo se consultan y se agregan cargas nuevas.
+\item \textbf{Variante en el tiempo}: guarda la historia. Cada dato está asociado a un momento, lo que permite comparar periodos y analizar tendencias.
+\end{itemize}
+
+Su objetivo es convertir datos dispersos de la operación en información estratégica confiable y consolidada para comprender el pasado, evaluar el presente y planear el futuro. Las ventajas principales son tres: mayor calidad e integridad de la información, una visión histórica y multidimensional, y mayor eficiencia y agilidad para decidir.
+
+\section{OLTP frente a OLAP}
+Los sistemas de la operación son sistemas de \emph{procesamiento de transacciones en línea} (OLTP); la bodega sirve al \emph{procesamiento analítico en línea} (OLAP). Sus diferencias son de diseño, no solo de uso.
+
+\begin{table}[htbp]\centering\small
+\caption{Sistemas transaccionales y analíticos.}
+\begin{tabularx}{\linewidth}{lYY}\toprule
+Característica & OLTP (transaccional) & OLAP (analítico)\\\midrule
+Objetivo & Registrar la operación diaria & Analizar para decidir\\
+Usuarios & Operadores, agentes, sistemas & Analistas, mandos medios, dirección\\
+Operaciones & Inserción y actualización frecuentes de pocas filas & Lectura de millones de filas, sobre todo agregaciones\\
+Datos & Actuales y detallados & Históricos, integrados y resumidos\\
+Diseño & Normalizado, para evitar redundancia & Desnormalizado (modelo dimensional), para consultar rápido\\
+Pregunta típica & ¿Cuál es el estado del folio 48\,213? & ¿Cómo cambió la satisfacción por región en el último año?\\
+Ejemplo & Sistema de registro de contactos y encuestas & Reporte consolidado mensual para la dirección\\\bottomrule
+\end{tabularx}\end{table}
+
+Un sistema transaccional no es adecuado para el análisis estratégico por varias razones. Las consultas analíticas recorren millones de filas y unen muchas tablas, lo que compite con la operación y la vuelve lenta. El sistema solo guarda el estado actual: si un cliente cambia de domicilio, el anterior se pierde. Y cada sistema tiene sus propios códigos, de modo que cruzar fuentes requiere un trabajo de integración que no debería repetirse en cada consulta.
+
+\section{El caso: un centro de atención a clientes}
+Para toda la Unidad 4 usaremos un centro de atención simulado, similar al sistema de encuestas de un centro de atención a clientes. Durante 2025 y 2026 registró 40\,000 contactos por teléfono, chat y correo, atendidos por 30 agentes, y aproximadamente un tercio de los contactos tiene una encuesta de satisfacción de 1 a 5. El sistema transaccional está normalizado en siete tablas: estados, clientes, agentes, motivos, canales, contactos y encuestas. Usamos DuckDB, una base de datos analítica que se ejecuta dentro de Python y entiende SQL.
+
+\cod{15_datos}{El sistema transaccional: tamaño de las tablas principales y primeros contactos.}
+
+La dirección pregunta: en 2026, ¿cuántos contactos hubo, cuánto duraron y qué satisfacción obtuvieron, por región y canal? Contra el sistema transaccional, la consulta necesita unir cinco tablas.
+
+\cod{15_pregunta}{La pregunta de la dirección, resuelta contra el modelo transaccional.}
+
+\begin{interpretacion}El teléfono concentra la mayor parte de los contactos y tiene la menor satisfacción en las cuatro regiones (3.45 a 3.49, frente a 3.6 a 3.8 en chat y correo). Es consistente con la mayor espera del canal telefónico. La consulta funciona con 40\,000 contactos, pero en un centro real, con millones de registros, competiría con la operación y tardaría minutos. Además, cada analista tendría que saber cómo unir las cinco tablas correctamente. En el capítulo~16 la misma pregunta se responde contra un modelo dimensional.\end{interpretacion}
+
+\section{Arquitectura multinivel}
+Una bodega típica se organiza en capas~\cite{han}.
+
+\figura{f15_arquitectura}{Arquitectura multinivel de una bodega de datos.}
+
+\begin{enumerate}
+\item \textbf{Fuentes}: los sistemas transaccionales, archivos y fuentes externas.
+\item \textbf{Integración (ETL)}: extrae los datos de las fuentes, los transforma (limpieza, integración, cálculo de llaves y medidas, como en la Unidad 3) y los carga en la bodega. Se ejecuta periódicamente para actualizarla (capítulo~18).
+\item \textbf{Almacenamiento}: la bodega, con su historia integrada, y los \emph{metadatos}, que describen el origen, el significado, las transformaciones y la fecha de actualización de cada dato.
+\item \textbf{Servidores}: los \emph{data marts}, subconjuntos de la bodega orientados a un área (atención, calidad, ventas), y el servidor OLAP, que precalcula y sirve agregaciones.
+\item \textbf{Herramientas}: reportes y tableros, análisis OLAP interactivo, minería de datos y modelos de aprendizaje automático.
+\end{enumerate}
+
+\begin{nota}Un \emph{lago de datos} (\emph{data lake}) almacena datos crudos de cualquier tipo (tablas, registros de eventos, texto, imágenes) sin imponerles un esquema al cargarlos. Es flexible y barato, pero sin gobierno se convierte en un ``pantano'' de datos que nadie entiende. Las arquitecturas recientes (\emph{lakehouse}) combinan el almacenamiento del lago con el modelado y las garantías de una bodega.\end{nota}
+
+\section{¿Cuánto crece una bodega?}
+Como la bodega es no volátil y variante en el tiempo, solo crece. Estimar su volumen es parte del diseño.
+
+\begin{amano}
+Un centro de atención mediano recibe 15\,000 contactos al día. En un año acumula $15\,000\times365=5\,475\,000$ contactos; en cinco años, más de 27 millones. Si cada contacto ocupa unos 65 bytes en memoria, cinco años ocupan $27.4\times10^6\times65\approx1.8\times10^9$ bytes, es decir, 1.8\,GB, solo para la tabla principal y sin índices. Con encuestas, grabaciones transcritas y otras fuentes, el volumen se multiplica.
+\end{amano}
+
+\cod{15_volumen}{Volumen estimado de la tabla de contactos.}
+
+Por eso las bodegas usan almacenamiento por columnas, compresión y particiones por fecha, y precalculan los resúmenes más consultados.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Ejecutar consultas analíticas pesadas sobre la base transaccional en horario de operación.
+\item Construir la bodega como una copia de las tablas de origen, sin integrar ni modelar.
+\item Actualizar o borrar datos históricos de la bodega, perdiendo la capacidad de comparar periodos.
+\item Omitir los metadatos: nadie sabe de dónde viene un indicador ni cuándo se actualizó.
+\item Crear \emph{data marts} independientes con definiciones distintas del mismo indicador.
+\end{itemize}
+
+\section{Resumen}
+Una bodega de datos es una colección orientada a temas, integrada, no volátil y variante en el tiempo que apoya la toma de decisiones. Los sistemas OLTP registran la operación con datos actuales y normalizados; los OLAP analizan historia integrada con modelos desnormalizados. La arquitectura multinivel va de las fuentes al ETL, la bodega con sus metadatos, los \emph{data marts} y servidores OLAP, y las herramientas de reporte y minería. Como la bodega guarda la historia, su volumen crece de forma continua y debe planearse.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Explique con un ejemplo de su trabajo o de su escuela cada una de las cuatro características de Inmon.
+\item Clasifique como OLTP u OLAP: (a) registrar una calificación; (b) comparar la reprobación por materia en los últimos cinco años; (c) consultar el saldo de una tarjeta; (d) un tablero de afluencia mensual del Metro por línea.
+\item Un hospital registra 2\,500 consultas al día. ¿Cuántas filas tendrá la tabla de consultas en 10 años? Si cada fila ocupa 120 bytes, ¿cuánto espacio necesita?
+\item ¿Por qué el sistema transaccional de un centro de atención no permite saber cuántos clientes vivían en Puebla hace un año, si hoy viven en otro estado?
+\item Proponga dos \emph{data marts} para una universidad y diga qué usuarios atendería cada uno.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Modifique la consulta para obtener, por motivo de contacto, el porcentaje de casos resueltos en 2025 y en 2026. ¿Cuántas tablas tuvo que unir?
+\item Mida con \texttt{time} cuánto tarda la consulta de la dirección con 40\,000 y con 400\,000 contactos simulados.
+\item Guarde las tablas en un archivo de DuckDB y compare su tamaño con el de los mismos datos en CSV.
+\item Liste qué metadatos documentaría para el indicador ``satisfacción promedio'' (origen, definición, fórmula, actualización).
+\end{enumerate}
+\material{15\_bodegas\_de\_datos\_conceptos\_y\_arquitectura.ipynb}

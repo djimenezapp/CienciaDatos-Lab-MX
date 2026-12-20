@@ -1,0 +1,15 @@
+\begin{codigo}
+print(q(f"""SELECT t.mes, count(*) AS contactos, round(avg(h.espera_seg)) AS espera_seg
+            {BASE} WHERE t.anio = 2026 AND t.trimestre = 1 GROUP BY ALL ORDER BY ALL""").to_string(index=False))
+print(q(f"""SELECT cl.estado, round(avg(h.satisfaccion), 2) AS satisfaccion, count(h.satisfaccion) AS encuestas
+            {BASE} WHERE t.anio = 2026 AND cl.region = 'Sur' GROUP BY ALL ORDER BY ALL""").to_string(index=False))
+\end{codigo}
+\begin{salida}
+ mes  contactos  espera_seg
+   1       1737        69.0
+   2       1584        69.0
+   3       1702        69.0
+ estado  satisfaccion  encuestas
+Chiapas          3.54        513
+Yucatán          3.56        478
+\end{salida}

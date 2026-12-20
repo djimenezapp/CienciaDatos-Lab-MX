@@ -1,0 +1,14 @@
+\begin{codigo}
+bytes_fila = contactos.memory_usage(deep=True).sum() / len(contactos)
+print(f"Bytes por contacto en memoria: {bytes_fila:.0f}")
+por_dia = 15_000                     # un centro de atención mediano
+for anios in [1, 5, 10]:
+    filas = por_dia * 365 * anios
+    print(f"{anios:2d} años: {filas:>12,.0f} contactos  ≈ {filas * bytes_fila / 1e9:5.2f} GB")
+\end{codigo}
+\begin{salida}
+Bytes por contacto en memoria: 65
+ 1 años:    5,475,000 contactos  ≈  0.36 GB
+ 5 años:   27,375,000 contactos  ≈  1.78 GB
+10 años:   54,750,000 contactos  ≈  3.56 GB
+\end{salida}

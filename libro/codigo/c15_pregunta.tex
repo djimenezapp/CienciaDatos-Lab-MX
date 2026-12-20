@@ -1,0 +1,32 @@
+\begin{codigo}
+consulta = """
+SELECT e.region, ca.canal,
+       count(*)                          AS contactos,
+       round(avg(c.duracion_seg) / 60, 1) AS duracion_min,
+       round(avg(en.satisfaccion), 2)     AS satisfaccion
+FROM contactos c
+JOIN clientes cl  ON c.id_cliente = cl.id_cliente
+JOIN estados e    ON cl.id_estado = e.id_estado
+JOIN canales ca   ON c.id_canal = ca.id_canal
+LEFT JOIN encuestas en ON en.id_contacto = c.id_contacto
+WHERE year(c.fecha_hora) = 2026
+GROUP BY e.region, ca.canal
+ORDER BY e.region, ca.canal
+"""
+print(oltp.sql(consulta).df().to_string(index=False))
+\end{codigo}
+\begin{salida}
+   region    canal  contactos  duracion_min  satisfaccion
+   Centro     Chat       3152           5.6          3.73
+   Centro   Correo       1058           5.6          3.81
+   Centro Teléfono       6279           5.6          3.49
+    Norte     Chat       1123           5.7          3.67
+    Norte   Correo        354           5.8          3.82
+    Norte Teléfono       2227           5.5          3.46
+Occidente     Chat        831           5.6          3.81
+Occidente   Correo        283           5.4          3.74
+Occidente Teléfono       1687           5.5          3.49
+      Sur     Chat        869           5.5          3.72
+      Sur   Correo        269           5.6          3.63
+      Sur Teléfono       1805           5.5          3.45
+\end{salida}

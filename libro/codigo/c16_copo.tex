@@ -1,0 +1,17 @@
+\begin{codigo}
+db.sql("CREATE TABLE dim_cliente_cn AS SELECT id_cliente, segmento, id_estado FROM clientes")
+db.sql("CREATE TABLE dim_estado AS SELECT * FROM estados")
+print(db.sql("""
+SELECT e.region, count(*) AS contactos
+FROM hechos_contacto h
+JOIN dim_cliente_cn c USING (id_cliente)
+JOIN dim_estado     e USING (id_estado)
+GROUP BY ALL ORDER BY ALL""").df().to_string(index=False))
+\end{codigo}
+\begin{salida}
+   region  contactos
+   Centro      21195
+    Norte       7440
+Occidente       5410
+      Sur       5955
+\end{salida}

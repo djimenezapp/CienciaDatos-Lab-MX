@@ -1,0 +1,135 @@
+\chapter{Diseño e implementación: ETL y tipos de carga}
+\begin{objetivos}
+\item Diseñar una bodega de datos con los cuatro pasos del modelado dimensional: proceso de negocio, granularidad, dimensiones y hechos.
+\item Documentar varios procesos con una matriz de bus y dimensiones conformadas.
+\item Describir las etapas de un proceso ETL y las herramientas habituales para implementarlo.
+\item Implementar cargas completas e incrementales con una marca de agua y conciliar la bodega con su origen.
+\item Manejar dimensiones lentamente cambiantes de tipo 1 y tipo 2.
+\end{objetivos}
+
+\section{Cuatro pasos para diseñar}
+Kimball y Ross proponen diseñar cada tabla de hechos con cuatro decisiones, en este orden~\cite{kimball}. Las aplicamos al centro de atención de los capítulos anteriores.
+
+\begin{enumerate}
+\item \textbf{Identificar el proceso de negocio.} No se modela ``la empresa'', sino una actividad que genera eventos medibles: la gestión de llamadas, las encuestas de satisfacción, las ventas. En el caso: la atención de contactos.
+\item \textbf{Definir la granularidad.} Decidir qué representa exactamente una fila de la tabla de hechos: ¿cada contacto?, ¿el total diario por agente?, ¿el total mensual? Es la decisión más importante, porque determina qué preguntas se pueden responder. Conviene elegir el nivel más detallado disponible, porque siempre se puede agregar, pero nunca desagregar. En el caso: un contacto atendido.
+\item \textbf{Identificar las dimensiones.} Las que describen cada hecho con esa granularidad: tiempo, cliente, agente, motivo y canal.
+\item \textbf{Definir los hechos.} Las medidas que corresponden a la granularidad elegida: número de contactos, duración, espera, resolución y nivel de satisfacción.
+\end{enumerate}
+
+\begin{amano}
+Si la granularidad fuera el total mensual por agente, la tabla tendría $30\times24=720$ filas para dos años, en lugar de 40\,000. Ocuparía mucho menos, pero ya no se podría responder cuántos contactos hubo los lunes, ni la satisfacción por canal, ni la espera por hora del día, porque el día, el canal y la hora se perdieron al agregar. Con la granularidad de contacto, todas esas preguntas se responden con un \emph{roll-up}.
+\end{amano}
+
+\subsection{Matriz de bus y dimensiones conformadas}
+Una organización tiene varios procesos, y cada uno da lugar a una tabla de hechos. La \emph{matriz de bus} los cruza con las dimensiones para planear la bodega completa.
+
+\begin{table}[htbp]\centering\small
+\caption{Matriz de bus del centro de atención.}
+\begin{tabular}{lccccc}\toprule
+Proceso (tabla de hechos) & Tiempo & Cliente & Agente & Motivo & Canal\\\midrule
+Atención de contactos & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark\\
+Encuestas de satisfacción & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark\\
+Turnos de agentes & \checkmark & & \checkmark & & \\
+Facturación & \checkmark & \checkmark & & & \\\bottomrule
+\end{tabular}\end{table}
+
+Las dimensiones que comparten varios procesos deben ser \emph{conformadas}: la misma tabla, con las mismas llaves y los mismos atributos, para todos. Así funciona el \emph{drill-across} del capítulo~17: si la dimensión de agente fuera distinta en contactos y en turnos, no se podrían combinar.
+
+\section{El proceso ETL}
+El proceso de extracción, transformación y carga (ETL) mueve los datos de las fuentes a la bodega:
+\begin{itemize}
+\item \textbf{Extraer}: leer de las fuentes solo lo necesario, sin afectar su operación (en horarios de baja carga o desde réplicas).
+\item \textbf{Transformar}: limpiar, integrar y validar (Unidad 3); asignar llaves sustitutas; calcular medidas; resolver cambios en las dimensiones.
+\item \textbf{Cargar}: insertar en la bodega, primero las dimensiones y después los hechos, y registrar la ejecución.
+\end{itemize}
+
+En el ecosistema de SQL Server, el ETL suele implementarse con SQL Server Integration Services (SSIS), procedimientos almacenados y trabajos programados en el SQL Server Agent; en otros entornos se usan herramientas como Apache Airflow o dbt. Cualquiera que sea la herramienta, el proceso debe ser repetible, registrar cada ejecución y poder reanudarse si falla. Una variante moderna es ELT: se cargan primero los datos crudos y se transforman dentro de la bodega con SQL.
+
+\section{Tipos de carga}
+\begin{itemize}
+\item \textbf{Carga completa} (\emph{full load}): se borra y se recarga todo. Es simple y garantiza consistencia, pero su costo crece con la historia y no conserva cambios que el origen ya no tenga.
+\item \textbf{Carga incremental} (\emph{incremental load}): solo se cargan los registros nuevos o modificados desde la última ejecución. Para saber cuáles son, se guarda una \emph{marca de agua} (\emph{watermark}): el último identificador o la última fecha cargada.
+\end{itemize}
+
+En el caso, llega un día nuevo de operación con 300 contactos. El notebook reconstruye primero la bodega de los capítulos anteriores con sus 40\,000 contactos.
+
+\cod{18_nuevos}{El sistema transaccional recibe 300 contactos nuevos.}
+
+Una tabla de control guarda la marca de agua de cada proceso.
+
+\cod{18_control}{Tabla de control del ETL.}
+
+\cod{18_incremental}{Carga incremental: extrae lo posterior a la marca, completa la dimensión de tiempo, carga los hechos y actualiza la marca.}
+
+La primera ejecución carga los 300 contactos nuevos y actualiza la marca a 40\,300. La segunda no encuentra nada nuevo y no carga ninguna fila: el proceso es \emph{idempotente}, es decir, ejecutarlo dos veces no duplica datos. Observe que la dimensión de tiempo se completa antes que los hechos, porque los hechos necesitan que la fecha exista. Las encuestas de esos contactos llegarán días después y requieren su propio proceso de carga.
+
+\begin{amano}
+La marca de agua vale 40\,000. El origen tiene contactos del 1 al 40\,300. La extracción toma los que cumplen $\text{id}>40\,000$: del 40\,001 al 40\,300, es decir, 300. La marca se actualiza a 40\,300. En la siguiente ejecución, si no han llegado contactos, la condición $\text{id}>40\,300$ no devuelve ninguno. Si el origen permitiera modificar contactos ya cargados, la marca de agua por identificador no los detectaría; haría falta una columna de fecha de última modificación.
+\end{amano}
+
+\subsection{Conciliación}
+Después de cada carga se verifica que la bodega cuadre con el origen: mismo número de registros y mismos totales de las medidas principales.
+
+\cod{18_conciliacion}{Conciliación de conteos y totales entre el origen y la bodega.}
+
+\section{Dimensiones lentamente cambiantes}
+Los atributos de las dimensiones cambian con el tiempo, aunque despacio: un cliente se muda, un agente cambia de supervisor, un producto cambia de categoría. Hay que decidir qué hacer con la historia. A estas dimensiones se les llama \emph{lentamente cambiantes} (SCD, \emph{slowly changing dimensions})~\cite{kimball}.
+\begin{itemize}
+\item \textbf{Tipo 0}: el atributo nunca cambia, como la fecha de nacimiento.
+\item \textbf{Tipo 1}: se sobrescribe el valor. No guarda historia. Es adecuado para corregir errores.
+\item \textbf{Tipo 2}: se cierra la fila vigente y se agrega una nueva, con su propia llave sustituta y sus fechas de vigencia. Guarda la historia completa.
+\item \textbf{Tipo 3}: se agrega una columna con el valor anterior. Guarda solo un cambio.
+\end{itemize}
+
+\cod{18_scd1}{Tipo 1: se corrige el nombre del agente 5 sobrescribiéndolo.}
+
+El 1 de julio de 2026, el agente 5 pasó del equipo de Martínez al de Ramírez. Con el tipo 2, la dimensión guarda dos filas para el mismo agente, con distinta llave sustituta (\texttt{sk\_agente}) y vigencias que no se traslapan.
+
+\begin{amano}
+Antes del cambio, la dimensión tenía una fila: (sk 5, agente 5, Martínez, desde 2025-01-01, hasta 9999-12-31, actual). Al registrar el cambio del 2026-07-01:
+\begin{enumerate}
+\item Se cierra la fila vigente: su fecha final pasa a 2026-06-30 y deja de ser la actual.
+\item Se inserta una fila nueva: (sk 31, agente 5, Ramírez, desde 2026-07-01, hasta 9999-12-31, actual).
+\end{enumerate}
+Un contacto del 15 de marzo de 2026 se asocia con la fila cuya vigencia contiene esa fecha, la de Martínez; uno del 15 de agosto, con la de Ramírez. La fecha 9999-12-31 es una convención para ``sin fecha de fin''.
+\end{amano}
+
+\cod{18_scd2}{Tipo 2: el cambio de supervisor genera una nueva fila con su propia vigencia.}
+
+\cod{18_historia}{Contactos de 2026 por supervisor, con la historia (tipo 2) y con la estructura actual.}
+
+\begin{interpretacion}Con la historia, Martínez tiene 6\,318 contactos en 2026, porque se le cuentan los del agente 5 de enero a junio. Si se usara solo la estructura actual (como haría el tipo 1), Martínez tendría 5\,986 y Ramírez recibiría 332 contactos que en realidad atendió el equipo de Martínez. Para evaluar el desempeño de cada supervisor en cada periodo, el tipo 2 es la única opción correcta. Para un organigrama actual, basta la fila vigente.\end{interpretacion}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Empezar a diseñar por las tablas del sistema de origen en lugar de por el proceso de negocio.
+\item Elegir una granularidad agregada que impide responder preguntas futuras.
+\item Crear dimensiones distintas para el mismo concepto en cada \emph{data mart}.
+\item Hacer cargas incrementales sin marca de agua o sin controlar ejecuciones repetidas, y duplicar hechos.
+\item Cargar hechos antes que sus dimensiones.
+\item No conciliar la bodega con el origen después de cada carga.
+\item Sobrescribir atributos de dimensiones (tipo 1) cuando el análisis necesita la historia.
+\end{itemize}
+
+\section{Resumen}
+El diseño dimensional se hace en cuatro pasos: proceso de negocio, granularidad, dimensiones y hechos; la granularidad más fina disponible da más flexibilidad. La matriz de bus organiza varios procesos con dimensiones conformadas. El ETL extrae, transforma y carga de forma repetible y registrada. La carga completa es simple pero costosa; la incremental usa una marca de agua y debe ser idempotente y conciliarse con el origen. Las dimensiones lentamente cambiantes de tipo 1 sobrescriben y las de tipo 2 conservan la historia con llaves sustitutas y fechas de vigencia.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Aplique los cuatro pasos de diseño a las encuestas de satisfacción de un centro de atención. ¿Qué granularidad elegiría?
+\item Construya la matriz de bus para una escuela con los procesos de inscripción, calificaciones, asistencia y pagos.
+\item La marca de agua de un proceso es la fecha 2026-12-18 23:59. Llegan registros del 18 a las 22:00 que se habían retrasado. ¿Se cargan? ¿Qué cambiaría en el proceso?
+\item Un cliente cambió de Puebla a Jalisco el 1 de mayo de 2026. Escriba las filas de la dimensión de cliente con SCD tipo 2.
+\item ¿Qué tipo de SCD usaría para (a) corregir un error de captura en el nombre; (b) el segmento de un cliente, si se analizan ventas por segmento a lo largo del tiempo; (c) la fecha de nacimiento?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Registre que el agente 12 cambió del turno matutino al vespertino el 1 de octubre de 2026 y cuente sus contactos de 2026 por turno.
+\item Implemente una carga completa (borrar y recargar los hechos) y compare su tiempo con el de la carga incremental.
+\item Agregue a la conciliación la verificación de que la suma de la espera coincide entre el origen y la bodega.
+\item Escriba el proceso de carga de las encuestas que llegan días después del contacto, actualizando \texttt{con\_encuesta} y \texttt{satisfaccion}.
+\item Implemente la SCD tipo 3 para el supervisor, con las columnas \texttt{supervisor\_actual} y \texttt{supervisor\_anterior}.
+\end{enumerate}
+\material{18\_diseno\_e\_implementacion\_etl\_y\_tipos\_de\_carga.ipynb}

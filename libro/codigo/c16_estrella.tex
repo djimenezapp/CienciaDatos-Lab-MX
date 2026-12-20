@@ -1,0 +1,44 @@
+\begin{codigo}
+db = oltp
+db.sql("""
+CREATE TABLE dim_tiempo AS
+SELECT DISTINCT
+    CAST(strftime(fecha_hora, '%Y%m%d') AS INTEGER) AS id_fecha,
+    CAST(fecha_hora AS DATE)                        AS fecha,
+    day(fecha_hora)                                 AS dia,
+    month(fecha_hora)                               AS mes,
+    quarter(fecha_hora)                             AS trimestre,
+    year(fecha_hora)                                AS anio,
+    isodow(fecha_hora)                              AS dia_semana
+FROM contactos""")
+db.sql("""CREATE TABLE dim_cliente AS
+          SELECT c.id_cliente, c.segmento, e.estado, e.region
+          FROM clientes c JOIN estados e USING (id_estado)""")
+db.sql("CREATE TABLE dim_agente AS SELECT * FROM agentes")
+db.sql("CREATE TABLE dim_motivo AS SELECT * FROM motivos")
+db.sql("CREATE TABLE dim_canal  AS SELECT * FROM canales")
+db.sql("""
+CREATE TABLE hechos_contacto AS
+SELECT CAST(strftime(c.fecha_hora, '%Y%m%d') AS INTEGER) AS id_fecha,
+       c.id_cliente, c.id_agente, c.id_motivo, c.id_canal,
+       c.duracion_seg, c.espera_seg,
+       CAST(c.resuelto AS INTEGER)              AS resuelto,
+       CAST(en.id_encuesta IS NOT NULL AS INTEGER) AS con_encuesta,
+       en.satisfaccion
+FROM contactos c LEFT JOIN encuestas en USING (id_contacto)""")
+for t in ["dim_tiempo", "dim_cliente", "dim_agente", "dim_motivo", "dim_canal", "hechos_contacto"]:
+    print(f"{t:16s} {db.sql(f'SELECT count(*) FROM {t}').fetchall()[0][0]:>7,} filas")
+print(db.sql("SELECT * FROM hechos_contacto LIMIT 3").df().to_string(index=False))
+\end{codigo}
+\begin{salida}
+dim_tiempo           730 filas
+dim_cliente        5,000 filas
+dim_agente            30 filas
+dim_motivo             6 filas
+dim_canal              3 filas
+hechos_contacto   40,000 filas
+ id_fecha  id_cliente  id_agente  id_motivo  id_canal  duracion_seg  espera_seg  resuelto  con_encuesta  satisfaccion
+ 20250101        4325          7          2         1         205.0        27.0         1             0          <NA>
+ 20250101        4228         11          2         2         230.0        36.0         0             1             2
+ 20250101        2687          5          3         2         502.0        70.0         1             1             4
+\end{salida}

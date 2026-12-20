@@ -1,0 +1,23 @@
+\begin{codigo}
+db.sql("""
+CREATE TABLE dim_agente_h AS
+SELECT row_number() OVER (ORDER BY id_agente) AS sk_agente, id_agente, agente, supervisor, turno,
+       DATE '2025-01-01' AS vigente_desde, DATE '9999-12-31' AS vigente_hasta, TRUE AS actual
+FROM dim_agente""")
+def cambio_tipo2(id_agente, campo, valor, fecha):
+    db.sql(f"""UPDATE dim_agente_h SET vigente_hasta = DATE '{fecha}' - 1, actual = FALSE
+               WHERE id_agente = {id_agente} AND actual""")
+    db.sql(f"""INSERT INTO dim_agente_h
+               SELECT (SELECT max(sk_agente) + 1 FROM dim_agente_h), id_agente, agente,
+                      {"'" + valor + "'" if campo == "supervisor" else "supervisor"},
+                      {"'" + valor + "'" if campo == "turno" else "turno"},
+                      DATE '{fecha}', DATE '9999-12-31', TRUE
+               FROM dim_agente_h WHERE id_agente = {id_agente} AND vigente_hasta = DATE '{fecha}' - 1""")
+cambio_tipo2(5, "supervisor", "Ramírez", "2026-07-01")
+print(db.sql("SELECT * FROM dim_agente_h WHERE id_agente = 5 ORDER BY sk_agente").df().to_string(index=False))
+\end{codigo}
+\begin{salida}
+ sk_agente  id_agente          agente supervisor    turno vigente_desde vigente_hasta  actual
+         5          5 Agente 05 (Ana)   Martínez matutino    2025-01-01    2026-06-30   False
+        31          5 Agente 05 (Ana)    Ramírez matutino    2026-07-01    9999-12-31    True
+\end{salida}

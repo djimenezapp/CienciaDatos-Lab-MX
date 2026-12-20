@@ -1,0 +1,111 @@
+\chapter{Operaciones OLAP}
+\begin{objetivos}
+\item Aplicar las operaciones OLAP: \emph{roll-up}, \emph{drill-down}, \emph{slice}, \emph{dice}, \emph{pivot} y \emph{drill-across}.
+\item Resolver a mano operaciones OLAP sobre un cubo pequeño.
+\item Implementar cada operación con SQL sobre un modelo estrella y con tablas dinámicas de pandas.
+\item Generalizar datos detallados mediante jerarquías de conceptos.
+\end{objetivos}
+
+\section{Navegar un cubo}
+Las operaciones OLAP permiten recorrer un cubo de datos de forma interactiva: subir y bajar de nivel de detalle, quedarse con una parte del cubo o cambiar el punto de vista~\cite{han}. Corresponden a preguntas que la dirección hace una tras otra: ``¿cuántos contactos hubo este año?, ¿y por trimestre?, ¿y en el primer trimestre, mes por mes?, ¿y solo por chat?''.
+
+\begin{table}[htbp]\centering\small
+\caption{Operaciones OLAP.}
+\begin{tabularx}{\linewidth}{lYY}\toprule
+Operación & Qué hace & Ejemplo\\\midrule
+\emph{Roll-up} (\emph{drill-up}) & Agrega: sube en la jerarquía de una dimensión o elimina una dimensión & De meses a trimestres; de estados a regiones\\
+\emph{Drill-down} (\emph{roll-down}) & Desagrega: baja en la jerarquía o agrega una dimensión & Del primer trimestre a enero, febrero y marzo\\
+\emph{Slice} & Fija un valor de una dimensión y obtiene un subcubo de una dimensión menos & Solo el canal chat\\
+\emph{Dice} & Selecciona varios valores en varias dimensiones & Centro y Norte, teléfono y chat, trimestres 2 y 3\\
+\emph{Pivot} (rotar) & Reorienta las dimensiones para cambiar la vista & Categorías en filas y trimestres en columnas, o al revés\\
+\emph{Drill-across} & Combina medidas de dos tablas de hechos con dimensiones comunes & Contactos (atención) por hora conectada (turnos)\\\bottomrule
+\end{tabularx}\end{table}
+
+\begin{amano}
+Un cubo pequeño con contactos por región, canal y trimestre:
+
+\begin{center}\small
+\begin{tabular}{llrr}\toprule
+Región & Canal & T1 & T2\\\midrule
+Centro & Teléfono & 120 & 100\\
+Centro & Chat & 60 & 80\\
+Sur & Teléfono & 50 & 40\\
+Sur & Chat & 20 & 30\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item \textbf{Roll-up} sobre el trimestre (sumar T1 y T2): Centro--Teléfono 220, Centro--Chat 140, Sur--Teléfono 90 y Sur--Chat 50. Otro roll-up, ahora sobre el canal: Centro 360 y Sur 140. Uno más deja el vértice: 500.
+\item \textbf{Slice} en canal = Chat: un cubo de región por trimestre con Centro (60, 80) y Sur (20, 30).
+\item \textbf{Dice} en región = Centro y trimestre = T2: Teléfono 100 y Chat 80.
+\item \textbf{Pivot}: la misma tabla con los trimestres en las filas y las combinaciones de región y canal en las columnas. Los números no cambian, solo su disposición.
+\end{itemize}
+\end{amano}
+
+Para el caso usamos el modelo estrella del capítulo~16. El notebook reconstruye el sistema transaccional y el modelo; en el texto solo se muestran las consultas.
+
+\section{Roll-up y drill-down}
+\cod{17_rollup}{\emph{Roll-up}: contactos por año y, al bajar, por trimestre de 2026.}
+
+\cod{17_drilldown}{\emph{Drill-down}: del primer trimestre a los meses, y de la región Sur a sus estados.}
+
+El \emph{drill-down} responde a la siguiente pregunta natural: si el Sur tiene una satisfacción más baja, ¿se debe a todos sus estados o a uno? En este caso, Chiapas y Yucatán tienen valores parecidos (3.54 y 3.56), así que el resultado es regional.
+
+\section{Slice y dice}
+\cod{17_slice}{\emph{Slice} en el canal chat: regiones por trimestre de 2026.}
+
+\cod{17_dice}{\emph{Dice}: dos regiones, dos canales y dos trimestres.}
+
+Un \emph{slice} reduce una dimensión: al fijar el canal, el cubo de región, canal y trimestre se vuelve una tabla de región por trimestre. Un \emph{dice} conserva las tres dimensiones pero recorta varios valores en cada una; aquí el subcubo tiene $2\times2\times2=8$ celdas.
+
+\section{Pivot}
+Rotar el cubo no cambia los datos, solo la forma de verlos. En pandas, \texttt{pivot\_table} coloca una dimensión en las filas y otra en las columnas, y \texttt{.T} intercambia ambas.
+
+\cod{17_pivot}{Porcentaje de contactos resueltos por categoría y trimestre de 2026, en dos orientaciones.}
+
+\figura[0.65]{f17_pivot}{Porcentaje de resolución por categoría de motivo y trimestre.}
+
+\begin{interpretacion}La categoría técnica (fallas en el servicio) se resuelve en 68 a 72\,\% de los contactos, casi 20 puntos menos que las demás, en los cuatro trimestres. El problema es estructural, no estacional: no hay un trimestre malo, sino un tipo de contacto que el primer nivel de atención no puede resolver. Esa es la clase de hallazgo que la navegación OLAP hace evidente en pocos clics.\end{interpretacion}
+
+\section{Drill-across}
+El \emph{drill-across} combina dos tablas de hechos que comparten dimensiones, como en una constelación (capítulo~16). Agregamos una tabla de turnos con las horas conectadas de cada agente cada día. Como comparte las dimensiones de agente y tiempo, se puede calcular cuántos contactos atiende cada equipo por hora conectada. Cada tabla de hechos se agrega primero por separado, al mismo nivel, y después se unen los resultados.
+
+\cod{17_drillacross}{Contactos por hora conectada por supervisor en 2026.}
+
+Los valores absolutos son bajos porque el centro simulado tiene pocos contactos para sus 30 agentes. Lo importante es el método: los tres equipos tienen una productividad muy parecida. Unir las dos tablas de hechos fila por fila, sin agregarlas antes, multiplicaría los contactos por el número de turnos y daría resultados falsos.
+
+\section{Generalización con jerarquías de conceptos}
+La generalización es un proceso de abstracción que pasa de datos detallados a datos resumidos y, de ahí, a patrones. Reemplaza valores específicos por conceptos de nivel superior: la edad exacta por un rango de edad, la fecha exacta por el año, la ubicación exacta por la región. Es una forma de reducir la dimensionalidad conceptual para el análisis estratégico~\cite{han}.
+
+\cod{17_generalizacion}{Contactos generalizados por año, región y duración en rangos.}
+
+En los datos generalizados se ve que los contactos largos (más de 10 minutos) se resuelven con más frecuencia (85 a 89\,\%) que los medianos (82 a 83\,\%) en todas las regiones. Con las duraciones exactas en segundos, el patrón sería difícil de ver. Pero es una asociación, no una causa: los motivos que más se resuelven (aclaraciones y cancelaciones) son también los más largos, y las fallas técnicas, que se resuelven menos, suelen durar entre 3 y 10 minutos. Un \emph{drill-down} por motivo dentro de cada rango de duración permitiría separar ambos efectos.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Confundir \emph{slice} (fijar un valor y perder la dimensión) con \emph{dice} (filtrar varios valores sin perderla).
+\item Hacer \emph{roll-up} de medidas no aditivas sumando promedios (capítulo~16).
+\item Hacer \emph{drill-across} uniendo las tablas de hechos antes de agregarlas.
+\item Interpretar un cambio en un nivel agregado sin bajar al detalle para ver si es general o lo causa una sola parte.
+\item Generalizar con rangos tan amplios que ocultan el patrón, o tan estrechos que no resumen nada.
+\end{itemize}
+
+\section{Resumen}
+Las operaciones OLAP recorren un cubo: \emph{roll-up} agrega al subir en una jerarquía, \emph{drill-down} desagrega, \emph{slice} fija un valor de una dimensión, \emph{dice} selecciona varios valores en varias dimensiones, \emph{pivot} cambia la orientación y \emph{drill-across} combina tablas de hechos con dimensiones comunes. Todas se expresan con SQL sobre un modelo estrella o con tablas dinámicas. La generalización sustituye valores por conceptos de nivel superior para revelar patrones.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Con el cubo del ejemplo, haga un \emph{roll-up} sobre la región y otro sobre el canal. ¿Cuál es el total del vértice?
+\item Con el mismo cubo, haga un \emph{slice} en el trimestre T1 y un \emph{dice} con región Sur y canal Teléfono.
+\item Indique qué operación es cada paso: (a) de ventas anuales a ventas por trimestre; (b) mostrar solo las ventas de 2025; (c) intercambiar productos y meses en la tabla; (d) de colonias a alcaldías.
+\item Proponga tres niveles de generalización para la edad, la fecha y el domicilio de un paciente.
+\item ¿Por qué hay que agregar cada tabla de hechos antes de un \emph{drill-across}? Dé un ejemplo numérico.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Haga un \emph{slice} para el motivo ``Falla en servicio'' y un \emph{drill-down} de región a estado. ¿Qué estado tiene el menor porcentaje de resolución?
+\item Construya con \texttt{pivot\_table} la tabla de satisfacción por canal y día de la semana, y rótela.
+\item Calcule con \texttt{GROUP BY ROLLUP (region, estado)} los contactos por estado con subtotales por región.
+\item Generalice la espera en tres rangos y analice su relación con la satisfacción.
+\end{enumerate}
+\material{17\_operaciones\_olap.ipynb}

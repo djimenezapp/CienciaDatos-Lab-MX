@@ -1,0 +1,19 @@
+\begin{codigo}
+dado = q(f"""SELECT cl.region, ca.canal, t.trimestre, count(*) AS contactos
+             {BASE} WHERE t.anio = 2026 AND cl.region IN ('Centro', 'Norte')
+                    AND ca.canal IN ('Teléfono', 'Chat') AND t.trimestre IN (2, 3)
+             GROUP BY ALL ORDER BY ALL""")
+print(dado.to_string(index=False)); print("Celdas del subcubo:", len(dado))
+\end{codigo}
+\begin{salida}
+region    canal  trimestre  contactos
+Centro     Chat          2        754
+Centro     Chat          3        790
+Centro Teléfono          2       1578
+Centro Teléfono          3       1570
+ Norte     Chat          2        271
+ Norte     Chat          3        291
+ Norte Teléfono          2        513
+ Norte Teléfono          3        528
+Celdas del subcubo: 8
+\end{salida}

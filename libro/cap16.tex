@@ -1,0 +1,119 @@
+\chapter{Modelado multidimensional y cubos de datos}
+\begin{objetivos}
+\item Explicar qué es un modelo dimensional y por qué facilita el análisis.
+\item Identificar tablas de hechos, tablas de dimensiones, medidas y jerarquías.
+\item Distinguir los esquemas de estrella, copo de nieve y constelación.
+\item Clasificar medidas en aditivas, semiaditivas y no aditivas, y en distributivas, algebraicas y holísticas.
+\item Construir la retícula de cuboides de un cubo de datos y calcular a mano su número de cuboides.
+\item Crear un modelo estrella y calcular un cubo completo con SQL.
+\end{objetivos}
+
+\section{El modelo dimensional}
+Un modelo dimensional organiza la información de una bodega en dos tipos de tablas: \emph{hechos}, que registran lo que se mide, y \emph{dimensiones}, que describen el contexto en que ocurrió~\cite{kimball,han}. Es importante por cuatro razones:
+\begin{itemize}
+\item \textbf{Facilita el análisis}: las preguntas de negocio (``ventas por región y trimestre'') corresponden directamente a medidas y dimensiones.
+\item \textbf{Rinde mejor}: las consultas necesitan pocas uniones y se pueden precalcular agregaciones.
+\item \textbf{Es comprensible}: los usuarios de negocio reconocen sus conceptos en las tablas.
+\item \textbf{Escala}: agregar una dimensión o una medida no obliga a rediseñar el modelo.
+\end{itemize}
+
+\section{Hechos, dimensiones, medidas y jerarquías}
+\begin{itemize}
+\item \textbf{Tabla de hechos}: contiene una fila por cada evento medido, con el nivel de detalle que defina el diseño (la \emph{granularidad}, capítulo~18). Guarda las medidas y las llaves foráneas hacia las dimensiones. En el caso: un contacto atendido.
+\item \textbf{Medidas}: los valores numéricos que se analizan, como la duración, la espera, si se resolvió y la satisfacción.
+\item \textbf{Tablas de dimensiones}: describen el quién, qué, dónde, cuándo y cómo de cada hecho: tiempo, cliente, agente, motivo y canal. Tienen pocas filas y muchos atributos descriptivos.
+\item \textbf{Jerarquías}: niveles de detalle dentro de una dimensión, como día $<$ mes $<$ trimestre $<$ año, o estado $<$ región $<$ país. Permiten pasar del detalle al resumen (capítulo~17).
+\end{itemize}
+
+\section{Esquemas de estrella, copo de nieve y constelación}
+\begin{itemize}
+\item \textbf{Estrella}: una tabla de hechos al centro y una tabla por dimensión a su alrededor. Las dimensiones están desnormalizadas: la dimensión de cliente incluye el estado y la región, aunque se repitan. Es el esquema más común porque requiere menos uniones.
+\item \textbf{Copo de nieve}: las dimensiones se normalizan en varias tablas, como cliente $\to$ estado $\to$ región. Ahorra espacio y evita inconsistencias en las dimensiones, a costa de más uniones.
+\item \textbf{Constelación} (o galaxia): varias tablas de hechos que comparten dimensiones, como los contactos y los turnos de los agentes, ambos con las dimensiones de tiempo y agente. Permite comparar procesos de negocio (capítulo~17).
+\end{itemize}
+
+\figura[0.85]{f16_estrella}{Modelo estrella del centro de atención.}
+
+\section{Del modelo transaccional al modelo estrella}
+Convertimos el sistema transaccional del capítulo~15 en un modelo estrella. La dimensión de tiempo se construye a partir de las fechas, con una llave entera del tipo \texttt{20260315} y sus niveles. La dimensión de cliente une clientes con estados para incluir la región. La tabla de hechos tiene una fila por contacto, con las medidas y, si existe, la satisfacción de la encuesta.
+
+\cod{16_estrella}{Creación del modelo estrella en DuckDB.}
+
+La tabla de hechos tiene 40\,000 filas y las dimensiones, entre 3 y 5\,000. La pregunta de la dirección del capítulo~15 ahora necesita tres uniones directas a dimensiones, todas desde los hechos, en lugar de una cadena de cinco tablas.
+
+\cod{16_pregunta}{La pregunta de la dirección contra el modelo estrella (primeras filas).}
+
+\section{Tipos de medidas}
+No todas las medidas se pueden sumar en cualquier dirección.
+\begin{itemize}
+\item \textbf{Aditivas}: se suman a lo largo de todas las dimensiones, como el número de contactos o los minutos atendidos.
+\item \textbf{Semiaditivas}: se suman en algunas dimensiones y no en otras. Por ejemplo, el número de agentes conectados se suma entre equipos, pero no a lo largo del tiempo: la suma de los agentes conectados cada hora no es el número de agentes del día.
+\item \textbf{No aditivas}: no se suman, como los promedios, los porcentajes y las razones. Hay que guardar sus componentes aditivos (suma y conteo) y calcular el cociente al final.
+\end{itemize}
+
+Han \textit{et al.} clasifican también las medidas por cómo se calculan sobre datos particionados~\cite{han}: \emph{distributivas} (suma, conteo, mínimo, máximo), que se obtienen combinando los resultados de cada parte; \emph{algebraicas} (promedio, desviación estándar), que se obtienen con unas cuantas medidas distributivas; y \emph{holísticas} (mediana, moda), que requieren todos los datos. Las holísticas son las más costosas de precalcular en un cubo.
+
+\begin{amano}
+En enero hubo 3 encuestas con calificaciones 4, 4 y 4 (promedio 4.0) y en febrero, una con calificación 2 (promedio 2.0). El promedio de los dos promedios es $(4.0+2.0)/2=3.0$. El promedio correcto de las cuatro encuestas es $(4+4+4+2)/4=14/4=3.5$. El error aparece porque el promedio de febrero, con una sola encuesta, pesa lo mismo que el de enero, con tres.
+\end{amano}
+
+\cod{16_aditividad}{Satisfacción global: promedio de los promedios por canal frente al promedio correcto.}
+
+El promedio de los promedios por canal (3.658) sobreestima la satisfacción global (3.587), porque el teléfono, con la satisfacción más baja, tiene seis veces más encuestas que el correo. Por eso la tabla de hechos guarda la satisfacción de cada contacto y no promedios ya calculados.
+
+\section{El cubo de datos}
+Un cubo de datos ve los hechos como celdas de un espacio de $n$ dimensiones: cada celda contiene las medidas de una combinación de valores, como los contactos del Centro por chat en el primer trimestre. Cada subconjunto de dimensiones define un \emph{cuboide}, que agrega las demás dimensiones. Con $n$ dimensiones hay $2^n$ cuboides, que forman una \emph{retícula}~\cite{han}:
+\begin{itemize}
+\item El \textbf{cuboide base} ($n$-D), con todas las dimensiones: el máximo detalle, sin agregación.
+\item Los cuboides intermedios, que eliminan una o varias dimensiones sumando sobre ellas.
+\item El \textbf{vértice} (0-D, \emph{apex}), que agrega todo en un solo valor: el total.
+\end{itemize}
+
+Con las dimensiones (producto, fecha, país) de una tienda: el cuboide 3-D da las ventas de televisores en México en el primer trimestre; los 2-D, las de televisores en el primer trimestre sumando todos los países; los 1-D, las ventas totales por producto; y el 0-D, las ventas totales.
+
+\begin{amano}
+Con tres dimensiones (región, canal, trimestre) hay $2^3=8$ cuboides: uno 3-D, tres 2-D, tres 1-D y el vértice. Si las dimensiones tienen jerarquías, cada nivel cuenta, y se suma uno por la posibilidad de agregar la dimensión completa: con tiempo en 4 niveles (día, mes, trimestre y año), cliente en 2 (estado y región) y canal en 1, el número de cuboides es $(4+1)(2+1)(1+1)=30$. Con 10 dimensiones de 4 niveles serían $5^{10}\approx9.8$ millones: no se pueden precalcular todos, y hay que elegir cuáles materializar.
+\end{amano}
+
+En SQL, \texttt{GROUP BY CUBE} calcula todos los cuboides de una vez, y la función \texttt{GROUPING} indica qué dimensiones se agregaron en cada fila.
+
+\cod{16_cubo}{Los 8 cuboides de los contactos de 2026 por región, canal y trimestre.}
+
+Cada cuboide reparte los mismos 19\,937 contactos de 2026 en un número distinto de celdas: 48 en el cuboide base ($4\times3\times4$), 12 en (región, canal) y una sola en el vértice. En total, el cubo tiene 100 celdas. Un servidor OLAP precalcula los cuboides más consultados para responder en milisegundos.
+
+\section{Copo de nieve}
+En un copo de nieve, la dimensión de cliente no incluye la región: apunta a una tabla de estados que la contiene.
+
+\cod{16_copo}{Contactos por región con la dimensión de cliente normalizada.}
+
+El resultado es el mismo, con una unión adicional. Con 5\,000 clientes y 8 estados, el ahorro de espacio es mínimo, pero el copo de nieve garantiza que la región de un estado esté escrita en un solo lugar. En la práctica se prefiere la estrella y se normalizan solo las dimensiones muy grandes.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Guardar promedios o porcentajes en la tabla de hechos y luego promediarlos.
+\item Sumar medidas semiaditivas, como inventarios o saldos, a lo largo del tiempo.
+\item Mezclar granularidades en una misma tabla de hechos (contactos y totales diarios).
+\item Usar como llaves de las dimensiones los códigos de los sistemas de origen, que pueden cambiar o repetirse entre fuentes.
+\item Normalizar todas las dimensiones por costumbre transaccional y complicar las consultas.
+\end{itemize}
+
+\section{Resumen}
+El modelo dimensional separa hechos, con sus medidas, de dimensiones, con sus atributos descriptivos y jerarquías. El esquema de estrella desnormaliza las dimensiones para consultar con pocas uniones; el copo de nieve las normaliza, y la constelación comparte dimensiones entre varias tablas de hechos. Las medidas aditivas se suman en todas las dimensiones; las no aditivas se calculan a partir de componentes aditivos. Un cubo con $n$ dimensiones tiene $2^n$ cuboides, del base al vértice, que \texttt{GROUP BY CUBE} calcula de una vez.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Para una farmacia, identifique la tabla de hechos, tres medidas y cuatro dimensiones con al menos una jerarquía.
+\item Clasifique como aditiva, semiaditiva o no aditiva: (a) importe vendido; (b) existencias en almacén; (c) margen de utilidad en porcentaje; (d) número de unidades; (e) saldo de una cuenta.
+\item ¿Cuántos cuboides tiene un cubo con las dimensiones tiempo (día, mes, año), producto (producto, categoría) y tienda (tienda, municipio, entidad)?
+\item Un agente atendió 40 contactos con 90\,\% de resolución y otro, 10 con 50\,\%. ¿Cuál es el porcentaje de resolución conjunto? Compárelo con el promedio de los porcentajes.
+\item Dibuje la retícula de cuboides de las dimensiones (región, canal, trimestre) e indique cuál es el base y cuál el vértice.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Agregue a la tabla de hechos la medida \texttt{minutos\_totales} y calcule por canal el total de minutos atendidos en 2026. ¿Es una medida aditiva?
+\item Calcule con \texttt{GROUP BY ROLLUP (anio, trimestre, mes)} los contactos por mes, trimestre y año, y compare con \texttt{CUBE}.
+\item Construya una tabla de hechos de turnos (agente, fecha, horas conectado) y forme una constelación con la de contactos.
+\item Calcule el cubo de (región, motivo, canal) con la mediana de la duración. ¿Por qué es más costoso que con el promedio?
+\end{enumerate}
+\material{16\_modelado\_multidimensional\_y\_cubos\_de\_datos.ipynb}

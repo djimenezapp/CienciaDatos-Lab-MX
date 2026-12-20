@@ -1,0 +1,25 @@
+\begin{codigo}
+g = q(f"""SELECT t.anio,
+              cl.region,
+              CASE WHEN h.duracion_seg < 180 THEN 'corta (< 3 min)'
+                   WHEN h.duracion_seg < 600 THEN 'media (3-10 min)'
+                   ELSE 'larga (> 10 min)' END AS duracion,
+              count(*) AS contactos, round(avg(h.resuelto) * 100, 1) AS pct_resuelto
+          {BASE} GROUP BY ALL ORDER BY ALL""")
+print(g[g.anio == 2026].to_string(index=False))
+\end{codigo}
+\begin{salida}
+ anio    region         duracion  contactos  pct_resuelto
+ 2026    Centro  corta (< 3 min)       2296          83.8
+ 2026    Centro larga (> 10 min)       1025          86.4
+ 2026    Centro media (3-10 min)       7168          83.3
+ 2026     Norte  corta (< 3 min)        840          83.3
+ 2026     Norte larga (> 10 min)        384          86.7
+ 2026     Norte media (3-10 min)       2480          83.4
+ 2026 Occidente  corta (< 3 min)        661          85.2
+ 2026 Occidente larga (> 10 min)        278          85.3
+ 2026 Occidente media (3-10 min)       1862          81.8
+ 2026       Sur  corta (< 3 min)        680          84.0
+ 2026       Sur larga (> 10 min)        267          89.1
+ 2026       Sur media (3-10 min)       1996          81.9
+\end{salida}

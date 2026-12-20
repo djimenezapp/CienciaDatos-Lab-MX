@@ -1,0 +1,9 @@
+\begin{codigo}
+db.sql("CREATE TABLE control_etl (proceso VARCHAR, ultimo_id BIGINT, fecha_carga TIMESTAMP)")
+db.sql("INSERT INTO control_etl VALUES ('hechos_contacto', 40000, TIMESTAMP '2027-01-01 23:59')")
+print(db.sql("SELECT * FROM control_etl").df().to_string(index=False))
+\end{codigo}
+\begin{salida}
+        proceso  ultimo_id         fecha_carga
+hechos_contacto      40000 2027-01-01 23:59:00
+\end{salida}

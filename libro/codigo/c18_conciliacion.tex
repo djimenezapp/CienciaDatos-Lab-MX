@@ -1,0 +1,11 @@
+\begin{codigo}
+print(db.sql("""
+SELECT 'sistema transaccional' AS origen, count(*) AS contactos, sum(duracion_seg) AS segundos FROM contactos_oltp
+UNION ALL
+SELECT 'bodega', count(*), sum(duracion_seg) FROM hechos_contacto""").df().to_string(index=False))
+\end{codigo}
+\begin{salida}
+               origen  contactos   segundos
+sistema transaccional      40300 13460398.0
+               bodega      40300 13460398.0
+\end{salida}

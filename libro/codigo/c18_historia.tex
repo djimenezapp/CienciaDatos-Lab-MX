@@ -1,0 +1,19 @@
+\begin{codigo}
+historica = db.sql("""
+SELECT a.supervisor, count(*) AS contactos
+FROM hechos_contacto h JOIN dim_tiempo t USING (id_fecha)
+JOIN dim_agente_h a ON a.id_agente = h.id_agente AND t.fecha BETWEEN a.vigente_desde AND a.vigente_hasta
+WHERE t.anio = 2026 GROUP BY ALL ORDER BY ALL""").df()
+actual = db.sql("""
+SELECT a.supervisor, count(*) AS contactos
+FROM hechos_contacto h JOIN dim_tiempo t USING (id_fecha)
+JOIN dim_agente_h a ON a.id_agente = h.id_agente AND a.actual
+WHERE t.anio = 2026 GROUP BY ALL ORDER BY ALL""").df()
+print(historica.merge(actual, on="supervisor", suffixes=(" (tipo 2)", " (estructura actual)")).to_string(index=False))
+\end{codigo}
+\begin{salida}
+supervisor  contactos (tipo 2)  contactos (estructura actual)
+ Hernández                6550                           6550
+  Martínez                6318                           5986
+   Ramírez                7069                           7401
+\end{salida}

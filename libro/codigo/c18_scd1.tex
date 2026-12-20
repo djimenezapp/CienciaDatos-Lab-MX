@@ -1,0 +1,8 @@
+\begin{codigo}
+db.sql("UPDATE dim_agente SET agente = 'Agente 05 (Ana)' WHERE id_agente = 5")
+print(db.sql("SELECT * FROM dim_agente WHERE id_agente = 5").df().to_string(index=False))
+\end{codigo}
+\begin{salida}
+ id_agente          agente supervisor    turno
+         5 Agente 05 (Ana)   Martínez matutino
+\end{salida}

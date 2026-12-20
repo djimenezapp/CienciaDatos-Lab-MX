@@ -1,0 +1,15 @@
+\begin{codigo}
+anual = q(f"SELECT t.anio, count(*) AS contactos {BASE} GROUP BY ALL ORDER BY ALL")
+trim = q(f"SELECT t.anio, t.trimestre, count(*) AS contactos {BASE} WHERE t.anio = 2026 GROUP BY ALL ORDER BY ALL")
+print(anual.to_string(index=False)); print(trim.to_string(index=False))
+\end{codigo}
+\begin{salida}
+ anio  contactos
+ 2025      20063
+ 2026      19937
+ anio  trimestre  contactos
+ 2026          1       5023
+ 2026          2       4887
+ 2026          3       4938
+ 2026          4       5089
+\end{salida}

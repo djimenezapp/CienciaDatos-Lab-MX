@@ -2,7 +2,7 @@
 
 **Del dato a la decisión: exploración, preprocesamiento, bodegas de datos y modelos**
 
-Daniel Jiménez Alcantar · Versión 0.4 · Diciembre de 2026
+Daniel Jiménez Alcantar · Versión 0.5 · Diciembre de 2026
 
 Libro y manual del alumno del curso *Introducción a la Ciencia de Datos* del Centro de Investigación en Computación (CIC) del IPN. Cada capítulo combina explicación conceptual, ejemplos resueltos a mano, código en Python ejecutado, interpretación de resultados y ejercicios.
 
@@ -20,6 +20,10 @@ Libro y manual del alumno del curso *Introducción a la Ciencia de Datos* del Ce
 - [Capítulo 12. Integración de datos de múltiples fuentes](pdf/Capitulo_12_Integracion_de_datos_de_multiples_fuentes.pdf)
 - [Capítulo 13. Reducción de datos](pdf/Capitulo_13_Reduccion_de_datos.pdf)
 - [Capítulo 14. Transformación, discretización y pipelines](pdf/Capitulo_14_Transformacion_discretizacion_y_pipelines.pdf)
+- [Capítulo 15. Bodegas de datos: conceptos y arquitectura](pdf/Capitulo_15_Bodegas_de_datos_conceptos_y_arquitectura.pdf)
+- [Capítulo 16. Modelado multidimensional y cubos de datos](pdf/Capitulo_16_Modelado_multidimensional_y_cubos_de_datos.pdf)
+- [Capítulo 17. Operaciones OLAP](pdf/Capitulo_17_Operaciones_OLAP.pdf)
+- [Capítulo 18. Diseño e implementación: ETL y tipos de carga](pdf/Capitulo_18_Diseno_e_implementacion_ETL_y_tipos_de_carga.pdf)
 - [Capítulo 21. Segmentación y detección de patrones](pdf/Capitulo_21_Segmentacion_y_deteccion_de_patrones.pdf)
 - [Capítulo 22. Redes neuronales y aprendizaje profundo aplicado](pdf/Capitulo_22_Redes_neuronales_y_aprendizaje_profundo_aplicado.pdf)
 - [Capítulo 24. MLOps: ciclo de vida de los modelos](pdf/Capitulo_24_MLOps_ciclo_de_vida_de_los_modelos.pdf)
@@ -51,10 +55,10 @@ GitHub muestra los PDF en el navegador y permite descargarlos.
 | 13 | Reducción de datos | U3 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/13_reduccion_de_datos.ipynb) |
 | 14 | Transformación, discretización y pipelines | U3 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/14_transformacion_discretizacion_y_pipelines.ipynb) |
 | | **Parte IV. Bodegas de datos y análisis multidimensional** | | | |
-| 15 | Bodegas de datos: conceptos y arquitectura | U4 | Plan | |
-| 16 | Modelado multidimensional y cubos de datos | U4 | Plan | |
-| 17 | Operaciones OLAP | U4 | Plan | |
-| 18 | Diseño e implementación: ETL y tipos de carga | U4 | Plan | |
+| 15 | Bodegas de datos: conceptos y arquitectura | U4 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/15_bodegas_de_datos_conceptos_y_arquitectura.ipynb) |
+| 16 | Modelado multidimensional y cubos de datos | U4 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/16_modelado_multidimensional_y_cubos_de_datos.ipynb) |
+| 17 | Operaciones OLAP | U4 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/17_operaciones_olap.ipynb) |
+| 18 | Diseño e implementación: ETL y tipos de carga | U4 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/18_diseno_e_implementacion_etl_y_tipos_de_carga.ipynb) |
 | | **Parte V. Del dato al modelo** | | | |
 | 19 | Modelado predictivo en un proyecto de ciencia de datos | | Plan | |
 | 20 | Ensambles y optimización supervisada | Avanzado T3 | Plan | |
@@ -106,6 +110,6 @@ En Overleaf basta con subir la carpeta `libro/` y compilar `main.tex` con pdfLaT
 
 ## Cómo citar
 
-> Jiménez Alcantar, D. (2026). *Ciencia de Datos con Python: del dato a la decisión* (versión 0.4). https://github.com/djimenezapp/CienciaDatos-Lab-MX
+> Jiménez Alcantar, D. (2026). *Ciencia de Datos con Python: del dato a la decisión* (versión 0.5). https://github.com/djimenezapp/CienciaDatos-Lab-MX
 
 Comentarios y correcciones: abra un *issue* en este repositorio.
