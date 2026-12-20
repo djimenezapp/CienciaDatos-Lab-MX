@@ -1,0 +1,21 @@
+\begin{codigo}
+from pathlib import Path
+from streamlit.testing.v1 import AppTest
+app = Path("../apps/iris.py").resolve()
+at = AppTest.from_file(str(app), default_timeout=60).run()
+print("Título:", at.title[0].value)
+print("Métricas:", [(m.label, m.value) for m in at.metric])
+at.sidebar.multiselect[0].set_value(["setosa", "virginica"]).run()
+print("Flores tras filtrar:", at.metric[0].value)
+for s, v in zip(at.slider, [6.5, 3.0, 5.5, 2.0]): s.set_value(v)
+at.run()
+print(at.success[0].value)
+print("Errores:", len(at.exception))
+\end{codigo}
+\begin{salida}
+Título: Iris: de los datos a una predicción
+Métricas: [('Flores', '150'), ('Especies', '3'), ('Variables', '4')]
+Flores tras filtrar: 100
+Especie predicha: **virginica** (probabilidad 91.0%)
+Errores: 0
+\end{salida}

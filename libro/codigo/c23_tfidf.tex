@@ -1,0 +1,13 @@
+\begin{codigo}
+tf = TfidfVectorizer(stop_words=vacias)
+M = pd.DataFrame(tf.fit_transform(docs).toarray(), columns=tf.get_feature_names_out(), index=["d1", "d2", "d3"])
+print(M.round(3).to_string())
+print("idf:", dict(zip(tf.get_feature_names_out(), tf.idf_.round(3))))
+\end{codigo}
+\begin{salida}
+    atención  describe  envío  excelente  llegó  producto   roto  rápido  tardó
+d1     0.000     0.000  0.433      0.433  0.433     0.336  0.000   0.569  0.000
+d2     0.000     0.000  0.406      0.000  0.406     0.315  0.534   0.000  0.534
+d3     0.584     0.584  0.000      0.445  0.000     0.345  0.000   0.000  0.000
+idf: {'atención': np.float64(1.693), 'describe': np.float64(1.693), 'envío': np.float64(1.288), 'excelente': np.float64(1.288), 'llegó': np.float64(1.288), 'producto': np.float64(1.0), 'roto': np.float64(1.693), 'rápido': np.float64(1.693), 'tardó': np.float64(1.693)}
+\end{salida}

@@ -1,0 +1,18 @@
+\begin{codigo}
+print("Duplicados en citas:", citas.duplicated().sum())
+print("Edades imposibles:", (pacientes.edad > 110).sum())
+print("Distancias faltantes:", pacientes.distancia_km.isna().sum())
+citas = citas.drop_duplicates()
+pacientes["edad"] = pacientes.edad.where(pacientes.edad <= 110)
+df = citas.merge(pacientes, on="id_paciente", how="left", validate="many_to_one")
+df["anticipacion_dias"] = (df.fecha_cita - df.fecha_agenda).dt.days
+df["dia_semana"] = df.fecha_cita.dt.day_name()
+df["inasistencia"] = (df.asistio == "no").astype(int)
+print(df.shape, " tasa de inasistencia:", round(df.inasistencia.mean(), 3))
+\end{codigo}
+\begin{salida}
+Duplicados en citas: 60
+Edades imposibles: 40
+Distancias faltantes: 150
+(12000, 14)  tasa de inasistencia: 0.263
+\end{salida}

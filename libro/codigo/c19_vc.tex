@@ -1,0 +1,11 @@
+\begin{codigo}
+from sklearn.model_selection import KFold, cross_val_score
+for k in [3, 5, 10]:
+    r = cross_val_score(LinearRegression(), X_tmp, y_tmp, cv=KFold(k, shuffle=True, random_state=0), scoring="r2")
+    print(f"k = {k:2d}: R² medio = {r.mean():.3f}   desviación entre pliegues = {r.std():.3f}")
+\end{codigo}
+\begin{salida}
+k =  3: R² medio = 0.474   desviación entre pliegues = 0.108
+k =  5: R² medio = 0.475   desviación entre pliegues = 0.108
+k = 10: R² medio = 0.448   desviación entre pliegues = 0.141
+\end{salida}

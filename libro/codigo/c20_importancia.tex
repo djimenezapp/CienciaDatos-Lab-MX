@@ -1,0 +1,13 @@
+\begin{codigo}
+from sklearn.inspection import permutation_importance
+pi = permutation_importance(busq.best_estimator_, X_te, y_te, scoring="roc_auc", n_repeats=10, random_state=0)
+print(pd.Series(pi.importances_mean, index=X.columns).sort_values(ascending=False).round(3).to_string())
+\end{codigo}
+\begin{salida}
+contrato            0.158
+antiguedad_meses    0.061
+llamadas_soporte    0.023
+cargo_mensual       0.022
+pago_automatico     0.006
+internet            0.000
+\end{salida}

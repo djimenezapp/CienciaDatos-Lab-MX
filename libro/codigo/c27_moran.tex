@@ -1,0 +1,19 @@
+\begin{codigo}
+def pesos_reina(gdf):
+    vec = gdf.geometry.apply(lambda g: gdf.index[gdf.geometry.touches(g)].tolist())
+    W = np.zeros((len(gdf), len(gdf)))
+    for i, js in enumerate(vec): W[i, js] = 1
+    return W / W.sum(1, keepdims=True)
+Wz = pesos_reina(zonas)
+def moran(y, W):
+    z = y - y.mean(); return len(y) / W.sum() * (z @ W @ z) / (z @ z)
+I_obs = moran(zonas.tasa.values, Wz)
+perm = np.array([moran(rng.permutation(zonas.tasa.values), Wz) for _ in range(999)])
+p = (1 + (perm >= I_obs).sum()) / 1000
+print(f"I de Moran = {I_obs:.3f}   E[I] = {-1 / (len(zonas) - 1):.3f}   p (999 permutaciones) = {p:.3f}")
+print(f"Con valores al azar: I medio = {perm.mean():.3f}, percentil 95 = {np.percentile(perm, 95):.3f}")
+\end{codigo}
+\begin{salida}
+I de Moran = 0.683   E[I] = -0.004   p (999 permutaciones) = 0.001
+Con valores al azar: I medio = -0.004, percentil 95 = 0.054
+\end{salida}

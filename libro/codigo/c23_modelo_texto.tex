@@ -1,0 +1,21 @@
+\begin{codigo}
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.linear_model import LogisticRegression
+from sklearn.naive_bayes import MultinomialNB
+Xa, Xb, ya, yb = train_test_split(textos, y, test_size=0.25, stratify=y, random_state=0)
+for nombre, m in [("Naive Bayes + conteos", make_pipeline(CountVectorizer(ngram_range=(1, 2)), MultinomialNB())),
+                  ("logística + TF-IDF", make_pipeline(TfidfVectorizer(ngram_range=(1, 2)), LogisticRegression(max_iter=1000)))]:
+    print(f"{nombre:22s} exactitud (VC 5) = {cross_val_score(m, Xa, ya, cv=5).mean():.3f}")
+mod = make_pipeline(TfidfVectorizer(ngram_range=(1, 2)), LogisticRegression(max_iter=1000)).fit(Xa, ya)
+print(f"Exactitud en prueba = {mod.score(Xb, yb):.3f}")
+coef = pd.Series(mod[-1].coef_[0], index=mod[0].get_feature_names_out()).sort_values()
+print("Más negativas:", list(coef.index[:5])); print("Más positivas:", list(coef.index[-5:]))
+\end{codigo}
+\begin{salida}
+Naive Bayes + conteos  exactitud (VC 5) = 0.947
+logística + TF-IDF     exactitud (VC 5) = 0.953
+Exactitud en prueba = 0.950
+Más negativas: ['roto', 'devolución', 'caro', 'pésimo', 'decepcionado']
+Más positivas: ['excelente', 'rápido', 'perfecto', 'recomiendo', 'bueno']
+\end{salida}

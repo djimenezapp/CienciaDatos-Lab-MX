@@ -62,3 +62,12 @@ Los ocho temas se recibieron en .rar (HTML del curso; el 5 y el 7 llegaron dupli
 - Capítulos 6 a 8 (escritos): siguen las diapositivas 49 a 76 del curso del CIC y usan como hilo los ocho estudiantes de los ejercicios 2.1.1 a 2.4.3 y el mini-reto integrador. El capítulo 8 reproduce y verifica los ejemplos numéricos de las diapositivas 31 a 61 de Tan *et al.* (Minkowski, Mahalanobis, SMC/Jaccard, coseno, correlación, entropía, información mutua y similitud combinada).
 - Capítulos 9 a 14 (escritos): siguen las diapositivas 77 a 113 del curso del CIC (pipeline, MCAR/MAR/MNAR, eliminación e imputación, ejemplo de KNN a mano, IQR, z-score, Mahalanobis, Isolation Forest, hashing y llaves primarias, integración, reducción, transformación, discretización e impacto en modelos) y las diapositivas 25 a 30 y 62 a 87 de Tan *et al.* (calidad de datos, agregación, muestreo, discretización, transformación, PCA y selección de atributos). Integran también la práctica NovaCredit (imputación, IQR, winsorización, codificación).
 - Capítulos 15 a 18 (escritos): siguen las diapositivas 114 a 146 del curso del CIC (definición de Inmon, OLTP frente a OLAP con el ejemplo de encuestas de un centro de atención, ventajas, modelo dimensional, arquitectura multinivel, retícula de cuboides, slice, dice, drill-down, roll-up, pivot y drill-across, diseño en cuatro pasos, ETL con SSIS y procedimientos almacenados, cargas completa e incremental, SCD tipo 1 y 2, generalización). El caso es un centro de atención simulado implementado en DuckDB.
+
+## 8. Versión 1.0: capítulos 19, 20, 23, 27, 28 y 29
+
+- Capítulo 19: flujo de modelado supervisado con `diabetes` y `breast_cancer` (incluidos en scikit-learn).
+- Capítulo 20: tema 3 (ensambles); el caso de abandono de telecomunicaciones se simuló con nombre genérico. La regresión logística resulta competitiva porque la simulación es casi lineal: se usa como lección.
+- Capítulo 23: tema 2 (texto e imágenes); reseñas simuladas en español y dígitos de scikit-learn.
+- Capítulo 27: ciencia de datos espaciales con GeoPandas: haversine, UTM 14N, unión espacial, Moran global, LISA y validación por bloques sobre una ciudad simulada.
+- Capítulo 28: proyecto final Iris (diapositivas 147 a 163 del curso del CIC). La aplicación está en `codigo/apps/iris.py` y se prueba con `streamlit.testing`.
+- Capítulo 29: guía del proyecto integrador, rúbrica y ejemplo de inasistencias a citas médicas (datos simulados).

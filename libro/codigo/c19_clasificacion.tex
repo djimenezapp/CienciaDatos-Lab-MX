@@ -1,0 +1,26 @@
+\begin{codigo}
+from sklearn.datasets import load_breast_cancer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import confusion_matrix, classification_report, roc_auc_score, average_precision_score
+Xc, yc = load_breast_cancer(return_X_y=True); yc = 1 - yc
+Xa, Xb, ya, yb = train_test_split(Xc, yc, test_size=0.3, stratify=yc, random_state=19)
+clf = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(Xa, ya)
+p = clf.predict_proba(Xb)[:, 1]
+print(confusion_matrix(yb, p >= 0.5))
+print(classification_report(yb, p >= 0.5, target_names=["benigno", "maligno"], digits=3))
+print(f"ROC-AUC = {roc_auc_score(yb, p):.3f}   PR-AUC = {average_precision_score(yb, p):.3f}")
+\end{codigo}
+\begin{salida}
+[[107   0]
+ [  3  61]]
+              precision    recall  f1-score   support
+
+     benigno      0.973     1.000     0.986       107
+     maligno      1.000     0.953     0.976        64
+
+    accuracy                          0.982       171
+   macro avg      0.986     0.977     0.981       171
+weighted avg      0.983     0.982     0.982       171
+
+ROC-AUC = 0.990   PR-AUC = 0.989
+\end{salida}

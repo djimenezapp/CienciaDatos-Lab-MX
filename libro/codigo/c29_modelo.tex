@@ -1,0 +1,29 @@
+\begin{codigo}
+from sklearn.compose import make_column_transformer
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.dummy import DummyClassifier
+from sklearn.metrics import roc_auc_score, average_precision_score
+num = ["edad", "distancia_km", "anticipacion_dias"]
+cat = ["sexo", "alcaldia", "especialidad", "dia_semana", "recordatorio_sms"]
+prep = make_column_transformer(
+    (make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), num),
+    (OneHotEncoder(handle_unknown="ignore"), cat))
+corte = pd.Timestamp("2026-09-01")
+tr, te = df[df.fecha_cita < corte], df[df.fecha_cita >= corte]
+print(f"Entrenamiento: {len(tr)} citas (ene–ago)   prueba: {len(te)} citas (sep–oct)")
+for nombre, mod in [("base", DummyClassifier(strategy="prior")),
+                    ("logística", LogisticRegression(max_iter=2000)),
+                    ("boosting", HistGradientBoostingClassifier(random_state=0))]:
+    p = make_pipeline(prep, mod).fit(tr[num + cat], tr.inasistencia).predict_proba(te[num + cat])[:, 1]
+    print(f"{nombre:10s} ROC-AUC = {roc_auc_score(te.inasistencia, p):.3f}   PR-AUC = {average_precision_score(te.inasistencia, p):.3f}")
+\end{codigo}
+\begin{salida}
+Entrenamiento: 9581 citas (ene–ago)   prueba: 2419 citas (sep–oct)
+base       ROC-AUC = 0.500   PR-AUC = 0.263
+logística  ROC-AUC = 0.716   PR-AUC = 0.468
+boosting   ROC-AUC = 0.699   PR-AUC = 0.426
+\end{salida}

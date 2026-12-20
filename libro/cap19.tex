@@ -1,0 +1,131 @@
+\chapter{Modelado predictivo en un proyecto de ciencia de datos}
+\begin{objetivos}
+\item Plantear un problema de predicción como regresión o clasificación y separar los datos en entrenamiento, validación y prueba.
+\item Comparar siempre contra un modelo base.
+\item Usar la validación cruzada para estimar el desempeño de forma estable.
+\item Calcular a mano las métricas de regresión (MAE, RMSE, $R^2$) y de clasificación (exactitud, precisión, sensibilidad, F1).
+\item Reconocer el subajuste y el sobreajuste, y ajustar hiperparámetros sin contaminar la evaluación final.
+\end{objetivos}
+
+\section{El modelado dentro del proyecto}
+El modelado es la cuarta fase de CRISP-DM (capítulo~2). Llega después de definir la pregunta y preparar los datos, y su resultado se juzga en la fase de evaluación con los criterios del negocio (capítulo~3). Este capítulo presenta el flujo de trabajo y las decisiones que comparten todos los modelos supervisados; los algoritmos mismos se estudian a fondo en \emph{Machine Learning con Python}~\cite{jimenezml}.
+
+En el aprendizaje supervisado se busca una función $f$ tal que $\hat y=f(\mathbf{x})$ se parezca a la respuesta real $y$:
+\begin{itemize}
+\item \textbf{Regresión}, si $y$ es numérica: precio, demanda, progresión de una enfermedad.
+\item \textbf{Clasificación}, si $y$ es categórica: abandona o no, maligno o benigno, especie de una flor.
+\end{itemize}
+
+\section{Entrenamiento, validación y prueba}
+Un modelo se evalúa con datos que no vio al aprender. Lo habitual es dividir los datos en tres partes:
+\begin{itemize}
+\item \textbf{Entrenamiento}: para ajustar los parámetros del modelo.
+\item \textbf{Validación}: para comparar modelos y elegir hiperparámetros.
+\item \textbf{Prueba}: se aparta al inicio y se usa \emph{una sola vez}, al final, para estimar el desempeño del modelo elegido.
+\end{itemize}
+Si los datos tienen orden temporal, la partición debe respetarlo: se entrena con el pasado y se prueba con el futuro. Si hay clases desbalanceadas, conviene estratificar (capítulo~13).
+
+Usamos el conjunto \texttt{diabetes}: 442 pacientes, 10 variables clínicas y una medida de la progresión de la enfermedad un año después.
+
+\cod{19_particion}{Partición en 60\,\%, 20\,\% y 20\,\%.}
+
+\section{Métricas de regresión y modelo base}
+\begin{itemize}
+\item \textbf{MAE} (error absoluto medio): $\frac1n\sum|y_i-\hat y_i|$, en las unidades de $y$. Fácil de explicar.
+\item \textbf{RMSE} (raíz del error cuadrático medio): $\sqrt{\frac1n\sum(y_i-\hat y_i)^2}$. Penaliza más los errores grandes.
+\item \textbf{$R^2$}: $1-\sum(y_i-\hat y_i)^2/\sum(y_i-\bar y)^2$, la proporción de la variabilidad explicada. Vale 0 si el modelo predice siempre la media, y puede ser negativo si lo hace peor.
+\end{itemize}
+
+\begin{amano}
+Valores reales 10, 20 y 30; predicciones 12, 18 y 35. Errores absolutos: 2, 2 y 5.
+\begin{itemize}
+\item MAE $=(2+2+5)/3=3$.
+\item RMSE $=\sqrt{(4+4+25)/3}=\sqrt{11}=3.32$.
+\item La media es 20, así que $\sum(y_i-\bar y)^2=100+0+100=200$, y $R^2=1-33/200=0.835$.
+\end{itemize}
+\end{amano}
+
+Antes de celebrar una métrica hay que compararla con un \emph{modelo base}: la predicción más simple posible, como la media en regresión o la clase mayoritaria en clasificación.
+
+\cod{19_base}{Modelo base y regresión lineal en el conjunto de validación.}
+
+La regresión lineal reduce el MAE de 61 a 47 puntos frente a predecir la media. El base tiene $R^2$ ligeramente negativo porque la media se calculó con el entrenamiento y no coincide exactamente con la de validación.
+
+\section{Validación cruzada}
+Con pocos datos, una sola partición de validación es una estimación muy variable: depende de qué pacientes cayeron en cada parte. La \emph{validación cruzada} con $k$ pliegues divide los datos de desarrollo (entrenamiento más validación) en $k$ partes, entrena $k$ veces dejando una parte fuera cada vez y promedia las $k$ métricas.
+
+\cod{19_vc}{$R^2$ de la regresión lineal con 3, 5 y 10 pliegues.}
+
+\begin{interpretacion}Con validación cruzada, el $R^2$ de la regresión lineal es de 0.47, muy distinto del 0.27 obtenido con la única partición de validación. Además, la desviación entre pliegues (0.11 a 0.14) muestra cuánto varía el resultado según los pacientes que se usen. Con 442 pacientes, una sola partición de 89 no basta para comparar modelos con confianza.\end{interpretacion}
+
+\section{Sesgo, varianza y complejidad}
+Un modelo demasiado simple no captura la relación (\emph{subajuste}, alto sesgo); uno demasiado complejo memoriza el ruido del entrenamiento (\emph{sobreajuste}, alta varianza). La complejidad adecuada se encuentra comparando el error en entrenamiento y en validación.
+
+\cod{19_complejidad}{Error de un árbol de decisión según su profundidad máxima.}
+
+\figura[0.7]{f19_complejidad}{Error en entrenamiento y en validación según la complejidad del árbol.}
+
+El error de entrenamiento baja siempre al aumentar la profundidad, hasta llegar a cero: el árbol sin límite memorizó los datos. El de validación baja hasta la profundidad 2 o 3 y después sube. La brecha entre ambas curvas es la señal del sobreajuste.
+
+\section{Ajuste de hiperparámetros}
+Los hiperparámetros (la profundidad de un árbol, el número de vecinos, la regularización) no se aprenden de los datos: se eligen. La búsqueda en rejilla (\texttt{GridSearchCV}) prueba todas las combinaciones con validación cruzada; la búsqueda aleatoria (\texttt{RandomizedSearchCV}) prueba un número fijo de combinaciones al azar y es más eficiente cuando hay muchos hiperparámetros.
+
+\cod{19_busqueda}{Mejores hiperparámetros de tres familias de modelos con validación cruzada.}
+
+\cod{19_prueba}{Desempeño del modelo elegido en el conjunto de prueba.}
+
+La regresión Ridge con $\alpha=0.1$ es la mejor en validación cruzada (0.487), y en prueba obtiene $R^2=0.48$ y un MAE de 45: la estimación de la validación cruzada fue realista. Observe que el conjunto de prueba se usó una sola vez, al final. Si se usara para elegir entre modelos, su métrica dejaría de ser una estimación honesta.
+
+\section{Métricas de clasificación}
+En clasificación binaria, la \emph{matriz de confusión} cuenta verdaderos positivos (VP), falsos positivos (FP), falsos negativos (FN) y verdaderos negativos (VN). De ella se derivan:
+\begin{itemize}
+\item \textbf{Exactitud}: $(VP+VN)/n$. Engañosa con clases desbalanceadas.
+\item \textbf{Precisión}: $VP/(VP+FP)$, de los marcados como positivos, cuántos lo son.
+\item \textbf{Sensibilidad} (\emph{recall}): $VP/(VP+FN)$, de los positivos, cuántos se detectan.
+\item \textbf{F1}: la media armónica de precisión y sensibilidad.
+\item \textbf{ROC-AUC}: la probabilidad de que el modelo dé más puntaje a un positivo que a un negativo elegidos al azar; no depende del umbral. \textbf{PR-AUC} resume la curva de precisión contra sensibilidad, y es más informativa cuando los positivos son pocos.
+\end{itemize}
+
+\cod{19_clasificacion}{Matriz de confusión y métricas de una regresión logística para tumores (1 = maligno).}
+
+\begin{amano}
+La matriz de confusión tiene VN = 107, FP = 0, FN = 3 y VP = 61.
+\begin{itemize}
+\item Exactitud: $(61+107)/171=0.982$.
+\item Precisión para ``maligno'': $61/(61+0)=1.000$.
+\item Sensibilidad: $61/(61+3)=0.953$.
+\item F1: $2(1.000)(0.953)/(1.000+0.953)=0.976$.
+\end{itemize}
+Los tres falsos negativos son tumores malignos clasificados como benignos: en este contexto son el error más grave. Bajar el umbral de 0.5 aumentaría la sensibilidad a costa de algunos falsos positivos (capítulo~3).
+\end{amano}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item No comparar contra un modelo base.
+\item Usar el conjunto de prueba para elegir modelos o hiperparámetros.
+\item Confiar en una sola partición de validación con pocos datos.
+\item Mezclar al azar datos con orden temporal.
+\item Reportar solo la exactitud con clases desbalanceadas.
+\item Preprocesar con todos los datos antes de la validación cruzada (capítulo~14).
+\end{itemize}
+
+\section{Resumen}
+El modelado predictivo separa los datos en entrenamiento, validación y prueba; compara contra un modelo base, y estima el desempeño con validación cruzada. Las métricas de regresión (MAE, RMSE, $R^2$) y de clasificación (exactitud, precisión, sensibilidad, F1, ROC-AUC y PR-AUC) deben elegirse según el costo de los errores. La complejidad del modelo se ajusta buscando el punto en que el error de validación es mínimo, y la prueba se usa una sola vez, al final.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Calcule MAE, RMSE y $R^2$ para los valores reales 5, 7, 9 y 11 con predicciones 6, 7, 8 y 13.
+\item Una matriz de confusión tiene VP = 40, FP = 10, FN = 20 y VN = 930. Calcule exactitud, precisión, sensibilidad y F1. ¿Qué tan bueno es el modelo?
+\item Un modelo tiene RMSE de 5 en entrenamiento y de 30 en validación. ¿Qué problema tiene? Proponga dos soluciones.
+\item ¿Por qué no se debe usar el conjunto de prueba para elegir la profundidad de un árbol?
+\item ¿Cómo dividiría en entrenamiento y prueba la afluencia diaria del Metro de 2019 a 2025?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Agregue al ajuste de hiperparámetros un bosque aleatorio con \texttt{max\_depth} en [3, 5, None]. ¿Supera a Ridge?
+\item Repita la partición con 10 semillas distintas y grafique el $R^2$ de validación de la regresión lineal. ¿Cuánto varía?
+\item Calcule la curva de aprendizaje con \texttt{learning\_curve} para la regresión Ridge.
+\item Cambie el umbral de la regresión logística a 0.3 y recalcule la matriz de confusión.
+\end{enumerate}
+\material{19\_modelado\_predictivo\_en\_un\_proyecto\_de\_ciencia\_de\_datos.ipynb}

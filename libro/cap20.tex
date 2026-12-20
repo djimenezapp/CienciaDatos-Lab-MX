@@ -1,0 +1,100 @@
+\chapter{Ensambles y optimización supervisada}
+\begin{objetivos}
+\item Explicar por qué combinar modelos puede reducir el error.
+\item Distinguir \emph{bagging}, bosques aleatorios, \emph{boosting}, votación y apilamiento.
+\item Comparar ensambles con validación cruzada y con varias métricas.
+\item Ajustar hiperparámetros con búsqueda aleatoria.
+\item Reconocer cuándo un modelo simple es suficiente.
+\end{objetivos}
+
+\section{La sabiduría de muchos modelos}
+Un \emph{ensamble} combina las predicciones de varios modelos. La idea funciona si los modelos aciertan más de la mitad de las veces y sus errores no coinciden.
+
+\begin{amano}
+Cinco clasificadores independientes aciertan cada uno con probabilidad $p=0.7$. La votación por mayoría acierta si al menos tres aciertan:
+\[
+P=\binom{5}{3}0.7^3\,0.3^2+\binom{5}{4}0.7^4\,0.3+0.7^5=0.309+0.360+0.168=0.837.
+\]
+Con 25 clasificadores la probabilidad sube a 0.983. En la práctica los modelos se equivocan en casos parecidos, por lo que la ganancia real es mucho menor: el reto de los ensambles es lograr modelos \emph{diversos}.
+\end{amano}
+
+Las dos familias principales atacan problemas distintos:
+\begin{itemize}
+\item \textbf{Bagging} (\emph{bootstrap aggregating}) entrena muchos modelos complejos sobre muestras bootstrap y promedia: reduce la \emph{varianza}. El bosque aleatorio~\cite{breiman} agrega diversidad eligiendo al azar un subconjunto de variables en cada división.
+\item \textbf{Boosting} entrena modelos simples en secuencia; cada uno corrige los errores del anterior: reduce el \emph{sesgo}. Gradient boosting, su versión por histogramas y XGBoost~\cite{chen} son las implementaciones más usadas en datos tabulares.
+\end{itemize}
+
+\section{El caso: abandono de clientes}
+Simulamos 6\,000 clientes de una empresa de telecomunicaciones con el tipo de contrato, la antigüedad, el cargo mensual, las llamadas a soporte, el tipo de internet y el pago automático. Este caso retoma el tema~3 del curso de Tecmilenio.
+
+\cod{20_datos}{Datos simulados de abandono de clientes.}
+
+\begin{amano}
+Una muestra bootstrap toma $n$ objetos con reemplazo. La probabilidad de que un objeto no salga en ninguno de los $n$ sorteos es $(1-1/n)^n\approx e^{-1}=0.368$. Por eso cada muestra contiene en promedio el 63.2\,\% de los objetos distintos; el 36.8\,\% restante (\emph{fuera de la bolsa}) puede usarse para validar cada árbol.
+\end{amano}
+
+\cod{20_bootstrap}{Proporción de objetos distintos en una muestra bootstrap y efecto de la votación.}
+
+\section{Comparación de modelos}
+\cod{20_comparacion}{Siete modelos comparados con validación cruzada estratificada de 5 pliegues.}
+
+\begin{interpretacion}La regresión logística es el mejor modelo (ROC-AUC = 0.832) y el más rápido. No es casualidad: los datos se simularon con una relación casi lineal en escala logit, y en ese caso un modelo lineal es el adecuado. Los ensambles de boosting quedan muy cerca; el bagging de árboles profundos queda al final porque cada árbol memoriza ruido. La lección es que un ensamble no es automáticamente mejor: se justifica cuando hay interacciones y no linealidades que un modelo simple no capta. Siempre incluya un modelo sencillo en la comparación.\end{interpretacion}
+
+\section{Votación y apilamiento}
+La \emph{votación suave} promedia las probabilidades de varios modelos. El \emph{apilamiento} (\emph{stacking}) entrena un meta-modelo que aprende a combinar las predicciones de los modelos base, obtenidas con validación cruzada para no filtrar información.
+
+\cod{20_apilamiento}{Votación suave y apilamiento de regresión logística, bosque aleatorio y XGBoost.}
+
+El apilamiento iguala, pero no supera, a la regresión logística sola: cuando un modelo ya captura casi toda la señal, combinarlo con otros agrega complejidad sin beneficio.
+
+\section{Optimización de hiperparámetros}
+La búsqueda en rejilla crece exponencialmente con el número de hiperparámetros. La \emph{búsqueda aleatoria} prueba un número fijo de combinaciones tomadas de distribuciones; con 25 o 60 intentos suele encontrar configuraciones tan buenas como la rejilla. La tasa de aprendizaje conviene buscarla en escala logarítmica.
+
+\cod{20_busqueda}{Búsqueda aleatoria de 25 combinaciones para XGBoost.}
+
+La búsqueda prefiere árboles de profundidad 2 con una tasa de aprendizaje baja: otra señal de que la relación es casi aditiva. En el conjunto de prueba el ROC-AUC es de 0.845.
+
+\cod{20_importancia}{Importancia por permutación en el conjunto de prueba.}
+
+El tipo de contrato es, por mucho, la variable más importante, seguida de la antigüedad. Para interpretar el efecto de cada variable se pueden usar los valores SHAP y las gráficas de dependencia parcial del capítulo~25.
+
+\section{Qué ensamble usar}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lYY}
+\toprule
+Método & Cuándo conviene & Cuidado \\
+\midrule
+Bosque aleatorio & Primer modelo robusto; pocos ajustes & Lento y pesado con muchos árboles \\
+Gradient boosting / XGBoost & Máximo desempeño en datos tabulares & Muchos hiperparámetros; puede sobreajustar \\
+Votación / apilamiento & Modelos diversos de desempeño parecido & Más difícil de mantener y explicar \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Suponer que el ensamble siempre gana sin compararlo con un modelo simple.
+\item Ajustar hiperparámetros con el conjunto de prueba.
+\item Usar la importancia por impureza de los árboles, que favorece a las variables con muchos valores; es preferible la importancia por permutación.
+\item Ignorar el costo de entrenamiento, de predicción y de explicación del modelo.
+\end{itemize}
+
+\section{Resumen}
+Los ensambles combinan modelos diversos: el bagging y los bosques reducen la varianza; el boosting reduce el sesgo; la votación y el apilamiento combinan familias distintas. Se comparan con validación cruzada y varias métricas, y sus hiperparámetros se ajustan con búsqueda aleatoria. Cuando la relación es simple, un modelo lineal puede ser tan bueno y mucho más fácil de explicar.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Calcule la probabilidad de que la mayoría de 3 clasificadores independientes con 60\,\% de acierto acierte.
+\item ¿Qué proporción de objetos distintos esperaría en una muestra bootstrap de tamaño 10?
+\item ¿Por qué el bagging se aplica a árboles profundos y el boosting a árboles poco profundos?
+\item Explique por qué el apilamiento necesita predicciones obtenidas con validación cruzada.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Agregue a la comparación un \texttt{AdaBoostClassifier} y un bosque con \texttt{max\_features=None}. ¿En qué se parece este último al bagging?
+\item Modifique la simulación para que el abandono dependa de la interacción entre fibra y cargo alto con un coeficiente de 2. ¿Cambia el mejor modelo?
+\item Reduzca la tasa de abandono al 10\,\% y compare el ROC-AUC con el PR-AUC.
+\item Repita la búsqueda aleatoria con 60 intentos. ¿Mejora el resultado?
+\end{enumerate}
+\material{20\_ensambles\_y\_optimizacion\_supervisada.ipynb}

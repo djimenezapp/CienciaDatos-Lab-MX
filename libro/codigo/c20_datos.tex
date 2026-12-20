@@ -1,0 +1,26 @@
+\begin{codigo}
+import numpy as np
+import pandas as pd
+rng = np.random.default_rng(20)
+n = 6000
+contrato = rng.choice(["mensual", "anual", "dos años"], n, p=[0.55, 0.25, 0.20])
+antig = np.where(contrato == "mensual", rng.gamma(2, 8, n), rng.gamma(4, 9, n)).round()
+cargo = rng.uniform(200, 1200, n).round()
+llamadas = rng.poisson(1.2, n)
+internet = rng.choice(["fibra", "cobre", "sin internet"], n, p=[0.45, 0.35, 0.20])
+pago_auto = rng.random(n) < 0.45
+z = (-1.0 + 1.6 * (contrato == "mensual") - 0.9 * (contrato == "dos años") - 0.04 * antig
+     + 0.0012 * cargo + 0.45 * np.minimum(llamadas, 4) + 0.5 * (internet == "fibra") * (cargo > 800)
+     - 0.6 * pago_auto + rng.normal(0, 0.5, n))
+telco = pd.DataFrame({"contrato": contrato, "antiguedad_meses": antig, "cargo_mensual": cargo,
+                      "llamadas_soporte": llamadas, "internet": internet, "pago_automatico": pago_auto.astype(int),
+                      "abandono": (rng.random(n) < 1 / (1 + np.exp(-z))).astype(int)})
+print(telco.head(3).to_string()); print("Tasa de abandono:", round(telco.abandono.mean(), 3))
+\end{codigo}
+\begin{salida}
+  contrato  antiguedad_meses  cargo_mensual  llamadas_soporte internet  pago_automatico  abandono
+0  mensual              18.0         1099.0                 2    fibra                0         1
+1  mensual              14.0          995.0                 0    fibra                1         0
+2  mensual              10.0          884.0                 1    cobre                1         0
+Tasa de abandono: 0.497
+\end{salida}

@@ -1,0 +1,18 @@
+\begin{codigo}
+from sklearn.model_selection import RandomizedSearchCV
+from scipy.stats import randint, uniform, loguniform
+busq = RandomizedSearchCV(
+    make_pipeline(prep(), XGBClassifier(random_state=0)),
+    {"xgbclassifier__n_estimators": randint(100, 600), "xgbclassifier__max_depth": randint(2, 7),
+     "xgbclassifier__learning_rate": loguniform(0.01, 0.3), "xgbclassifier__subsample": uniform(0.6, 0.4)},
+    n_iter=25, cv=cv, scoring="roc_auc", random_state=0).fit(X_dev, y_dev)
+print("Mejores hiperparámetros:", {k.split("__")[1]: round(v, 3) if isinstance(v, float) else v for k, v in busq.best_params_.items()})
+print(f"ROC-AUC (VC) = {busq.best_score_:.3f}")
+from sklearn.metrics import roc_auc_score
+print(f"ROC-AUC en prueba = {roc_auc_score(y_te, busq.predict_proba(X_te)[:, 1]):.3f}")
+\end{codigo}
+\begin{salida}
+Mejores hiperparámetros: {'learning_rate': np.float64(0.03), 'max_depth': 2, 'n_estimators': 344, 'subsample': np.float64(0.755)}
+ROC-AUC (VC) = 0.830
+ROC-AUC en prueba = 0.845
+\end{salida}

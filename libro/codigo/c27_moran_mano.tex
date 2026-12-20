@@ -1,0 +1,10 @@
+\begin{codigo}
+x = np.array([10, 8, 2, 1.0])
+W = np.array([[0, 1, 0, 0], [1, 0, 1, 0], [0, 1, 0, 1], [0, 0, 1, 0]], float)
+z = x - x.mean()
+I = len(x) / W.sum() * (z @ W @ z) / (z @ z)
+print(f"Media = {x.mean()}, desviaciones = {z},  I = {I:.3f}")
+\end{codigo}
+\begin{salida}
+Media = 5.25, desviaciones = [ 4.75  2.75 -3.25 -4.25],  I = 0.407
+\end{salida}

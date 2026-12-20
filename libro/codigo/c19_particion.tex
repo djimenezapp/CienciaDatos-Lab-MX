@@ -1,0 +1,13 @@
+\begin{codigo}
+import numpy as np
+import pandas as pd
+from sklearn.datasets import load_diabetes
+from sklearn.model_selection import train_test_split
+X, y = load_diabetes(return_X_y=True, as_frame=True)
+X_tmp, X_te, y_tmp, y_te = train_test_split(X, y, test_size=0.20, random_state=19)
+X_tr, X_va, y_tr, y_va = train_test_split(X_tmp, y_tmp, test_size=0.25, random_state=19)
+print(f"Entrenamiento: {len(X_tr)}   validación: {len(X_va)}   prueba: {len(X_te)}")
+\end{codigo}
+\begin{salida}
+Entrenamiento: 264   validación: 89   prueba: 89
+\end{salida}

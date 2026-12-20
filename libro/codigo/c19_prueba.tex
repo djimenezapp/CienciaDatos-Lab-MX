@@ -1,0 +1,7 @@
+\begin{codigo}
+final = candidatos["Ridge"].best_estimator_
+print("Modelo final en el conjunto de prueba:", {k: round(v, 2) for k, v in metricas(y_te, final.predict(X_te)).items()})
+\end{codigo}
+\begin{salida}
+Modelo final en el conjunto de prueba: {'MAE': 44.96, 'RMSE': 55.46, 'R²': 0.48}
+\end{salida}

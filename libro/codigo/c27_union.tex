@@ -1,0 +1,17 @@
+\begin{codigo}
+union = gpd.sjoin(casos, zonas[["zona", "geometry"]], predicate="within")
+conteo = union.groupby("zona").size()
+zonas["casos"] = conteo.reindex(zonas.zona, fill_value=0).values
+zonas["tasa"] = 1000 * zonas.casos / zonas.poblacion
+print(zonas[["zona", "poblacion", "casos", "tasa"]].head().round(2).to_string(index=False))
+print("Tasa media por 1000 habitantes:", round(zonas.tasa.mean(), 2))
+\end{codigo}
+\begin{salida}
+ zona  poblacion  casos  tasa
+    0       2015      2  0.99
+    1       6186      9  1.45
+    2       3280      7  2.13
+    3       3882      5  1.29
+    4       7884     18  2.28
+Tasa media por 1000 habitantes: 3.31
+\end{salida}

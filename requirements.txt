@@ -13,3 +13,8 @@ nbclient
 ipykernel
 pypdf
 duckdb
+streamlit
+plotly
+geopandas
+shapely
+xgboost

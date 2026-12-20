@@ -1,0 +1,21 @@
+\begin{codigo}
+from sklearn.model_selection import GridSearchCV
+from sklearn.linear_model import Ridge
+from sklearn.neighbors import KNeighborsRegressor
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+candidatos = {
+    "Ridge": GridSearchCV(Ridge(), {"alpha": [0.01, 0.1, 1, 10]}, cv=5, scoring="r2"),
+    "KNN": GridSearchCV(make_pipeline(StandardScaler(), KNeighborsRegressor()),
+                        {"kneighborsregressor__n_neighbors": [5, 10, 20, 40]}, cv=5, scoring="r2"),
+    "Árbol": GridSearchCV(DecisionTreeRegressor(random_state=0), {"max_depth": [2, 3, 4, 6]}, cv=5, scoring="r2"),
+}
+for nombre, g in candidatos.items():
+    g.fit(X_tmp, y_tmp)
+    print(f"{nombre:6s} mejor = {g.best_params_}   R² (VC) = {g.best_score_:.3f}")
+\end{codigo}
+\begin{salida}
+Ridge  mejor = {'alpha': 0.1}   R² (VC) = 0.487
+KNN    mejor = {'kneighborsregressor__n_neighbors': 20}   R² (VC) = 0.452
+Árbol  mejor = {'max_depth': 3}   R² (VC) = 0.369
+\end{salida}

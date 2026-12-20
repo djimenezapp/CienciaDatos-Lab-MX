@@ -1,0 +1,25 @@
+\begin{codigo}
+from sklearn.linear_model import LogisticRegression
+from sklearn.dummy import DummyClassifier
+from sklearn.tree import DecisionTreeClassifier, export_text
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import cross_val_score
+X, y = df.drop(columns="especie"), df.especie
+for nombre, m in [("base", DummyClassifier()), ("árbol (prof. 2)", DecisionTreeClassifier(max_depth=2, random_state=0)),
+                  ("logística", make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)))]:
+    print(f"{nombre:16s} exactitud (VC 5) = {cross_val_score(m, X, y, cv=5).mean():.3f}")
+print(export_text(DecisionTreeClassifier(max_depth=2, random_state=0).fit(X, y), feature_names=list(X.columns)))
+\end{codigo}
+\begin{salida}
+base             exactitud (VC 5) = 0.333
+árbol (prof. 2)  exactitud (VC 5) = 0.933
+logística        exactitud (VC 5) = 0.960
+|--- ancho_petalo <= 0.80
+|   |--- class: setosa
+|--- ancho_petalo >  0.80
+|   |--- ancho_petalo <= 1.75
+|   |   |--- class: versicolor
+|   |--- ancho_petalo >  1.75
+|   |   |--- class: virginica
+\end{salida}

@@ -1,0 +1,14 @@
+\begin{codigo}
+muestra = rng.integers(0, n, n)
+print(f"Objetos distintos en una muestra bootstrap: {len(np.unique(muestra)) / n:.3f}   teoría: {1 - (1 - 1/n) ** n:.3f}")
+from scipy.stats import binom
+for m in [1, 5, 25, 101]:
+    print(f"{m:3d} clasificadores independientes con 70 % de acierto: la mayoría acierta con P = {1 - binom.cdf(m // 2, m, 0.7):.3f}")
+\end{codigo}
+\begin{salida}
+Objetos distintos en una muestra bootstrap: 0.636   teoría: 0.632
+  1 clasificadores independientes con 70 % de acierto: la mayoría acierta con P = 0.700
+  5 clasificadores independientes con 70 % de acierto: la mayoría acierta con P = 0.837
+ 25 clasificadores independientes con 70 % de acierto: la mayoría acierta con P = 0.983
+101 clasificadores independientes con 70 % de acierto: la mayoría acierta con P = 1.000
+\end{salida}

@@ -2,7 +2,7 @@
 
 **Del dato a la decisión: exploración, preprocesamiento, bodegas de datos y modelos**
 
-Daniel Jiménez Alcantar · Versión 0.6 · Diciembre de 2026
+Daniel Jiménez Alcantar · Versión 1.0 · Diciembre de 2026
 
 Libro y manual del alumno del curso *Introducción a la Ciencia de Datos* del Centro de Investigación en Computación (CIC) del IPN. Cada capítulo combina explicación conceptual, ejemplos resueltos a mano, código en Python ejecutado, interpretación de resultados y ejercicios.
 
@@ -27,11 +27,17 @@ Libro y manual del alumno del curso *Introducción a la Ciencia de Datos* del Ce
 - [Capítulo 16. Modelado multidimensional y cubos de datos](pdf/Capitulo_16_Modelado_multidimensional_y_cubos_de_datos.pdf)
 - [Capítulo 17. Operaciones OLAP](pdf/Capitulo_17_Operaciones_OLAP.pdf)
 - [Capítulo 18. Diseño e implementación: ETL y tipos de carga](pdf/Capitulo_18_Diseno_e_implementacion_ETL_y_tipos_de_carga.pdf)
+- [Capítulo 19. Modelado predictivo en un proyecto de ciencia de datos](pdf/Capitulo_19_Modelado_predictivo_en_un_proyecto_de_ciencia_de_datos.pdf)
+- [Capítulo 20. Ensambles y optimización supervisada](pdf/Capitulo_20_Ensambles_y_optimizacion_supervisada.pdf)
 - [Capítulo 21. Segmentación y detección de patrones](pdf/Capitulo_21_Segmentacion_y_deteccion_de_patrones.pdf)
 - [Capítulo 22. Redes neuronales y aprendizaje profundo aplicado](pdf/Capitulo_22_Redes_neuronales_y_aprendizaje_profundo_aplicado.pdf)
+- [Capítulo 23. Datos no estructurados: texto e imágenes](pdf/Capitulo_23_Datos_no_estructurados_texto_e_imagenes.pdf)
 - [Capítulo 24. MLOps: ciclo de vida de los modelos](pdf/Capitulo_24_MLOps_ciclo_de_vida_de_los_modelos.pdf)
 - [Capítulo 25. Modelos explicables e IA responsable](pdf/Capitulo_25_Modelos_explicables_e_IA_responsable.pdf)
 - [Capítulo 26. Aplicaciones por sector y comunicación ejecutiva](pdf/Capitulo_26_Aplicaciones_por_sector_y_comunicacion_ejecutiva.pdf)
+- [Capítulo 27. Ciencia de datos espaciales](pdf/Capitulo_27_Ciencia_de_datos_espaciales.pdf)
+- [Capítulo 28. Aplicaciones de datos con Streamlit](pdf/Capitulo_28_Aplicaciones_de_datos_con_Streamlit.pdf)
+- [Capítulo 29. Proyecto integrador](pdf/Capitulo_29_Proyecto_integrador.pdf)
 - [Respuestas de los ejercicios a mano](pdf/Respuestas_ejercicios.pdf)
 
 GitHub muestra los PDF en el navegador y permite descargarlos.
@@ -63,18 +69,18 @@ GitHub muestra los PDF en el navegador y permite descargarlos.
 | 17 | Operaciones OLAP | U4 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/17_operaciones_olap.ipynb) |
 | 18 | Diseño e implementación: ETL y tipos de carga | U4 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/18_diseno_e_implementacion_etl_y_tipos_de_carga.ipynb) |
 | | **Parte V. Del dato al modelo** | | | |
-| 19 | Modelado predictivo en un proyecto de ciencia de datos | | Plan | |
-| 20 | Ensambles y optimización supervisada | Avanzado T3 | Plan | |
+| 19 | Modelado predictivo en un proyecto de ciencia de datos | | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/19_modelado_predictivo_en_un_proyecto_de_ciencia_de_datos.ipynb) |
+| 20 | Ensambles y optimización supervisada | Avanzado T3 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/20_ensambles_y_optimizacion_supervisada.ipynb) |
 | 21 | Segmentación y detección de patrones | Avanzado T4 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/21_segmentacion_y_deteccion_de_patrones.ipynb) |
 | 22 | Redes neuronales y aprendizaje profundo aplicado | Avanzado T5 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/22_redes_neuronales_y_aprendizaje_profundo_aplicado.ipynb) |
-| 23 | Datos no estructurados: texto e imágenes | Avanzado T2 | Plan | |
+| 23 | Datos no estructurados: texto e imágenes | Avanzado T2 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/23_datos_no_estructurados_texto_e_imagenes.ipynb) |
 | | **Parte VI. Del modelo a la decisión** | | | |
 | 24 | MLOps: ciclo de vida de los modelos | Avanzado T6 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/24_mlops_ciclo_de_vida_de_los_modelos.ipynb) |
 | 25 | Modelos explicables e IA responsable | Avanzado T7 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/25_modelos_explicables_e_ia_responsable.ipynb) |
 | 26 | Aplicaciones por sector y comunicación ejecutiva | Avanzado T8 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/26_aplicaciones_por_sector_y_comunicacion_ejecutiva.ipynb) |
-| 27 | Ciencia de datos espaciales | | Plan | |
-| 28 | Aplicaciones de datos con Streamlit | Proyecto | Plan | |
-| 29 | Proyecto integrador | Proyecto | Plan | |
+| 27 | Ciencia de datos espaciales | | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/27_ciencia_de_datos_espaciales.ipynb) |
+| 28 | Aplicaciones de datos con Streamlit | Proyecto | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/28_aplicaciones_de_datos_con_streamlit_el_proyecto_iris.ipynb) |
+| 29 | Proyecto integrador | Proyecto | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/29_proyecto_integrador_un_ejemplo_de_principio_a_fin.ipynb) |
 
 U = unidad del curso del CIC; Avanzado T = tema del curso de aplicaciones avanzadas en ciencia de datos.
 
@@ -113,6 +119,6 @@ En Overleaf basta con subir la carpeta `libro/` y compilar `main.tex` con pdfLaT
 
 ## Cómo citar
 
-> Jiménez Alcantar, D. (2026). *Ciencia de Datos con Python: del dato a la decisión* (versión 0.6). https://github.com/djimenezapp/CienciaDatos-Lab-MX
+> Jiménez Alcantar, D. (2026). *Ciencia de Datos con Python: del dato a la decisión* (versión 1.0). https://github.com/djimenezapp/CienciaDatos-Lab-MX
 
 Comentarios y correcciones: abra un *issue* en este repositorio.

@@ -1,0 +1,10 @@
+\begin{codigo}
+print(df.drop(columns="especie").corr().round(2).to_string())
+\end{codigo}
+\begin{salida}
+              largo_sepalo  ancho_sepalo  largo_petalo  ancho_petalo
+largo_sepalo          1.00         -0.12          0.87          0.82
+ancho_sepalo         -0.12          1.00         -0.43         -0.37
+largo_petalo          0.87         -0.43          1.00          0.96
+ancho_petalo          0.82         -0.37          0.96          1.00
+\end{salida}

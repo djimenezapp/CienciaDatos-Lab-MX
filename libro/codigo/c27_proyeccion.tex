@@ -1,0 +1,15 @@
+\begin{codigo}
+import geopandas as gpd
+from shapely.geometry import Point
+pts = gpd.GeoSeries([Point(zocalo[::-1]), Point(cu[::-1])], crs="EPSG:4326")
+utm = pts.to_crs("EPSG:32614")
+print(utm.round(0).to_string())
+print(f"Distancia euclidiana en UTM 14N: {utm.iloc[0].distance(utm.iloc[1]) / 1000:.2f} km")
+print(f"'Distancia' en grados sin proyectar: {pts.iloc[0].distance(pts.iloc[1]):.4f}  (no son kilómetros)")
+\end{codigo}
+\begin{salida}
+0     POINT (486017.331 2148700.22)
+1    POINT (480357.606 2137573.792)
+Distancia euclidiana en UTM 14N: 12.48 km
+'Distancia' en grados sin proyectar: 0.1141  (no son kilómetros)
+\end{salida}

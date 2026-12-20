@@ -1,0 +1,22 @@
+\begin{codigo}
+rng = np.random.default_rng(23)
+pos = ["excelente", "rápido", "recomiendo", "bueno", "perfecto", "calidad", "contento", "llegó a tiempo", "funciona bien", "buen precio"]
+neg = ["roto", "tardó", "malo", "devolución", "defectuoso", "nunca llegó", "pésimo", "no funciona", "caro", "decepcionado"]
+neu = ["producto", "envío", "caja", "paquete", "tienda", "pedido", "color", "talla", "entrega", "vendedor"]
+def resena(y):
+    fuente = pos if y == 1 else neg
+    otra = neg if y == 1 else pos
+    palabras = list(rng.choice(fuente, rng.integers(1, 4))) + list(rng.choice(neu, rng.integers(2, 5)))
+    if rng.random() < 0.25: palabras += list(rng.choice(otra, 1))
+    if rng.random() < 0.15: palabras = ["no"] + palabras
+    rng.shuffle(palabras); return " ".join(palabras)
+y = rng.integers(0, 2, 2000)
+textos = [resena(v) for v in y]
+for t, v in list(zip(textos, y))[:4]: print(v, "|", t)
+\end{codigo}
+\begin{salida}
+0 | tienda tardó paquete tienda devolución devolución
+1 | contento talla vendedor pedido no funciona
+0 | roto no vendedor caja paquete caja
+1 | llegó a tiempo vendedor color perfecto caja producto excelente
+\end{salida}

@@ -167,6 +167,23 @@ Se incluyen respuestas breves de los ejercicios de la sección \emph{A mano} de 
 \item (sk 1, cliente, Puebla, desde la fecha de alta, hasta 2026-04-30, no vigente) y (sk 2, cliente, Jalisco, desde 2026-05-01, hasta 9999-12-31, vigente).
 \item (a) Tipo 1. (b) Tipo 2. (c) Tipo 0.
 \end{enumerate}
+\section*{Capítulo 19}
+\begin{enumerate}
+\item Los errores absolutos son 1, 0, 1 y 2, así que MAE $=4/4=1$ y RMSE $=\sqrt{(1+0+1+4)/4}$ $=\sqrt{1.5}=1.22$. La media es 8 y $\sum(y_i-\bar y)^2=9+1+1+9=20$, así que $R^2=1-6/20=0.70$.
+\item Exactitud $=970/1000=0.97$; precisión $=40/50=0.80$; sensibilidad $=40/60=0.67$; F1 $=2(0.80)(0.67)/(0.80+0.67)=0.73$. La exactitud engaña: un modelo que dijera siempre ``negativo'' tendría 0.94. El modelo detecta dos de cada tres positivos.
+\item Sobreajuste: el modelo memorizó el entrenamiento. Soluciones: reducir la complejidad (menor profundidad, más regularización), conseguir más datos o reducir el número de variables.
+\item Porque la elección se adaptaría a esos datos y la métrica de prueba dejaría de ser una estimación honesta del desempeño con datos nuevos.
+\item Respetando el tiempo: por ejemplo, entrenar con 2019 a 2023, validar con 2024 y probar con 2025. Hay que tomar en cuenta que 2020 y 2021 tienen el efecto de la pandemia.
+\end{enumerate}
+
+\section*{Capítulo 20}
+\begin{enumerate}
+\item $P=3(0.6^2)(0.4)+0.6^3=0.432+0.216=0.648$.
+\item $1-0.9^{10}=1-0.349=0.651$: el 65\,\%.
+\item Un árbol profundo tiene poco sesgo y mucha varianza; promediar muchos reduce la varianza. Un árbol poco profundo tiene mucho sesgo y poca varianza; sumarlos en secuencia, corrigiendo errores, reduce el sesgo.
+\item Si el meta-modelo aprendiera de las predicciones sobre los mismos datos con que se entrenaron los modelos base, vería predicciones sobreajustadas (demasiado buenas) y no aprendería a combinarlas para datos nuevos.
+\end{enumerate}
+
 \section*{Capítulo 21}
 \begin{enumerate}
 \item Primera asignación: $\{1\}$ y $\{2,6,7,8,15\}$; centroides 1 y 7.6. Segunda: el 2 pasa al primer grupo; centroides 1.5 y 9. Tercera: sin cambios. Inercia: $0.25+0.25+9+4+1+36=50.5$. El 15 aporta 36 de esa inercia: es candidato a atípico.
@@ -183,6 +200,14 @@ Se incluyen respuestas breves de los ejercicios de la sección \emph{A mano} de 
 \item $w_1=0.1574$, $w_2=-0.0851$, $b=0.0574$; $z=0.0446$ y $p=0.511$. La pérdida baja de 0.854 a 0.671: menos que con $\eta=0.5$, porque el paso es más corto.
 \item Con $y=0$: $-\ln(1-0.95)=3.00$ y $-\ln(1-0.55)=0.80$. Una predicción segura y equivocada se castiga casi cuatro veces más.
 \item Sin activación, cada capa calcula $W\mathbf{x}+\mathbf{b}$, y la composición de funciones lineales es lineal: $W_2(W_1\mathbf{x}+\mathbf{b}_1)+\mathbf{b}_2=(W_2W_1)\mathbf{x}+(W_2\mathbf{b}_1+\mathbf{b}_2)$.
+\end{enumerate}
+
+\section*{Capítulo 23}
+\begin{enumerate}
+\item Términos: buen, mal, precio y servicio. Conteos: d1 $=(1,0,1,0)$, d2 $=(0,1,1,0)$, d3 $=(1,0,0,1)$. ``buen'' y ``precio'' aparecen en dos documentos: $\mathrm{idf}=\ln(4/3)+1=1.288$; ``mal'' y ``servicio'' en uno: $\ln(4/2)+1=1.693$.
+\item Producto punto $=1$ (comparten ``buen''); cada norma es $\sqrt2$. Coseno $=1/2=0.5$.
+\item $640\times480\times3=921\,600$ valores.
+\item Porque invierte el sentido: ``funciona'' y ``no funciona'' tendrían la misma representación.
 \end{enumerate}
 
 \section*{Capítulo 24}
@@ -211,3 +236,28 @@ Se incluyen respuestas breves de los ejercicios de la sección \emph{A mano} de 
 \item Respuesta abierta. Por ejemplo: ``Uno de cada cinco pacientes está en riesgo alto y necesita cita este mes''.
 \item Respuesta abierta.
 \end{enumerate}
+
+\section*{Capítulo 27}
+\begin{enumerate}
+\item Aproximadamente 461\,km.
+\item La media es 5.5 y $z=(4.5,-4.5,4.5,-4.5)$. Numerador: $2(3)(-20.25)=-121.5$; denominador: $81$. $I=\frac46\cdot\frac{-121.5}{81}=-1$: autocorrelación negativa perfecta, los valores alternan.
+\item 2.5 y 5 por cada 1\,000 habitantes: la segunda zona tiene el doble de tasa aunque tenga menos casos.
+\item Porque un grado no mide lo mismo en todas partes (un grado de longitud se acorta hacia los polos); el resultado no estaría en unidades de superficie.
+\end{enumerate}
+
+\section*{Capítulo 28}
+\begin{enumerate}
+\item El ancho del pétalo (1.5) es mayor que 0.8 y menor o igual que 1.75: versicolor.
+\item El modelo base predice siempre la misma clase y las tres clases tienen 50 flores: acierta en una de cada tres.
+\item Las cuatro medidas son cuantitativas continuas de razón; la especie es cualitativa nominal.
+\item El modelo se volvería a entrenar cada vez que el usuario mueve un widget; la aplicación sería más lenta.
+\end{enumerate}
+
+\section*{Capítulo 29}
+\begin{enumerate}
+\item Respuesta abierta.
+\item Llamar a un paciente con probabilidad $p$ ahorra en promedio $0.5\times400\times p=200p$ pesos. Conviene si $200p>15$, es decir, si $p>0.075$.
+\item $248\times0.5\times400-483\times15=49\,600-7\,245=42\,355$ pesos.
+\item Porque los recordatorios pudieron no enviarse al azar (por ejemplo, solo a pacientes con celular registrado, que quizá ya asistían más). Para probar el efecto se necesita un experimento con asignación aleatoria.
+\end{enumerate}
+

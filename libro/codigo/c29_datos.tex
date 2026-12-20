@@ -1,0 +1,29 @@
+\begin{codigo}
+import numpy as np
+import pandas as pd
+rng = np.random.default_rng(29)
+n_pac, n_cit = 3000, 12000
+pacientes = pd.DataFrame({"id_paciente": range(1, n_pac + 1),
+                          "edad": rng.integers(18, 90, n_pac),
+                          "sexo": rng.choice(["F", "M"], n_pac),
+                          "alcaldia": rng.choice(["Iztapalapa", "Gustavo A. Madero", "Coyoacán", "Tlalpan", "Benito Juárez"], n_pac),
+                          "distancia_km": rng.gamma(2, 3, n_pac).round(1)})
+pacientes.loc[rng.choice(n_pac, 150, replace=False), "distancia_km"] = np.nan
+pacientes.loc[rng.choice(n_pac, 40, replace=False), "edad"] = 999
+fecha_cita = pd.Timestamp("2026-01-05") + pd.to_timedelta(rng.integers(0, 300, n_cit), "D")
+anticipacion = rng.integers(0, 60, n_cit)
+citas = pd.DataFrame({"id_cita": range(1, n_cit + 1), "id_paciente": rng.integers(1, n_pac + 1, n_cit),
+                      "fecha_cita": fecha_cita, "fecha_agenda": fecha_cita - pd.to_timedelta(anticipacion, "D"),
+                      "especialidad": rng.choice(["medicina general", "pediatría", "ginecología", "nutrición", "odontología"], n_cit),
+                      "recordatorio_sms": rng.random(n_cit) < 0.5})
+m = citas.merge(pacientes, on="id_paciente")
+edad_ok = m.edad.where(m.edad < 120, 45)
+z = (-2.2 + 0.035 * (m.fecha_cita - m.fecha_agenda).dt.days - 0.7 * m.recordatorio_sms
+     + 0.06 * m.distancia_km.fillna(6) - 0.012 * (edad_ok - 45) + 0.4 * (m.fecha_cita.dt.dayofweek == 0))
+citas["asistio"] = np.where(rng.random(n_cit) < 1 / (1 + np.exp(-z.values)), "no", "sí")
+citas = pd.concat([citas, citas.sample(60, random_state=1)])
+print(pacientes.shape, citas.shape)
+\end{codigo}
+\begin{salida}
+(3000, 5) (12060, 7)
+\end{salida}

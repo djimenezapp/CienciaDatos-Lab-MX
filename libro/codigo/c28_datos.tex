@@ -1,0 +1,22 @@
+\begin{codigo}
+import pandas as pd
+from sklearn.datasets import load_iris
+iris = load_iris(as_frame=True)
+df = iris.frame.rename(columns={"sepal length (cm)": "largo_sepalo", "sepal width (cm)": "ancho_sepalo",
+                                "petal length (cm)": "largo_petalo", "petal width (cm)": "ancho_petalo"})
+df["especie"] = df.target.map(dict(enumerate(iris.target_names))); df = df.drop(columns="target")
+print(df.shape); print(df.especie.value_counts().to_string())
+print(df.groupby("especie").mean().round(2).to_string())
+\end{codigo}
+\begin{salida}
+(150, 5)
+especie
+setosa        50
+versicolor    50
+virginica     50
+            largo_sepalo  ancho_sepalo  largo_petalo  ancho_petalo
+especie                                                           
+setosa              5.01          3.43          1.46          0.25
+versicolor          5.94          2.77          4.26          1.33
+virginica           6.59          2.97          5.55          2.03
+\end{salida}

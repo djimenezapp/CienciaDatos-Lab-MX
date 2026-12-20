@@ -1,0 +1,13 @@
+\begin{codigo}
+from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+vacias = ["el", "y", "es", "se", "como", "tal", "mucho"]
+cv = CountVectorizer(stop_words=vacias)
+bolsa = pd.DataFrame(cv.fit_transform(docs).toarray(), columns=cv.get_feature_names_out(), index=["d1", "d2", "d3"])
+print(bolsa.to_string())
+\end{codigo}
+\begin{salida}
+    atención  describe  envío  excelente  llegó  producto  roto  rápido  tardó
+d1         0         0      1          1      1         1     0       1      0
+d2         0         0      1          0      1         1     1       0      1
+d3         1         1      0          1      0         1     0       0      0
+\end{salida}

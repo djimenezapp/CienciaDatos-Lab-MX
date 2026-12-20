@@ -1,0 +1,12 @@
+\begin{codigo}
+base = [("lr", LogisticRegression(max_iter=2000)), ("rf", RandomForestClassifier(300, min_samples_leaf=5, random_state=0)),
+        ("xgb", XGBClassifier(n_estimators=300, learning_rate=0.05, max_depth=4, random_state=0))]
+for nombre, m in [("votación suave", VotingClassifier(base, voting="soft")),
+                  ("apilamiento", StackingClassifier(base, final_estimator=LogisticRegression(), cv=5))]:
+    r = cross_validate(make_pipeline(prep(), m), X_dev, y_dev, cv=cv, scoring="roc_auc")
+    print(f"{nombre:15s} ROC-AUC = {r['test_score'].mean():.3f}")
+\end{codigo}
+\begin{salida}
+votación suave  ROC-AUC = 0.829
+apilamiento     ROC-AUC = 0.832
+\end{salida}

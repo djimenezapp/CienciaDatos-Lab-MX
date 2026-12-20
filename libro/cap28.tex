@@ -1,0 +1,127 @@
+\chapter{Aplicaciones de datos con Streamlit}
+\begin{objetivos}
+\item Preparar un entorno de trabajo reproducible para un proyecto de datos.
+\item Hacer el análisis exploratorio de un conjunto de datos clásico con preguntas guía.
+\item Construir una aplicación web de datos con Streamlit: filtros, métricas, gráficas interactivas y predicción.
+\item Probar la aplicación de forma automática, sin abrir un navegador.
+\end{objetivos}
+
+\section{Del notebook a una aplicación}
+Un notebook es ideal para explorar, pero no para que un directivo, un médico o un cliente consulte los resultados. Streamlit convierte un programa de Python en una aplicación web: cada widget (un deslizador, una lista, un botón) es una línea de código, y cada vez que el usuario lo mueve el programa se vuelve a ejecutar de arriba abajo. No requiere HTML ni JavaScript.
+
+Este capítulo es el proyecto final del curso de Introducción a la Ciencia de Datos: un análisis completo del conjunto Iris que termina en una aplicación.
+
+\section{Preparar el entorno}
+Cada proyecto debe tener su propio entorno virtual para que sus bibliotecas no choquen con las de otros proyectos:
+\begin{lstlisting}[style=py,language=bash]
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS y Linux: source .venv/bin/activate
+python -m pip install streamlit pandas numpy plotly scikit-learn
+python -m streamlit run codigo/apps/iris.py
+\end{lstlisting}
+La aplicación se abre en \texttt{http://localhost:8501}. Las versiones usadas se registran en \texttt{requirements.txt} (capítulo~4).
+
+\section{El conjunto Iris}
+Ronald Fisher publicó en 1936~\cite{fisher} las medidas de 150 flores de tres especies del género \emph{Iris}: setosa, versicolor y virginica, 50 de cada una. Para cada flor se midieron en centímetros el largo y el ancho del sépalo y del pétalo. El problema es de clasificación: encontrar $f$ tal que $f(\mathbf{x})=y$, con $\mathbf{x}\in\mathbb{R}^4$ y $y$ la especie.
+
+Siguiendo el capítulo~5: las cuatro medidas son variables cuantitativas continuas de razón (un pétalo de 0 cm no existe, y uno de 4 cm mide el doble que uno de 2); la especie es una variable cualitativa nominal. Las clases están balanceadas.
+
+\subsection{Preguntas guía para el análisis exploratorio}
+\begin{enumerate}
+\item ¿Cuántas observaciones y variables hay? ¿Hay faltantes o duplicados?
+\item ¿Cómo se distribuye cada variable? ¿Cambia según la especie?
+\item ¿Qué variables están más correlacionadas?
+\item ¿Qué variables separan mejor a las especies?
+\item ¿Qué especies se confunden entre sí?
+\end{enumerate}
+
+\cod{28_datos}{Tamaño, clases y medias por especie.}
+
+\cod{28_correlacion}{Matriz de correlación de las cuatro medidas.}
+
+\figura[0.9]{f28_iris}{Pétalos (izquierda) y sépalos (derecha) por especie.}
+
+\begin{interpretacion}Las medidas del pétalo separan mucho mejor a las especies que las del sépalo. Setosa forma un grupo aislado, con pétalos pequeños; versicolor y virginica se traslapan en una franja. El largo y el ancho del pétalo tienen correlación de 0.96: casi aportan la misma información. En cambio, la correlación global negativa entre el ancho del sépalo y el largo del pétalo ($-0.43$) se debe a la mezcla de especies: dentro de cada especie la relación es positiva. Es un ejemplo de la paradoja de Simpson: una relación agregada puede invertirse dentro de los grupos.\end{interpretacion}
+
+\section{Un modelo sencillo}
+\cod{28_modelo}{Modelo base, árbol de profundidad 2 y regresión logística.}
+
+El modelo base acierta el 33\,\% (tres clases balanceadas). Un árbol con dos preguntas sobre el ancho del pétalo llega al 93\,\% y es fácil de explicar: si el pétalo mide 0.8\,cm o menos de ancho, es setosa; si mide más de 1.75\,cm, virginica. La regresión logística alcanza el 96\,\%. Para una aplicación de demostración, cualquiera de los dos es suficiente.
+
+\section{La aplicación}
+La aplicación completa tiene unas 80 líneas. Sus partes son:
+\begin{itemize}
+\item \textbf{Carga en caché}. \texttt{@st.cache\_data} guarda el resultado de cargar los datos y \texttt{@st.cache\_resource} el modelo entrenado; sin ellos se repetirían en cada interacción.
+\item \textbf{Barra lateral} con un filtro de especies (\texttt{st.sidebar.multiselect}).
+\item \textbf{Pestañas} (\texttt{st.tabs}): una de exploración y otra de predicción.
+\item \textbf{Exploración}: indicadores con \texttt{st.metric}, una tabla de medias, y gráficas de dispersión e histogramas de Plotly cuyos ejes elige el usuario.
+\item \textbf{Predicción}: cuatro deslizadores para las medidas de una flor nueva, la especie predicha y la probabilidad de cada clase.
+\end{itemize}
+
+\begin{lstlisting}[style=py,caption={Núcleo de la aplicación (\texttt{codigo/apps/iris.py}).}]
+@st.cache_data
+def cargar_datos():
+    ...
+
+df = cargar_datos()
+especies = st.sidebar.multiselect("Especies", df.especie.unique().tolist(),
+                                  default=df.especie.unique().tolist())
+datos = df[df.especie.isin(especies)]
+pestana_eda, pestana_modelo = st.tabs(["Exploración", "Predicción"])
+
+with pestana_eda:
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Flores", len(datos))
+    x = st.selectbox("Eje x", variables, index=2)
+    y = st.selectbox("Eje y", variables, index=3)
+    st.plotly_chart(px.scatter(datos, x=x, y=y, color="especie"))
+
+with pestana_modelo:
+    modelo, exactitud = entrenar(df)
+    entrada = {v: st.slider(v, float(df[v].min()), float(df[v].max()),
+                            float(df[v].median()), 0.1) for v in variables}
+    proba = pd.Series(modelo.predict_proba(pd.DataFrame([entrada]))[0],
+                      index=modelo.classes_)
+    st.success(f"Especie predicha: **{proba.idxmax()}**")
+    st.bar_chart(proba)
+\end{lstlisting}
+
+\section{Probar la aplicación}
+Una aplicación también se prueba. El módulo \texttt{streamlit.testing} ejecuta la aplicación sin navegador, permite mover sus widgets desde el código y revisar lo que muestra. Así se comprueba que el filtro funciona y que una flor con pétalos grandes se clasifica como virginica.
+
+\cod{28_prueba_app}{Prueba automática de la aplicación.}
+
+Estas pruebas pueden correr en GitHub Actions cada vez que se modifica el código, igual que la compilación de este libro.
+
+\section{Publicar}
+Para compartir la aplicación hay varias opciones: Streamlit Community Cloud (gratuito, conectado a un repositorio público de GitHub), Hugging Face Spaces, o un servidor propio o contenedor (capítulo~24). En todos los casos el repositorio debe incluir \texttt{requirements.txt}. Si la aplicación usa datos personales o de salud, no debe publicarse en un servicio abierto: debe correr en la infraestructura de la institución y con control de acceso.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item No usar caché y reentrenar el modelo en cada clic.
+\item Instalar las bibliotecas fuera del entorno virtual.
+\item Mostrar una predicción sin decir qué tan confiable es el modelo.
+\item Publicar datos sensibles en un servicio abierto.
+\item Llenar la aplicación de gráficas sin una pregunta que las guíe.
+\end{itemize}
+
+\section{Resumen}
+Streamlit convierte un análisis en Python en una aplicación web interactiva. El proyecto Iris recorre el ciclo completo: entorno virtual, análisis exploratorio guiado por preguntas, un modelo sencillo comparado contra un modelo base, una aplicación con filtros, gráficas y predicción, y pruebas automáticas.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Con el árbol de profundidad 2, clasifique una flor con pétalo de 4.5\,cm de largo y 1.5\,cm de ancho.
+\item Explique por qué el modelo base tiene exactitud de 1/3 en Iris.
+\item Clasifique cada variable de Iris según el capítulo~5 (tipo y escala).
+\item ¿Qué pasaría con la aplicación si se elimina \texttt{@st.cache\_resource}?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Agregue a la aplicación una pestaña con la matriz de confusión del modelo en validación cruzada.
+\item Agregue un botón para descargar los datos filtrados en CSV (\texttt{st.download\_button}).
+\item Permita al usuario elegir entre el árbol y la regresión logística.
+\item Escriba una prueba que verifique que una flor con pétalo de 1.4 por 0.2\,cm se clasifica como setosa.
+\item Adapte la aplicación a otro conjunto de datos de este libro, por ejemplo el de abandono del capítulo~20.
+\end{enumerate}
+\material{28\_aplicaciones\_de\_datos\_con\_streamlit\_el\_proyecto\_iris.ipynb}

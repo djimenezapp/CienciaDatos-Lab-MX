@@ -1,0 +1,21 @@
+\begin{codigo}
+from shapely.geometry import box
+rng = np.random.default_rng(27)
+L, lado = 15, 1000.0
+x0, y0 = 480000, 2135000
+celdas = [box(x0 + j * lado, y0 + i * lado, x0 + (j + 1) * lado, y0 + (i + 1) * lado) for i in range(L) for j in range(L)]
+zonas = gpd.GeoDataFrame({"zona": range(L * L)}, geometry=celdas, crs="EPSG:32614")
+cx, cy = zonas.centroid.x.values, zonas.centroid.y.values
+d1 = np.hypot(cx - (x0 + 4000), cy - (y0 + 10000)); d2 = np.hypot(cx - (x0 + 11500), cy - (y0 + 4000))
+zonas["poblacion"] = rng.integers(2000, 8000, L * L)
+riesgo = 0.002 + 0.010 * np.exp(-(d1 / 2500) ** 2) + 0.007 * np.exp(-(d2 / 2000) ** 2)
+# casos individuales con ubicación puntual
+n_casos = rng.poisson(zonas.poblacion * riesgo)
+xs = np.concatenate([rng.uniform(g.bounds[0], g.bounds[2], k) for g, k in zip(zonas.geometry, n_casos)])
+ys = np.concatenate([rng.uniform(g.bounds[1], g.bounds[3], k) for g, k in zip(zonas.geometry, n_casos)])
+casos = gpd.GeoDataFrame(geometry=gpd.points_from_xy(xs, ys), crs="EPSG:32614")
+print(f"{len(zonas)} zonas, {len(casos)} casos")
+\end{codigo}
+\begin{salida}
+225 zonas, 3716 casos
+\end{salida}

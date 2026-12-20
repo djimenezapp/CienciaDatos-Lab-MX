@@ -1,0 +1,17 @@
+\begin{codigo}
+final = make_pipeline(prep, LogisticRegression(max_iter=2000)).fit(tr[num + cat], tr.inasistencia)
+te = te.assign(riesgo=final.predict_proba(te[num + cat])[:, 1])
+filas = []
+for k in [0.1, 0.2, 0.3, 0.5]:
+    top = te.nlargest(int(k * len(te)), "riesgo")
+    filas.append({"llamar al": f"{k:.0%}", "llamadas": len(top), "inasistencias captadas": top.inasistencia.sum(),
+                  "% del total": top.inasistencia.sum() / te.inasistencia.sum(), "tasa en el grupo": top.inasistencia.mean()})
+print(pd.DataFrame(filas).round(3).to_string(index=False))
+\end{codigo}
+\begin{salida}
+llamar al  llamadas  inasistencias captadas  % del total  tasa en el grupo
+      10%       241                     139        0.219             0.577
+      20%       483                     248        0.391             0.513
+      30%       725                     336        0.529             0.463
+      50%      1209                     462        0.728             0.382
+\end{salida}

@@ -1,0 +1,12 @@
+\begin{codigo}
+from sklearn.metrics.pairwise import cosine_similarity
+vec = mod[0]
+consulta = vec.transform(["el paquete llegó roto"])
+sim = cosine_similarity(consulta, vec.transform(Xa)).ravel()
+for i in sim.argsort()[::-1][:3]: print(f"{sim[i]:.3f} | {Xa[i]}")
+\end{codigo}
+\begin{salida}
+0.488 | nunca llegó roto caja producto
+0.461 | decepcionado caja nunca llegó roto paquete
+0.429 | nunca llegó roto entrega caja malo
+\end{salida}

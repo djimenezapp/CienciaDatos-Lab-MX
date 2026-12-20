@@ -1,0 +1,16 @@
+\begin{codigo}
+import numpy as np
+import pandas as pd
+def haversine(lat1, lon1, lat2, lon2, R=6371.0):
+    p1, p2 = np.radians(lat1), np.radians(lat2)
+    dphi, dlmb = p2 - p1, np.radians(lon2 - lon1)
+    a = np.sin(dphi / 2) ** 2 + np.cos(p1) * np.cos(p2) * np.sin(dlmb / 2) ** 2
+    return 2 * R * np.arcsin(np.sqrt(a))
+zocalo, cu = (19.4326, -99.1332), (19.3320, -99.1870)
+print(f"Zócalo – Ciudad Universitaria: {haversine(*zocalo, *cu):.2f} km")
+print(f"Ciudad de México – Monterrey: {haversine(19.4326, -99.1332, 25.6866, -100.3161):.0f} km")
+\end{codigo}
+\begin{salida}
+Zócalo – Ciudad Universitaria: 12.53 km
+Ciudad de México – Monterrey: 706 km
+\end{salida}

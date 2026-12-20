@@ -1,0 +1,16 @@
+\begin{codigo}
+from sklearn.dummy import DummyRegressor
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+def metricas(y, p):
+    return {"MAE": mean_absolute_error(y, p), "RMSE": mean_squared_error(y, p) ** 0.5, "R²": r2_score(y, p)}
+filas = {}
+for nombre, m in [("base: la media", DummyRegressor()), ("regresión lineal", LinearRegression())]:
+    filas[nombre] = metricas(y_va, m.fit(X_tr, y_tr).predict(X_va))
+print(pd.DataFrame(filas).T.round(2))
+\end{codigo}
+\begin{salida}
+                    MAE   RMSE    R²
+base: la media    60.85  71.09 -0.10
+regresión lineal  47.10  57.91  0.27
+\end{salida}

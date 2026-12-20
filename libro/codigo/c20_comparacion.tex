@@ -1,0 +1,44 @@
+\begin{codigo}
+import time
+from sklearn.compose import make_column_transformer
+from sklearn.preprocessing import OneHotEncoder
+from sklearn.pipeline import make_pipeline
+from sklearn.model_selection import StratifiedKFold, cross_validate, train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import (BaggingClassifier, RandomForestClassifier, GradientBoostingClassifier,
+                              HistGradientBoostingClassifier, StackingClassifier, VotingClassifier)
+from sklearn.linear_model import LogisticRegression
+from xgboost import XGBClassifier
+X = telco.drop(columns="abandono"); y = telco.abandono
+X_dev, X_te, y_dev, y_te = train_test_split(X, y, test_size=0.2, stratify=y, random_state=20)
+cat = ["contrato", "internet"]
+prep = lambda: make_column_transformer((OneHotEncoder(handle_unknown="ignore"), cat), remainder="passthrough")
+modelos = {
+    "árbol (prof. 5)": DecisionTreeClassifier(max_depth=5, random_state=0),
+    "bagging de árboles": BaggingClassifier(DecisionTreeClassifier(), n_estimators=200, random_state=0),
+    "bosque aleatorio": RandomForestClassifier(300, min_samples_leaf=5, random_state=0),
+    "gradient boosting": GradientBoostingClassifier(random_state=0),
+    "hist. gradient boosting": HistGradientBoostingClassifier(random_state=0),
+    "XGBoost": XGBClassifier(n_estimators=300, learning_rate=0.05, max_depth=4, random_state=0),
+    "regresión logística": LogisticRegression(max_iter=2000),
+}
+cv = StratifiedKFold(5, shuffle=True, random_state=0)
+filas = []
+for nombre, m in modelos.items():
+    t0 = time.perf_counter()
+    r = cross_validate(make_pipeline(prep(), m), X_dev, y_dev, cv=cv, scoring=["roc_auc", "f1", "average_precision"])
+    filas.append({"modelo": nombre, "ROC-AUC": r["test_roc_auc"].mean(), "PR-AUC": r["test_average_precision"].mean(),
+                  "F1 (umbral 0.5)": r["test_f1"].mean(), "segundos": time.perf_counter() - t0})
+res = pd.DataFrame(filas).sort_values("ROC-AUC", ascending=False)
+print(res.round(3).to_string(index=False))
+\end{codigo}
+\begin{salida}
+                 modelo  ROC-AUC  PR-AUC  F1 (umbral 0.5)  segundos
+    regresión logística    0.832   0.811            0.768     0.340
+      gradient boosting    0.826   0.804            0.763     1.703
+                XGBoost    0.822   0.801            0.760     0.632
+       bosque aleatorio    0.820   0.794            0.757     4.693
+hist. gradient boosting    0.815   0.793            0.754     1.104
+        árbol (prof. 5)    0.809   0.775            0.758     0.153
+     bagging de árboles    0.799   0.773            0.732     6.756
+\end{salida}

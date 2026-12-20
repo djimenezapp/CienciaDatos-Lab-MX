@@ -1,0 +1,134 @@
+\chapter{Ciencia de datos espaciales}
+\begin{objetivos}
+\item Distinguir coordenadas geográficas y proyectadas, y elegir el sistema de referencia adecuado.
+\item Calcular distancias sobre la Tierra con la fórmula de haversine.
+\item Unir datos por su ubicación (unión espacial) y calcular tasas por zona.
+\item Calcular e interpretar el índice de Moran global y los indicadores locales (LISA).
+\item Evaluar modelos con validación cruzada espacial.
+\end{objetivos}
+
+\section{Por qué el espacio es especial}
+Casi todos los datos ocurren en algún lugar: un caso de enfermedad, una venta, un socavón, una estación del Metro, un sensor de calidad del aire. La primera ley de la geografía, atribuida a Waldo Tobler, lo resume: \emph{todo está relacionado con todo, pero las cosas cercanas están más relacionadas que las lejanas}. Esta dependencia rompe un supuesto de muchos métodos estadísticos, el de observaciones independientes, y a la vez es información valiosa: permite detectar focos, interpolar y entender procesos que se propagan.
+
+La ciencia de datos espaciales combina el ciclo de vida de este libro con los sistemas de información geográfica (SIG). En Python, GeoPandas extiende a pandas con una columna de geometría (puntos, líneas o polígonos) y con operaciones espaciales.
+
+\section{Coordenadas y proyecciones}
+Un punto en la Tierra se describe con su \emph{latitud} (de $-90^\circ$ a $90^\circ$) y su \emph{longitud} (de $-180^\circ$ a $180^\circ$). En México las longitudes son negativas: el Zócalo está en $(19.4326, -99.1332)$. Estas coordenadas geográficas usan el sistema WGS84, con código EPSG:4326.
+
+Los grados no son unidades de distancia: un grado de longitud mide unos 111\,km en el ecuador y cada vez menos hacia los polos. Para medir distancias y áreas hay dos caminos:
+\begin{itemize}
+\item Usar fórmulas sobre la esfera, como la de \emph{haversine}.
+\item \emph{Proyectar} a un plano en metros. Para la Ciudad de México se usa con frecuencia UTM zona 14 norte (EPSG:32614).
+\end{itemize}
+
+\begin{amano}
+La fórmula de haversine, con $\varphi$ la latitud, $\lambda$ la longitud (en radianes) y $R=6\,371$\,km, es
+\[
+d=2R\arcsin\sqrt{\sin^2\frac{\Delta\varphi}{2}+\cos\varphi_1\cos\varphi_2\sin^2\frac{\Delta\lambda}{2}}.
+\]
+Del Zócalo $(19.4326, -99.1332)$ a Ciudad Universitaria $(19.3320, -99.1870)$: $\Delta\varphi=-0.1006^\circ=-0.001756$ rad y $\Delta\lambda=-0.0538^\circ=-0.000939$ rad.
+\begin{itemize}
+\item $\sin^2(\Delta\varphi/2)=(0.000878)^2=7.71\times10^{-7}$.
+\item $\cos\varphi_1\cos\varphi_2\sin^2(\Delta\lambda/2)=0.9430\times0.9436\times(0.000470)^2=1.96\times10^{-7}$.
+\item $d=2(6371)\arcsin\sqrt{9.67\times10^{-7}}=12742\times0.000983=12.5$\,km.
+\end{itemize}
+\end{amano}
+
+\cod{27_haversine}{Distancias con la fórmula de haversine.}
+
+\cod{27_proyeccion}{Los mismos puntos proyectados a UTM 14N.}
+
+Las dos distancias difieren en unos 50 metros (12.53 contra 12.48\,km), una discrepancia irrelevante a escala de ciudad. En cambio, la ``distancia'' calculada directamente sobre los grados (0.114) no tiene unidades útiles: es un error común.
+
+\section{Una ciudad simulada}
+Simulamos una ciudad dividida en una rejilla de $15\times15$ zonas de un kilómetro por lado, con su población, y la ubicación de cada caso de una enfermedad. El riesgo es mayor alrededor de dos focos, uno al noroeste y otro al sureste. Este diseño sigue la lógica de los análisis espaciales de COVID-19 en México: casos georreferenciados que se agregan por unidad territorial.
+
+\cod{27_rejilla}{Zonas (polígonos) y casos (puntos) en coordenadas UTM.}
+
+\subsection{Unión espacial}
+La \emph{unión espacial} es el \texttt{merge} de los datos geográficos: en lugar de una llave común, une las filas por una relación entre geometrías (un punto \emph{dentro de} un polígono, dos polígonos que \emph{se tocan}, objetos a menos de cierta distancia).
+
+\cod{27_union}{Casos por zona y tasa por cada 1\,000 habitantes.}
+
+Comparar conteos sería engañoso, porque las zonas más pobladas tienen más casos aunque su riesgo sea igual. Por eso se calcula una \emph{tasa}: casos por cada 1\,000 habitantes.
+
+\figura{f27_mapas}{Casos, tasa por zona y agrupamientos locales.}
+
+\section{Autocorrelación espacial}
+El mapa de tasas sugiere zonas altas juntas, pero el ojo encuentra patrones incluso en datos al azar. El \emph{índice de Moran}~\cite{moran} mide si los valores de zonas vecinas se parecen más de lo esperado:
+\[
+I=\frac{n}{S_0}\,\frac{\sum_i\sum_j w_{ij}\,z_iz_j}{\sum_i z_i^2},
+\]
+donde $z_i=x_i-\bar x$, $w_{ij}$ es el peso de vecindad entre las zonas $i$ y $j$, y $S_0=\sum_i\sum_j w_{ij}$. $I$ cercano a $+1$ indica agrupamiento de valores parecidos; cercano a $-1$, alternancia; su valor esperado sin autocorrelación es $-1/(n-1)$, casi cero.
+
+\begin{amano}
+Cuatro zonas en fila con valores 10, 8, 2 y 1. Cada una es vecina de las contiguas: $w_{12}=w_{21}=w_{23}=w_{32}=w_{34}=w_{43}=1$, así que $S_0=6$. La media es 5.25 y las desviaciones $z=(4.75,\,2.75,\,-3.25,\,-4.25)$.
+\begin{itemize}
+\item Numerador: $2(z_1z_2+z_2z_3+z_3z_4)=2(13.06-8.94+13.81)=35.88$.
+\item Denominador: $\sum z_i^2=22.56+7.56+10.56+18.06=58.75$.
+\item $I=\frac{4}{6}\cdot\frac{35.88}{58.75}=0.407$.
+\end{itemize}
+Los valores altos están juntos al inicio y los bajos al final: autocorrelación positiva.
+\end{amano}
+
+\cod{27_moran_mano}{El ejemplo a mano en código.}
+
+Para las 225 zonas usamos pesos de tipo \emph{reina} (vecinas las zonas que comparten un lado o un vértice), normalizados por fila. La significancia se obtiene con una \emph{prueba de permutación}: se reparten los valores al azar entre las zonas 999 veces y se ve cuántas veces el índice supera al observado.
+
+\cod{27_moran}{Índice de Moran global con prueba de permutación.}
+
+\begin{interpretacion}$I=0.683$ está muy por encima de lo que producen los valores al azar (el percentil 95 de las permutaciones es 0.054), con $p=0.001$, el valor mínimo posible con 999 permutaciones. La tasa de la enfermedad está fuertemente agrupada en el espacio. El índice global dice \emph{que} hay agrupamiento, pero no \emph{dónde}.\end{interpretacion}
+
+\subsection{Indicadores locales (LISA)}
+El índice de Moran local~\cite{anselin} descompone el global zona por zona: $I_i=z_i\sum_j w_{ij}z_j$. Combinando el signo de cada zona con el de su rezago espacial (el promedio de sus vecinas) se obtienen cuatro tipos: \emph{alto-alto} (focos), \emph{bajo-bajo}, y los atípicos espaciales \emph{alto-bajo} y \emph{bajo-alto}.
+
+\cod{27_lisa}{Clasificación LISA con significancia por permutación.}
+
+Las 39 zonas alto-alto coinciden con los dos focos de la simulación (figura). Con 225 pruebas simultáneas, al nivel 0.05 se esperan unas 11 zonas significativas solo por azar; en la práctica conviene usar un nivel más estricto o una corrección por comparaciones múltiples.
+
+\section{Validación cruzada espacial}
+Si los datos tienen autocorrelación, una zona de prueba casi siempre tiene vecinas en el entrenamiento, y el modelo ``copia'' sus valores. La validación cruzada al azar sobreestima el desempeño. La alternativa es separar en \emph{bloques espaciales}: los pliegues son regiones contiguas.
+
+\cod{27_vc_espacial}{Bosque aleatorio con las coordenadas como predictoras: pliegues al azar y por bloques.}
+
+El $R^2$ cae de 0.70 a 0.29: el modelo es bueno interpolando entre zonas cercanas, pero mucho peor prediciendo una región que no vio. Si el objetivo es predecir en zonas nuevas, la segunda cifra es la honesta.
+
+\section{Más allá de este capítulo}
+\begin{itemize}
+\item \textbf{Regresión geográficamente ponderada} (GWR): coeficientes que cambian de una zona a otra.
+\item \textbf{Interpolación} (kriging, distancia inversa) para estimar valores entre sensores, como en el monitoreo de la calidad del aire.
+\item \textbf{Modelos epidemiológicos espaciales}, como los modelos SEIRD con movilidad entre regiones.
+\item \textbf{Análisis de redes}: rutas, accesibilidad a hospitales, tiempos de traslado.
+\item \textbf{Bibliotecas}: PySAL (\texttt{libpysal}, \texttt{esda}) para pesos y autocorrelación, \texttt{folium} y Plotly para mapas interactivos, OSMnx para calles.
+\end{itemize}
+En México, el INEGI publica el Marco Geoestadístico (entidades, municipios, AGEB y manzanas) que permite unir cualquier dato con clave geográfica a su polígono.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Medir distancias o áreas en grados.
+\item Mezclar capas con sistemas de referencia distintos.
+\item Invertir latitud y longitud (Shapely usa el orden $x$ = longitud, $y$ = latitud).
+\item Mapear conteos en lugar de tasas.
+\item Olvidar que los resultados dependen del tamaño y la forma de las zonas (problema de la unidad de área modificable).
+\item Validar al azar modelos espaciales.
+\end{itemize}
+
+\section{Resumen}
+Los datos espaciales llevan una geometría y un sistema de referencia. Las distancias se calculan con haversine o en una proyección en metros. La unión espacial agrega puntos a zonas, y las tasas permiten compararlas. El índice de Moran mide la autocorrelación global y los indicadores LISA localizan los focos. Cuando hay autocorrelación, la validación debe hacerse por bloques espaciales.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Calcule con haversine la distancia entre Guadalajara $(20.6597, -103.3496)$ y la Ciudad de México.
+\item Calcule el índice de Moran para cuatro zonas en fila con valores 10, 1, 10 y 1. Interprete el signo.
+\item Una zona tiene 30 casos y 12\,000 habitantes; otra, 10 casos y 2\,000 habitantes. ¿Cuál tiene mayor tasa por cada 1\,000 habitantes?
+\item ¿Por qué no se debe calcular un área con coordenadas en EPSG:4326?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Repita el índice de Moran con pesos de tipo torre (solo vecinos que comparten un lado). ¿Cambia la conclusión?
+\item Simule una ciudad sin focos (riesgo constante) y calcule el índice de Moran y el número de zonas LISA significativas.
+\item Agregue a la rejilla una variable de contaminación con autocorrelación y úsela como predictora junto con la población.
+\item Descargue el Marco Geoestadístico del INEGI para su alcaldía o municipio y haga un mapa de población por AGEB.
+\end{enumerate}
+\material{27\_ciencia\_de\_datos\_espaciales.ipynb}

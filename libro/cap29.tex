@@ -1,0 +1,144 @@
+\chapter{Proyecto integrador}
+\begin{objetivos}
+\item Planear un proyecto de ciencia de datos completo con las fases de CRISP-DM.
+\item Conocer los entregables y los criterios con que se evalúa el proyecto final.
+\item Recorrer un ejemplo integrado: dos fuentes, calidad, integración, exploración, modelo con partición temporal y decisión.
+\item Comunicar los resultados en un reporte técnico y en una presentación ejecutiva.
+\end{objetivos}
+
+\section{Propósito}
+Este capítulo no introduce técnicas nuevas: reúne las de todo el libro en un solo proyecto. El objetivo es que el estudiante pase de una pregunta de una organización real a una recomendación respaldada por datos, y que deje un repositorio que otra persona pueda reproducir.
+
+\section{Etapas y entregables}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{p{2.9cm}Yp{2.6cm}}
+\toprule
+Etapa (CRISP-DM) & Preguntas que debe responder & Capítulos \\
+\midrule
+Comprensión del negocio & ¿Qué decisión se apoyará? ¿Quién la toma? ¿Cómo se medirá el éxito? & 2, 3 \\
+Comprensión de los datos & ¿Qué fuentes hay? ¿Qué tipo tiene cada variable? ¿Qué muestran la estadística descriptiva y las gráficas? & 5 a 8 \\
+Preparación & ¿Qué problemas de calidad hay y cómo se resolvieron? ¿Cómo se integraron las fuentes? & 9 a 14, 15 a 18 \\
+Modelado & ¿Contra qué modelo base se compara? ¿Cómo se validó? ¿Qué métrica y por qué? & 19 a 23 \\
+Evaluación & ¿El resultado responde la pregunta de negocio? ¿Qué limitaciones y sesgos tiene? & 3, 24, 25, 26 \\
+Despliegue & ¿Cómo lo usará la organización? ¿Cómo se monitoreará? & 24, 28 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Los entregables son cuatro:
+\begin{enumerate}
+\item \textbf{Propuesta} (una cuartilla): pregunta, usuarios, fuentes de datos, métrica de éxito y riesgos éticos o legales.
+\item \textbf{Repositorio} con la estructura del capítulo~4: \texttt{datos/}, \texttt{notebooks/}, \texttt{src/}, \texttt{requirements.txt} y un \texttt{README.md} que explique cómo reproducir los resultados.
+\item \textbf{Reporte técnico} de 10 a 15 páginas.
+\item \textbf{Presentación ejecutiva} de 10 minutos y, de preferencia, una aplicación en Streamlit.
+\end{enumerate}
+
+\section{Elegir el problema y los datos}
+Un buen proyecto tiene una pregunta concreta, un usuario identificable y datos suficientes para responderla. Fuentes abiertas útiles en México: datos.gob.mx, el INEGI (censos, ENOE, DENUE, Marco Geoestadístico), los datos abiertos de la Secretaría de Salud, el portal de datos de la Ciudad de México (afluencia del Metro, incidentes viales, calidad del aire) y el Banco de México. También se pueden usar datos de la organización donde trabaja el estudiante, siempre anonimizados y con autorización (capítulo~26).
+
+Señales de un mal planteamiento: la pregunta es ``analizar los datos de X''; nadie tomaría una decisión distinta con el resultado; los datos no contienen la variable que se quiere predecir; o el proyecto depende de datos personales sin un fundamento para usarlos.
+
+\section{Un ejemplo de principio a fin}
+Una red de clínicas quiere reducir las inasistencias a citas. Cada cita perdida es un consultorio desocupado y un paciente sin atender. La propuesta es estimar el riesgo de inasistencia de cada cita para llamar el día anterior a los pacientes con mayor riesgo. Los datos son simulados, pero tienen los problemas típicos de los datos reales.
+
+\subsection{Datos crudos de dos fuentes}
+Hay un padrón de pacientes (edad, sexo, alcaldía, distancia a la clínica) y un registro de citas (fechas de agenda y de cita, especialidad, recordatorio por SMS y si el paciente asistió).
+
+\cod{29_datos}{Padrón de pacientes y registro de citas.}
+
+\subsection{Calidad e integración}
+\cod{29_calidad}{Duplicados, valores imposibles, faltantes, integración y nuevas variables.}
+
+Se eliminaron 60 citas duplicadas; las 40 edades de 999 (un código de ``sin dato'') se convirtieron en faltantes, y la unión se validó como de muchos a uno para detectar pacientes repetidos (capítulo~12). Se construyeron dos variables: los días de anticipación con que se agendó la cita y el día de la semana.
+
+\subsection{Exploración}
+\cod{29_exploracion}{Tasa de inasistencia por anticipación y por recordatorio.}
+
+Las citas agendadas con más de tres semanas de anticipación tienen casi el triple de inasistencia que las de la misma semana, y el recordatorio por SMS se asocia con una tasa menor (20\,\% contra 33\,\%). Esto último es una asociación: si los recordatorios no se enviaron al azar, no prueba que el SMS cause la asistencia.
+
+\subsection{Modelo}
+Las citas tienen orden temporal, así que se entrena con enero a agosto y se prueba con septiembre y octubre (capítulo~19). Todo el preprocesamiento (imputación, estandarización, codificación) va dentro de un \emph{pipeline} para evitar la fuga de información (capítulo~14).
+
+\cod{29_modelo}{Comparación de modelos con partición temporal.}
+
+La regresión logística supera al modelo base y al boosting, y es más fácil de explicar al personal de las clínicas. Un ROC-AUC de 0.72 es modesto, pero suficiente si ordena bien a los pacientes para una acción barata como una llamada.
+
+\subsection{De la predicción a la decisión}
+La pregunta del negocio no es ``¿qué tan exacto es el modelo?'' sino ``¿a quién llamamos?''. Se ordenan las citas por riesgo y se calcula cuántas inasistencias caen en el grupo de mayor riesgo.
+
+\cod{29_decision}{Inasistencias captadas según el porcentaje de citas a las que se llama.}
+
+\begin{interpretacion}Llamando al 20\,\% de los pacientes con mayor riesgo se cubre el 39\,\% de las inasistencias; en ese grupo, una de cada dos citas se pierde, frente a una de cada cuatro en general. La decisión final depende del costo de una llamada, de cuántas inasistencias se evitan con ella y de la capacidad del personal (capítulo~3). Para saber si las llamadas realmente reducen las inasistencias, lo correcto es un piloto con asignación al azar: llamar a una parte de los pacientes de alto riesgo y comparar con los que no recibieron llamada.\end{interpretacion}
+
+\section{Estructura del reporte técnico}
+\begin{enumerate}
+\item \textbf{Resumen ejecutivo} (media cuartilla): pregunta, hallazgo principal y recomendación.
+\item \textbf{Contexto y pregunta}: la organización, la decisión y la métrica de éxito.
+\item \textbf{Datos}: fuentes, diccionario de variables, periodo, tamaño y limitaciones.
+\item \textbf{Preparación}: problemas de calidad encontrados y cómo se resolvieron.
+\item \textbf{Análisis exploratorio}: de tres a cinco hallazgos, cada uno con una gráfica.
+\item \textbf{Modelado}: modelo base, modelos comparados, validación y métricas.
+\item \textbf{Evaluación}: resultado en términos del negocio, interpretación, sesgos y riesgos.
+\item \textbf{Recomendaciones y siguientes pasos}.
+\item \textbf{Anexos}: enlace al repositorio y versiones de las bibliotecas.
+\end{enumerate}
+
+\section{Rúbrica de evaluación}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{p{3.1cm}Yr}
+\toprule
+Criterio & Nivel sobresaliente & Peso \\
+\midrule
+Planteamiento & Pregunta concreta ligada a una decisión, con usuario y métrica de éxito & 15\,\% \\
+Datos y preparación & Fuentes documentadas; problemas de calidad detectados, resueltos y justificados & 20\,\% \\
+Análisis exploratorio & Hallazgos relevantes, gráficas claras y bien rotuladas & 15\,\% \\
+Modelado y validación & Modelo base, validación adecuada al tipo de datos, sin fuga de información & 20\,\% \\
+Evaluación y ética & Resultados traducidos al negocio; limitaciones, sesgos y privacidad discutidos & 15\,\% \\
+Reproducibilidad & El repositorio corre de principio a fin con las instrucciones del README & 10\,\% \\
+Comunicación & Presentación clara para un público no técnico, en el tiempo asignado & 5\,\% \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Lista de verificación antes de entregar}
+\begin{itemize}
+\item ¿La primera página dice qué se recomienda y por qué?
+\item ¿Cada gráfica tiene título, ejes con unidades y una conclusión?
+\item ¿Se comparó contra un modelo base?
+\item ¿El conjunto de prueba se usó una sola vez?
+\item ¿Se respetó el orden temporal o espacial al validar?
+\item ¿Se explicaron los errores del modelo y a quién afectan?
+\item ¿Los datos personales se anonimizaron?
+\item ¿Otra persona puede clonar el repositorio y obtener los mismos resultados?
+\end{itemize}
+
+\section{Ideas de proyecto}
+\begin{itemize}
+\item Detección de anomalías en la afluencia diaria del Metro de la Ciudad de México.
+\item Zonas prioritarias de atención por socavones o baches a partir de reportes ciudadanos.
+\item Islas de calor urbanas con imágenes de satélite y datos de temperatura.
+\item Calidad del aire y consultas por enfermedades respiratorias.
+\item Abandono escolar en una licenciatura con datos administrativos anonimizados.
+\item Valor de la vivienda con variables espaciales y de gentrificación.
+\item Clasificación de quejas de un centro de atención a partir de su texto.
+\end{itemize}
+
+\section{Resumen}
+El proyecto integrador recorre todas las fases de CRISP-DM y produce cuatro entregables: propuesta, repositorio reproducible, reporte técnico y presentación ejecutiva. El ejemplo de inasistencias muestra el camino completo: integrar dos fuentes, corregir la calidad, explorar, validar con partición temporal y convertir la predicción en una decisión con costos y capacidad. El mejor proyecto no es el de mayor exactitud, sino el que responde con claridad una pregunta que importa.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Escriba la propuesta de una cuartilla para uno de los proyectos de la lista de ideas.
+\item Cada llamada cuesta 15 pesos y evita la mitad de las inasistencias de los pacientes a quienes se llama; cada inasistencia cuesta 400 pesos. ¿Cuál es la probabilidad mínima de inasistencia a partir de la cual conviene llamar?
+\item Con los resultados de la tabla de decisión, calcule el beneficio neto de llamar al 20\,\% de mayor riesgo.
+\item ¿Por qué la diferencia de inasistencia entre citas con y sin SMS no prueba que el SMS funcione?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Calcule el beneficio neto del ejercicio anterior para llamar al 10, 20, 30, 50 y 100\,\% de las citas. ¿Qué porcentaje conviene?
+\item Agregue como variable el número de inasistencias previas de cada paciente, calculado solo con citas anteriores a la fecha de cada cita.
+\item Construya una aplicación de Streamlit que muestre la lista de pacientes a llamar mañana.
+\item Revise si el modelo tiene desempeño distinto por alcaldía o por sexo (capítulo~26).
+\end{enumerate}
+\material{29\_proyecto\_integrador\_un\_ejemplo\_de\_principio\_a\_fin.ipynb}

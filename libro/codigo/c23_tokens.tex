@@ -1,0 +1,14 @@
+\begin{codigo}
+import re
+import numpy as np
+import pandas as pd
+docs = ["El envío llegó rápido y el producto es excelente",
+        "El producto llegó roto y el envío tardó mucho",
+        "Excelente atención, el producto es tal como se describe"]
+def tokenizar(t):
+    return re.findall(r"[a-záéíóúüñ]+", t.lower())
+print([tokenizar(d) for d in docs])
+\end{codigo}
+\begin{salida}
+[['el', 'envío', 'llegó', 'rápido', 'y', 'el', 'producto', 'es', 'excelente'], ['el', 'producto', 'llegó', 'roto', 'y', 'el', 'envío', 'tardó', 'mucho'], ['excelente', 'atención', 'el', 'producto', 'es', 'tal', 'como', 'se', 'describe']]
+\end{salida}

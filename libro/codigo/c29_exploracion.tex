@@ -1,0 +1,14 @@
+\begin{codigo}
+df["anticipacion_cat"] = pd.cut(df.anticipacion_dias, [-1, 7, 21, 60], labels=["0-7", "8-21", "22-59"])
+print(df.groupby("anticipacion_cat", observed=True).inasistencia.mean().round(3).to_string())
+print(df.groupby("recordatorio_sms").inasistencia.mean().round(3).to_string())
+\end{codigo}
+\begin{salida}
+anticipacion_cat
+0-7      0.118
+8-21     0.170
+22-59    0.326
+recordatorio_sms
+False    0.327
+True     0.200
+\end{salida}

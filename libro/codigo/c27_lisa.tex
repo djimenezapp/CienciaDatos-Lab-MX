@@ -1,0 +1,22 @@
+\begin{codigo}
+zv = (zonas.tasa - zonas.tasa.mean()) / zonas.tasa.std()
+rez = Wz @ zv.values
+Ii = zv.values * rez
+perm_i = np.empty((999, len(zonas)))
+vals = zv.values
+for k in range(999):
+    rez_p = Wz @ rng.permutation(vals); perm_i[k] = vals * rez_p
+p_i = (1 + (np.abs(perm_i) >= np.abs(Ii)).sum(0)) / 1000
+tipo = np.select([(zv > 0) & (rez > 0), (zv < 0) & (rez < 0), (zv > 0) & (rez < 0), (zv < 0) & (rez > 0)],
+                 ["alto-alto", "bajo-bajo", "alto-bajo", "bajo-alto"], "")
+zonas["lisa"] = np.where(p_i < 0.05, tipo, "no significativo")
+print(zonas.lisa.value_counts().to_string())
+\end{codigo}
+\begin{salida}
+lisa
+no significativo    169
+alto-alto            39
+bajo-bajo            13
+alto-bajo             3
+bajo-alto             1
+\end{salida}

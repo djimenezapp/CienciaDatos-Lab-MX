@@ -1,0 +1,20 @@
+\begin{codigo}
+from sklearn.decomposition import PCA
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import confusion_matrix
+Xi, Xj, yi, yj = train_test_split(dig.data, dig.target, test_size=0.3, stratify=dig.target, random_state=0)
+for k in [5, 10, 20, 40, 64]:
+    m = make_pipeline(StandardScaler(), PCA(k, random_state=0), LogisticRegression(max_iter=3000)).fit(Xi, yi)
+    print(f"{k:2d} componentes: exactitud = {m.score(Xj, yj):.3f}")
+m = make_pipeline(StandardScaler(), PCA(20, random_state=0), LogisticRegression(max_iter=3000)).fit(Xi, yi)
+cm = confusion_matrix(yj, m.predict(Xj)); np.fill_diagonal(cm, 0)
+i, j = np.unravel_index(cm.argmax(), cm.shape); print(f"Confusión más frecuente: {i} clasificado como {j} ({cm[i, j]} veces)")
+\end{codigo}
+\begin{salida}
+ 5 componentes: exactitud = 0.815
+10 componentes: exactitud = 0.876
+20 componentes: exactitud = 0.952
+40 componentes: exactitud = 0.969
+64 componentes: exactitud = 0.972
+Confusión más frecuente: 8 clasificado como 1 (4 veces)
+\end{salida}

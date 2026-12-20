@@ -1,0 +1,22 @@
+\begin{codigo}
+from sklearn.tree import DecisionTreeRegressor
+filas = []
+for d in [1, 2, 3, 4, 6, 8, 12, None]:
+    m = DecisionTreeRegressor(max_depth=d, random_state=0).fit(X_tr, y_tr)
+    filas.append({"profundidad": "sin límite" if d is None else d,
+                  "RMSE entrenamiento": mean_squared_error(y_tr, m.predict(X_tr)) ** 0.5,
+                  "RMSE validación": mean_squared_error(y_va, m.predict(X_va)) ** 0.5})
+comp = pd.DataFrame(filas)
+print(comp.round(1).to_string(index=False))
+\end{codigo}
+\begin{salida}
+profundidad  RMSE entrenamiento  RMSE validación
+          1                62.3             66.1
+          2                55.8             59.5
+          3                50.1             61.2
+          4                45.0             63.1
+          6                30.3             75.5
+          8                17.8             70.3
+         12                 2.4             75.5
+ sin límite                 0.0             73.6
+\end{salida}

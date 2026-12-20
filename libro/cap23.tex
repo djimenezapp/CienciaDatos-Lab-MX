@@ -1,0 +1,106 @@
+\chapter{Datos no estructurados: texto e imágenes}
+\begin{objetivos}
+\item Convertir textos en una matriz de documentos por términos (bolsa de palabras y TF-IDF).
+\item Calcular TF-IDF y la similitud coseno a mano.
+\item Entrenar e interpretar un clasificador de reseñas.
+\item Representar una imagen como un arreglo de números y clasificar imágenes con un flujo tabular.
+\item Reconocer cuándo se necesitan redes neuronales y representaciones aprendidas (\emph{embeddings}).
+\end{objetivos}
+
+\section{Lo que no cabe en una tabla}
+La mayor parte de los datos que genera una organización no son tablas: reseñas, correos, notas clínicas, publicaciones en redes, fotografías, audios. En el capítulo~5 los llamamos \emph{no estructurados}. Para analizarlos con las herramientas de este libro hay que transformarlos en vectores numéricos. El capítulo retoma el tema~2 del curso de Tecmilenio, donde una tienda en línea combina ventas con reseñas e imágenes de productos.
+
+\section{Del texto a una tabla}
+El procesamiento empieza por \emph{tokenizar}: separar el texto en unidades (palabras, en el caso más simple), pasarlo a minúsculas y quitar la puntuación. Observe que la expresión regular incluye las letras acentuadas del español (capítulo~4).
+
+\cod{23_tokens}{Tokenización de tres reseñas.}
+
+Después se eliminan las \emph{palabras vacías} (artículos, conjunciones) y se cuenta cuántas veces aparece cada término en cada documento: es la \emph{bolsa de palabras}. Se pierde el orden, pero se gana una tabla.
+
+\cod{23_bolsa}{Bolsa de palabras: matriz de documentos por términos.}
+
+\subsection{TF-IDF}
+Un término que aparece en todos los documentos (``producto'') distingue poco. TF-IDF multiplica la frecuencia del término en el documento (TF) por su rareza en la colección (IDF). En scikit-learn,
+\[
+\mathrm{idf}(t)=\ln\frac{1+n}{1+\mathrm{df}(t)}+1,
+\]
+donde $n$ es el número de documentos y $\mathrm{df}(t)$ el número de documentos que contienen a $t$. Después, cada fila se normaliza para que tenga norma euclidiana igual a 1.
+
+\begin{amano}
+Con $n=3$: ``producto'' aparece en los tres documentos, $\mathrm{idf}=\ln(4/4)+1=1$; ``envío'' en dos, $\ln(4/3)+1=1.288$; ``rápido'' en uno, $\ln(4/2)+1=1.693$.
+
+El documento d1 tiene cinco términos con frecuencia 1: envío, excelente y llegó (1.288 cada uno), producto (1) y rápido (1.693). Su norma es
+\[
+\sqrt{3(1.288^2)+1^2+1.693^2}=\sqrt{4.977+1+2.866}=2.974.
+\]
+El peso de ``rápido'' es $1.693/2.974=0.569$ y el de ``producto'', $1/2.974=0.336$: la palabra rara pesa más.
+\end{amano}
+
+\cod{23_tfidf}{Matriz TF-IDF y valores de IDF.}
+
+\section{Clasificación de reseñas}
+Simulamos 2\,000 reseñas positivas y negativas de una tienda en línea, con palabras de opinión, palabras neutras y algo de ruido: una de cada cuatro incluye una palabra de la polaridad contraria.
+
+\cod{23_resenas}{Primeras reseñas simuladas (1 = positiva).}
+
+Con la matriz TF-IDF cualquier clasificador del capítulo~19 funciona. Para texto, los clásicos son Naive Bayes multinomial y la regresión logística. Agregamos \emph{bigramas} (pares de palabras consecutivas) para capturar expresiones como ``no funciona'' o ``nunca llegó''.
+
+\cod{23_modelo_texto}{Clasificación de reseñas y términos con mayor peso.}
+
+\begin{interpretacion}Ambos modelos superan el 94\,\% de exactitud. Los coeficientes de la regresión logística son directamente interpretables: ``roto'', ``devolución'' y ``pésimo'' empujan hacia una reseña negativa; ``excelente'', ``rápido'' y ``perfecto'', hacia una positiva. Esta transparencia es una ventaja de los modelos lineales sobre texto. Con reseñas reales aparecen el sarcasmo, las faltas de ortografía y las negaciones lejanas (``no me pareció para nada excelente''), que la bolsa de palabras no capta.\end{interpretacion}
+
+\subsection{Búsqueda por similitud}
+La \emph{similitud coseno} (capítulo~8) entre vectores TF-IDF permite encontrar los documentos más parecidos a una consulta: es la base de un buscador o de un sistema que agrupa quejas parecidas.
+
+\cod{23_busqueda_sem}{Las tres reseñas más parecidas a ``el paquete llegó roto''.}
+
+\section{Imágenes como arreglos}
+Una imagen digital en escala de grises es una matriz de intensidades; una imagen a color tiene tres matrices (rojo, verde y azul). El conjunto \texttt{digits} de scikit-learn tiene 1\,797 dígitos escritos a mano de $8\times8$ píxeles con valores de 0 a 16.
+
+\cod{23_imagen}{Un dígito como matriz de intensidades.}
+
+\figura[0.85]{f23_digitos}{Los primeros ocho dígitos del conjunto.}
+
+Si se ``aplana'' cada imagen en un vector de 64 valores, obtenemos una tabla de 1\,797 filas y 64 columnas, y podemos aplicar el flujo de los capítulos anteriores: estandarizar, reducir con PCA (capítulo~13) y clasificar.
+
+\cod{23_modelo_img}{Exactitud según el número de componentes principales.}
+
+Con 20 componentes de los 64 originales se alcanza el 95\,\% de exactitud. La confusión más frecuente es entre el 8 y el 1, dígitos con trazos verticales parecidos en una cuadrícula tan pequeña.
+
+\section{Más allá de la bolsa de palabras y los píxeles}
+Aplanar una imagen destruye la relación espacial entre píxeles vecinos, y la bolsa de palabras ignora el orden y el significado. Por eso, con datos reales, se usan:
+\begin{itemize}
+\item \textbf{Redes convolucionales} para imágenes, que aprenden filtros locales (bordes, texturas, formas); se estudian en el capítulo~22.
+\item \textbf{Representaciones aprendidas} (\emph{embeddings}): vectores densos de unos cientos de dimensiones, producidos por un modelo preentrenado, en los que textos o imágenes con significado parecido quedan cerca. Con ellos la búsqueda por similitud encuentra ``me llegó dañado'' aunque no comparta palabras con ``el paquete llegó roto''.
+\item \textbf{Transferencia de aprendizaje}: se toma un modelo entrenado con millones de ejemplos y se ajusta con los datos propios, lo que permite buenos resultados con pocos cientos de ejemplos etiquetados.
+\end{itemize}
+El flujo del proyecto no cambia: convertir en vectores, dividir los datos, entrenar, evaluar contra un modelo base y revisar los errores.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Ajustar el vectorizador con todos los datos antes de la partición; debe ir dentro del \emph{pipeline}.
+\item Quitar los acentos o la letra ñ por accidente al limpiar el texto.
+\item Eliminar ``no'' como palabra vacía: invierte el sentido de muchas reseñas.
+\item Aplanar imágenes grandes sin reducir la dimensión.
+\item Olvidar que las etiquetas de texto real suelen ser ruidosas y desbalanceadas.
+\end{itemize}
+
+\section{Resumen}
+Los datos no estructurados se analizan convirtiéndolos en vectores. En texto, la tokenización, la bolsa de palabras y TF-IDF producen una matriz de documentos por términos a la que se aplican clasificadores y medidas de similitud. En imágenes, los píxeles forman un arreglo que puede aplanarse y reducirse con PCA. Para problemas reales, las redes convolucionales y las representaciones aprendidas capturan el orden, el significado y la estructura espacial que estas técnicas pierden.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Con los documentos ``buen precio'', ``mal precio'' y ``buen servicio'', construya la bolsa de palabras y calcule el IDF de cada término.
+\item Calcule la similitud coseno entre los vectores de conteo de ``buen precio'' y ``buen servicio''.
+\item ¿Cuántos valores tiene una fotografía a color de $640\times480$ píxeles?
+\item ¿Por qué ``no'' no debe estar en la lista de palabras vacías al analizar opiniones?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Quite los bigramas del clasificador de reseñas (\texttt{ngram\_range=(1, 1)}) y compare la exactitud.
+\item Muestre cinco reseñas mal clasificadas y explique por qué el modelo se equivocó.
+\item Grafique la imagen promedio de cada dígito.
+\item Clasifique los dígitos con un bosque aleatorio sin PCA y compare con el resultado del capítulo.
+\end{enumerate}
+\material{23\_datos\_no\_estructurados\_texto\_e\_imagenes.ipynb}
