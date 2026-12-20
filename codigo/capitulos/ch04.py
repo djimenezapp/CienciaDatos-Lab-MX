@@ -97,6 +97,7 @@ escenarios = pd.DataFrame({
 pasajeros_pico = 250_000
 escenarios["horas_ahorro"] = (escenarios.espera_min.iloc[0] - escenarios.espera_min) * pasajeros_pico / 60
 escenarios["costo_hora"] = (escenarios.costo_diario / escenarios.horas_ahorro).replace(np.inf, np.nan)
+escenarios["costo_hora_adicional"] = escenarios.costo_diario.diff() / escenarios.horas_ahorro.diff()
 print(escenarios.round(1).to_string(index=False))
 # %% [md] ## Ejercicio
 Agregue a la práctica 2 una estación más y calcule qué día de la semana tiene la mayor afluencia promedio en cada estación.

@@ -76,7 +76,7 @@ El texto libre (comentarios, quejas, publicaciones) no tiene estructura, pero se
 
 \cod{04_practica3}{Atributos extraídos de comentarios de usuarios y palabras más frecuentes.}
 
-\begin{nota}Al limpiar texto en español hay que cuidar los acentos. En pandas~3, la clase \texttt{\textbackslash w} de las expresiones regulares no reconoce letras acentuadas, y al quitar los signos de puntuación ``tardó'' se convertía en ``tard''. Por eso el código usa una clase de caracteres explícita con las vocales acentuadas, la ü y la ñ. Pruebe siempre la limpieza con ejemplos reales.\end{nota}
+\begin{nota}Al limpiar texto en español hay que cuidar los acentos. En pandas~3, cuyo tipo de texto usa por omisión el motor de expresiones regulares de PyArrow, la clase \texttt{\textbackslash w} no reconoce letras acentuadas, y al quitar los signos de puntuación ``tardó'' se convertía en ``tard''. Por eso el código usa una clase de caracteres explícita con las vocales acentuadas, la ü y la ñ. Pruebe siempre la limpieza con ejemplos reales.\end{nota}
 
 Este es el primer paso del procesamiento de lenguaje natural. El capítulo~23 presenta representaciones más completas del texto.
 
@@ -92,14 +92,14 @@ Un ciclo de Python procesa los elementos uno por uno; una operación de NumPy o 
 
 \cod{04_practica5}{Ciclo de Python frente a una operación vectorizada, y una agrupación sobre 5 millones de filas.}
 
-La operación vectorizada es decenas de veces más rápida, y pandas agrupa 5 millones de filas en una fracción de segundo. Los tiempos dependen de la computadora, pero la conclusión no: con datos grandes, evite los ciclos sobre filas y prefiera las operaciones vectorizadas, \texttt{groupby} y las funciones de las bibliotecas (capítulo~1).
+La operación vectorizada es más de diez veces más rápida (el factor exacto cambia en cada ejecución y suele crecer con el tamaño de los arreglos), y pandas agrupa 5 millones de filas en una fracción de segundo. Los tiempos dependen de la computadora, pero la conclusión no: con datos grandes, evite los ciclos sobre filas y prefiera las operaciones vectorizadas, \texttt{groupby} y las funciones de las bibliotecas (capítulo~1).
 
 \section{Práctica 6: decisiones con datos}
 El objetivo final es apoyar una decisión. Supongamos que se evalúa agregar trenes en hora pico: cada escenario tiene un costo diario y una espera promedio estimada. Una métrica que los hace comparables es el costo por hora de espera ahorrada a los pasajeros.
 
 \cod{04_practica6}{Comparación de escenarios con el costo por hora ahorrada.}
 
-Agregar dos trenes ahorra unas 10\,400 horas de espera al día a un costo de 17.3 pesos por hora; agregar cuatro ahorra 15\,400 horas, pero cada hora adicional sale más cara (23.4 pesos). La decisión depende del presupuesto y de cuánto vale una hora para la autoridad: los datos no deciden, pero ponen los números de cada opción sobre la mesa (capítulo~3). Los costos y las esperas de este ejemplo son ilustrativos.
+Agregar dos trenes ahorra unas 10\,400 horas de espera al día a un costo de 17.3 pesos por hora. Agregar cuatro ahorra 15\,400 horas a 23.4 pesos por hora en promedio, pero la comparación relevante es la del margen: pasar de dos a cuatro trenes cuesta 180\,000 pesos más y ahorra 5\,000 horas más, es decir, 36 pesos por cada hora adicional. La decisión depende del presupuesto y de cuánto vale una hora para la autoridad: los datos no deciden, pero ponen los números de cada opción sobre la mesa (capítulo~3). Los costos y las esperas de este ejemplo son ilustrativos.
 
 \section{Errores frecuentes}
 \begin{itemize}

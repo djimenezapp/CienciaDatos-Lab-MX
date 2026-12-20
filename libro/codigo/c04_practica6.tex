@@ -7,11 +7,12 @@ escenarios = pd.DataFrame({
 pasajeros_pico = 250_000
 escenarios["horas_ahorro"] = (escenarios.espera_min.iloc[0] - escenarios.espera_min) * pasajeros_pico / 60
 escenarios["costo_hora"] = (escenarios.costo_diario / escenarios.horas_ahorro).replace(np.inf, np.nan)
+escenarios["costo_hora_adicional"] = escenarios.costo_diario.diff() / escenarios.horas_ahorro.diff()
 print(escenarios.round(1).to_string(index=False))
 \end{codigo}
 \begin{salida}
-escenario  costo_diario  espera_min  horas_ahorro  costo_hora
-   actual             0         9.5           0.0         NaN
-+2 trenes        180000         7.0       10416.7        17.3
-+4 trenes        360000         5.8       15416.7        23.4
+escenario  costo_diario  espera_min  horas_ahorro  costo_hora  costo_hora_adicional
+   actual             0         9.5           0.0         NaN                   NaN
++2 trenes        180000         7.0       10416.7        17.3                  17.3
++4 trenes        360000         5.8       15416.7        23.4                  36.0
 \end{salida}

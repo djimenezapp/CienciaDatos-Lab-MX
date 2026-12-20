@@ -12,6 +12,6 @@ t0 = time.perf_counter(); r = grande.groupby("estacion")["afluencia"].sum(); t_g
 print(f"groupby sobre 5 millones de filas: {t_g:.2f} s, {len(r)} estaciones")
 \end{codigo}
 \begin{salida}
-Ciclo de Python: 0.101 s   NumPy vectorizado: 0.0055 s   (unas 18 veces más rápido)
+Ciclo de Python: 0.135 s   NumPy vectorizado: 0.0043 s   (unas 31 veces más rápido)
 groupby sobre 5 millones de filas: 0.06 s, 195 estaciones
 \end{salida}
