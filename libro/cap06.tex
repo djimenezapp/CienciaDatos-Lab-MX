@@ -58,7 +58,7 @@ s^2=\frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)^2.
 \]
 \item \textbf{Desviación estándar}: $s=\sqrt{s^2}$, en las mismas unidades que los datos.
 \item \textbf{Rango intercuartílico} (IQR): $Q_3-Q_1$, el ancho del 50\,\% central de los datos. Es robusto.
-\item \textbf{Desviación absoluta mediana} (MAD): la mediana de $|x_i-\text{mediana}|$. Es la versión robusta de la desviación estándar.
+\item \textbf{Desviación absoluta mediana} (MAD): la mediana de $|x_i-\text{mediana}|$. Es la versión robusta de la desviación estándar. Multiplicada por 1.4826 (\emph{MAD escalada}) es comparable con ella: si los datos son normales, ambas valen lo mismo.
 \item \textbf{Coeficiente de variación}: $\text{CV}=s/\bar x$, la dispersión relativa a la media. Permite comparar variables con unidades distintas, pero solo tiene sentido en escalas de razón.
 \end{itemize}
 
@@ -88,7 +88,7 @@ El IQR es $22.25-19.75=2.5$ años. Con la regla de Tukey, un valor es atípico s
 
 \section{Forma de la distribución}
 \begin{itemize}
-\item \textbf{Asimetría} (\emph{skewness}): es cero en una distribución simétrica; positiva si la cola larga está a la derecha (pocos valores muy altos), y negativa si está a la izquierda. Con asimetría positiva, la media queda por encima de la mediana.
+\item \textbf{Asimetría} (\emph{skewness}): es cero en una distribución simétrica; positiva si la cola larga está a la derecha (pocos valores muy altos), y negativa si está a la izquierda. Con asimetría positiva, la media suele quedar por encima de la mediana.
 \item \textbf{Curtosis}: mide qué tan pesadas son las colas respecto a una distribución normal. Pandas reporta el exceso de curtosis, que es cero para la normal; valores altos indican más valores extremos de lo esperado.
 \end{itemize}
 
