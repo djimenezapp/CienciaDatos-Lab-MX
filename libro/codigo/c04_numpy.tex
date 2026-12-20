@@ -1,0 +1,19 @@
+\begin{codigo}
+temp_c = np.array([18.5, 21.0, 24.3, 19.8, 16.2])
+print("En Fahrenheit:", temp_c * 9 / 5 + 32)
+print("Media:", temp_c.mean(), " máx:", temp_c.max(), " días > 20 °C:", (temp_c > 20).sum())
+M = np.arange(6).reshape(2, 3)
+print(M, M.shape)
+print("M + [10, 20, 30] =\n", M + np.array([10, 20, 30]))
+print("Suma por columna:", M.sum(axis=0), "  por fila:", M.sum(axis=1))
+\end{codigo}
+\begin{salida}
+En Fahrenheit: [65.3  69.8  75.74 67.64 61.16]
+Media: 19.96  máx: 24.3  días > 20 °C: 2
+[[0 1 2]
+ [3 4 5]] (2, 3)
+M + [10, 20, 30] =
+ [[10 21 32]
+ [13 24 35]]
+Suma por columna: [3 5 7]   por fila: [ 3 12]
+\end{salida}

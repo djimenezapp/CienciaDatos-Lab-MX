@@ -1,0 +1,17 @@
+\begin{codigo}
+from scipy.stats import norm
+n_c, n_t = 2000, 2000
+control = rng.random(n_c) < 0.100
+tratamiento = rng.random(n_t) < 0.125
+p_c, p_t = control.mean(), tratamiento.mean()
+p = (control.sum() + tratamiento.sum()) / (n_c + n_t)
+z = (p_t - p_c) / np.sqrt(p * (1 - p) * (1 / n_c + 1 / n_t))
+valor_p = 2 * (1 - norm.cdf(abs(z)))
+ee = np.sqrt(p_c * (1 - p_c) / n_c + p_t * (1 - p_t) / n_t)
+print(f"Conversión control: {p_c:.3f}   tratamiento: {p_t:.3f}   diferencia: {p_t - p_c:+.3f}")
+print(f"z = {z:.2f}   p = {valor_p:.4f}   IC 95 % de la diferencia: [{p_t - p_c - 1.96 * ee:.3f}, {p_t - p_c + 1.96 * ee:.3f}]")
+\end{codigo}
+\begin{salida}
+Conversión control: 0.100   tratamiento: 0.135   diferencia: +0.035
+z = 3.44   p = 0.0006   IC 95 % de la diferencia: [0.015, 0.055]
+\end{salida}

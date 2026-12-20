@@ -1,0 +1,9 @@
+\begin{codigo}
+margen_venta, costo_por_cliente = 400, 25
+extra = (p_t - p_c) * n_t
+neto = extra * margen_venta - costo_por_cliente * n_t
+print(f"Ventas adicionales: {extra:.0f}   beneficio neto: {neto:,.0f}   ROI: {neto / (costo_por_cliente * n_t):.2f}")
+\end{codigo}
+\begin{salida}
+Ventas adicionales: 70   beneficio neto: -22,000   ROI: -0.44
+\end{salida}

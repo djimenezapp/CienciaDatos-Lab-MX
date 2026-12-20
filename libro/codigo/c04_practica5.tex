@@ -1,0 +1,17 @@
+\begin{codigo}
+import time
+x = rng.random(1_000_000)
+t0 = time.perf_counter(); s = 0.0
+for v in x: s += v * v
+t_ciclo = time.perf_counter() - t0
+t0 = time.perf_counter(); s2 = np.sum(x * x); t_vec = time.perf_counter() - t0
+print(f"Ciclo de Python: {t_ciclo:.3f} s   NumPy vectorizado: {t_vec:.4f} s   "
+      f"(unas {t_ciclo / t_vec:,.0f} veces más rápido)")
+grande = pd.DataFrame({"estacion": rng.integers(0, 195, 5_000_000), "afluencia": rng.integers(0, 500, 5_000_000)})
+t0 = time.perf_counter(); r = grande.groupby("estacion")["afluencia"].sum(); t_g = time.perf_counter() - t0
+print(f"groupby sobre 5 millones de filas: {t_g:.2f} s, {len(r)} estaciones")
+\end{codigo}
+\begin{salida}
+Ciclo de Python: 0.101 s   NumPy vectorizado: 0.0055 s   (unas 18 veces más rápido)
+groupby sobre 5 millones de filas: 0.06 s, 195 estaciones
+\end{salida}

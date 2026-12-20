@@ -57,7 +57,7 @@
   rulecolor=\color{acero!60},frame=single,frameround=fttt,keywordstyle={},title={\scriptsize\sffamily\color{acero}Salida},aboveskip=2pt,belowskip=10pt}}{}
 \newcommand{\cod}[2]{\par\needspace{9\baselineskip}\def\captxt{#2}\input{codigo/c#1}}
 \newcommand{\figura}[3][0.95]{\begin{figure}[htbp]\centering\includegraphics[width=#1\linewidth]{figuras/#2}\caption{#3}\end{figure}}
-\newcommand{\material}[1]{\par\medskip\noindent\textbf{\color{azul}Material complementario.} La práctica se encuentra en la carpeta \texttt{notebooks}, en el archivo \texttt{#1}. Puede importarse en Jupyter o en Google Colab.\par}
+\newcommand{\material}[1]{\par\medskip\noindent\textbf{\color{azul}Material complementario.} La práctica se encuentra en la carpeta \texttt{notebooks}, en el archivo {\ttfamily\def\_{\textunderscore\allowbreak}#1}. Puede importarse en Jupyter o en Google Colab.\par}
 \renewcommand{\vec}[1]{\mathbf{#1}}
 \DeclareMathOperator*{\argmin}{arg\,min}
 \DeclareMathOperator*{\argmax}{arg\,max}

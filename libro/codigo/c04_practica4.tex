@@ -1,0 +1,9 @@
+\begin{codigo}
+import matplotlib.pyplot as plt
+fig, ax = plt.subplots(figsize=(8, 2.8))
+for e, d in af.groupby("estacion"):
+    ax.plot(d["fecha"], d["afluencia"] / 1000, label=e, lw=1)
+ax.set_ylabel("Afluencia (miles)"); ax.legend(frameon=False, ncol=3, fontsize=8)
+ax.spines[["top", "right"]].set_visible(False)
+fig.tight_layout()
+\end{codigo}

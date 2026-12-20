@@ -1,0 +1,134 @@
+\chapter{Python para ciencia de datos: entorno, NumPy y pandas}
+\begin{objetivos}
+\item Preparar un entorno de trabajo con Google Colab, Jupyter o un entorno virtual local.
+\item Operar con arreglos de NumPy de forma vectorizada y entender la difusión (\emph{broadcasting}).
+\item Crear, limpiar, transformar y resumir tablas con pandas.
+\item Leer archivos CSV con fechas, procesar texto y graficar con matplotlib.
+\item Medir tiempos de ejecución y comparar escenarios para apoyar una decisión.
+\end{objetivos}
+
+\section{El entorno de trabajo}
+Python se convirtió en el lenguaje más usado en ciencia de datos por su sintaxis legible y por su ecosistema de bibliotecas~\cite{mckinney}:
+\begin{itemize}
+\item \textbf{NumPy}: arreglos numéricos y operaciones vectorizadas.
+\item \textbf{pandas}: tablas (\emph{DataFrames}) con columnas de distintos tipos.
+\item \textbf{matplotlib}: gráficas.
+\item \textbf{scikit-learn}: preprocesamiento y modelos de aprendizaje automático.
+\item \textbf{SciPy}, \textbf{statsmodels}: estadística.
+\end{itemize}
+
+Hay tres formas habituales de trabajar:
+\begin{itemize}
+\item \textbf{Google Colab}: notebooks en el navegador, sin instalar nada y con las bibliotecas principales ya incluidas. Es la opción de este libro: cada capítulo tiene un botón para abrir su notebook.
+\item \textbf{Jupyter} en la computadora propia, por ejemplo con la distribución Anaconda.
+\item \textbf{Scripts y un editor} como Visual Studio Code, para proyectos que se ejecutarán fuera de un notebook (capítulos~24 y 28).
+\end{itemize}
+
+Para trabajar localmente conviene crear un \emph{entorno virtual} por proyecto: una carpeta con su propio intérprete y sus propias versiones de las bibliotecas, de modo que los proyectos no se estorben entre sí.
+
+\begin{codigo}
+python -m venv .venv                 # crear el entorno (una vez)
+.venv\Scripts\activate               # activarlo en Windows
+source .venv/bin/activate            # activarlo en macOS o Linux
+python -m pip install -r requirements.txt
+python -m pip freeze > requirements.txt   # registrar las versiones usadas
+\end{codigo}
+
+\cod{04_versiones}{Versiones de las bibliotecas con que se ejecutó este libro.}
+
+Registrar las versiones es parte de la reproducibilidad: con otras versiones, algunos resultados pueden cambiar en el tercer decimal.
+
+\section{NumPy: arreglos y vectorización}
+Un arreglo de NumPy guarda números del mismo tipo en un bloque de memoria contiguo. Las operaciones se aplican a todos los elementos a la vez, sin escribir ciclos: es la \emph{vectorización}. Cuando se operan arreglos de formas distintas, NumPy ``estira'' el más pequeño para que coincida, siempre que sea compatible: es la \emph{difusión} (\emph{broadcasting}).
+
+\begin{amano}
+$M=\begin{pmatrix}0&1&2\\3&4&5\end{pmatrix}$ tiene forma $(2,3)$. Al sumarle el vector $(10,20,30)$, de forma $(3,)$, el vector se repite en cada fila:
+\[
+M+\begin{pmatrix}10&20&30\end{pmatrix}=\begin{pmatrix}10&21&32\\13&24&35\end{pmatrix}.
+\]
+La suma por columnas (\texttt{axis=0}) colapsa las filas: $(0+3,\,1+4,\,2+5)=(3,5,7)$. La suma por filas (\texttt{axis=1}) colapsa las columnas: $(0+1+2,\,3+4+5)=(3,12)$.
+\end{amano}
+
+\cod{04_numpy}{Operaciones vectorizadas, comparaciones, difusión y sumas por eje.}
+
+Observe que \texttt{(temp\_c > 20).sum()} cuenta los días calurosos: la comparación produce un arreglo de valores lógicos, y al sumarlo cada \texttt{True} vale 1.
+
+\section{pandas: práctica 1, datos frente a información}
+Un \emph{DataFrame} es una tabla con columnas de nombre y tipo propios, y un índice para las filas. Las operaciones más frecuentes son las de la primera práctica del curso: crear la tabla, corregir tipos y faltantes, calcular nuevas columnas y resumir por grupos.
+
+\cod{04_practica1}{De un registro de ventas con errores a un resumen por sucursal.}
+
+Las unidades venían como texto, de modo que \texttt{to\_numeric} las convierte en números. El precio faltante se imputa con la mediana de su producto (capítulo~10), y la fila sin unidades se elimina porque no se puede calcular su importe. El resultado convierte siete registros sueltos en información: cuánto vendió cada sucursal.
+
+\begin{amano}
+Importes por fila: Centro 540 y 220; Norte 266 y 330; Sur 405 y 152. Sumas por sucursal: Centro $540+220=760$, Norte $596$ y Sur $557$. Medias: $760/2=380$, $298$ y $278.5$. Es exactamente lo que hace \texttt{groupby("sucursal")["importe"].agg(["count", "sum", "mean"])}: separar, aplicar y combinar.
+\end{amano}
+
+\section{Práctica 2: archivos CSV y fechas}
+La mayoría de los datos abiertos se publican como CSV. Simulamos la afluencia diaria de tres estaciones del Metro durante el primer trimestre de 2026, con fechas en el formato día/mes/año que se usa en México, y la leemos como si fuera un archivo.
+
+\cod{04_practica2}{Lectura del CSV, conversión de fechas y resúmenes por estación y día de la semana.}
+
+Con la fecha convertida a \texttt{datetime64}, el accesor \texttt{.dt} permite extraer el día de la semana, el mes o el año. La tabla dinámica muestra que la afluencia de fin de semana es casi la mitad de la de un día hábil en las tres estaciones. Recuerde leer las fechas con un formato explícito (capítulo~9).
+
+\section{Práctica 3: texto}
+El texto libre (comentarios, quejas, publicaciones) no tiene estructura, pero se puede convertir en variables: número de palabras, presencia de ciertos términos, palabras más frecuentes. Las funciones del accesor \texttt{.str} trabajan con columnas completas de texto.
+
+\cod{04_practica3}{Atributos extraídos de comentarios de usuarios y palabras más frecuentes.}
+
+\begin{nota}Al limpiar texto en español hay que cuidar los acentos. En pandas~3, la clase \texttt{\textbackslash w} de las expresiones regulares no reconoce letras acentuadas, y al quitar los signos de puntuación ``tardó'' se convertía en ``tard''. Por eso el código usa una clase de caracteres explícita con las vocales acentuadas, la ü y la ñ. Pruebe siempre la limpieza con ejemplos reales.\end{nota}
+
+Este es el primer paso del procesamiento de lenguaje natural. El capítulo~23 presenta representaciones más completas del texto.
+
+\section{Práctica 4: visualización}
+\cod{04_practica4}{Serie diaria de afluencia de las tres estaciones.}
+
+\figura{f04_afluencia}{Afluencia diaria simulada. Las caídas periódicas son los fines de semana.}
+
+El capítulo~7 desarrolla la elección de gráficas y las buenas prácticas.
+
+\section{Práctica 5: datos a escala}
+Un ciclo de Python procesa los elementos uno por uno; una operación de NumPy o pandas los procesa en código compilado. La diferencia crece con el tamaño de los datos.
+
+\cod{04_practica5}{Ciclo de Python frente a una operación vectorizada, y una agrupación sobre 5 millones de filas.}
+
+La operación vectorizada es decenas de veces más rápida, y pandas agrupa 5 millones de filas en una fracción de segundo. Los tiempos dependen de la computadora, pero la conclusión no: con datos grandes, evite los ciclos sobre filas y prefiera las operaciones vectorizadas, \texttt{groupby} y las funciones de las bibliotecas (capítulo~1).
+
+\section{Práctica 6: decisiones con datos}
+El objetivo final es apoyar una decisión. Supongamos que se evalúa agregar trenes en hora pico: cada escenario tiene un costo diario y una espera promedio estimada. Una métrica que los hace comparables es el costo por hora de espera ahorrada a los pasajeros.
+
+\cod{04_practica6}{Comparación de escenarios con el costo por hora ahorrada.}
+
+Agregar dos trenes ahorra unas 10\,400 horas de espera al día a un costo de 17.3 pesos por hora; agregar cuatro ahorra 15\,400 horas, pero cada hora adicional sale más cara (23.4 pesos). La decisión depende del presupuesto y de cuánto vale una hora para la autoridad: los datos no deciden, pero ponen los números de cada opción sobre la mesa (capítulo~3). Los costos y las esperas de este ejemplo son ilustrativos.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Trabajar sin entorno virtual y romper un proyecto al actualizar una biblioteca para otro.
+\item Recorrer un DataFrame fila por fila con ciclos en lugar de usar operaciones vectorizadas.
+\item No revisar los tipos después de leer un CSV: números como texto, fechas como texto, claves sin ceros.
+\item Encadenar asignaciones sobre copias de un DataFrame y no modificar la tabla original.
+\item Limpiar texto en español con expresiones que eliminan los acentos sin querer.
+\item No registrar las versiones de las bibliotecas.
+\end{itemize}
+
+\section{Resumen}
+Python, con NumPy, pandas, matplotlib y scikit-learn, es el entorno estándar de la ciencia de datos; Colab permite empezar sin instalar nada y los entornos virtuales aíslan los proyectos locales. NumPy opera arreglos completos con vectorización y difusión; pandas lee, limpia, transforma y resume tablas con tipos, fechas y texto. Las seis prácticas del curso recorren el camino de los datos a la decisión: estructurar, leer, extraer atributos de texto, graficar, escalar y comparar escenarios.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item ¿Qué forma tiene el resultado de sumar un arreglo de forma $(4,3)$ con uno de forma $(3,)$? ¿Y con uno de forma $(4,)$?
+\item Calcule \texttt{M.mean(axis=0)} y \texttt{M.mean(axis=1)} para $M=\begin{pmatrix}2&4\\6&8\\10&12\end{pmatrix}$.
+\item Con la tabla de la práctica 1, calcule a mano el importe total por producto.
+\item ¿Qué valor devuelve \texttt{np.array([3, 8, 1, 9]) > 5} y qué devuelve su suma?
+\item Escriba los comandos para crear y activar un entorno virtual en Windows e instalar pandas.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Agregue a la práctica 2 una estación más y calcule qué día de la semana tiene la mayor afluencia promedio en cada estación.
+\item Descargue un CSV de \texttt{datos.gob.mx}, revise los tipos de sus columnas y corríjalos.
+\item Agregue cinco comentarios a la práctica 3 y cuente cuántos mencionan la limpieza.
+\item Repita la práctica 5 con 10 millones de valores y compare los tiempos.
+\item Agregue un escenario de ``+6 trenes'' con costo de 540\,000 pesos y espera de 5.2 minutos. ¿Conviene?
+\end{enumerate}
+\material{04\_python\_para\_ciencia\_de\_datos\_entorno\_numpy\_y\_pandas.ipynb}

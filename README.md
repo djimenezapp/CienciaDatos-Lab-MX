@@ -2,7 +2,7 @@
 
 **Del dato a la decisión: exploración, preprocesamiento, bodegas de datos y modelos**
 
-Daniel Jiménez Alcantar · Versión 0.5 · Diciembre de 2026
+Daniel Jiménez Alcantar · Versión 0.6 · Diciembre de 2026
 
 Libro y manual del alumno del curso *Introducción a la Ciencia de Datos* del Centro de Investigación en Computación (CIC) del IPN. Cada capítulo combina explicación conceptual, ejemplos resueltos a mano, código en Python ejecutado, interpretación de resultados y ejercicios.
 
@@ -10,6 +10,9 @@ Libro y manual del alumno del curso *Introducción a la Ciencia de Datos* del Ce
 
 - 📘 [Libro completo](pdf/Ciencia_de_Datos_con_Python.pdf)
 - [Capítulo 1. Introducción a la ciencia de datos](pdf/Capitulo_01_Introduccion_a_la_ciencia_de_datos.pdf)
+- [Capítulo 2. Metodologías para proyectos de ciencia de datos](pdf/Capitulo_02_Metodologias_para_proyectos_de_ciencia_de_datos.pdf)
+- [Capítulo 3. Del problema a la pregunta analítica: indicadores, experimentos y ética](pdf/Capitulo_03_Del_problema_a_la_pregunta_analitica_indicadores_experimentos_y_etica.pdf)
+- [Capítulo 4. Python para ciencia de datos: entorno, NumPy y pandas](pdf/Capitulo_04_Python_para_ciencia_de_datos_entorno_NumPy_y_pandas.pdf)
 - [Capítulo 5. Objetos, atributos y tipos de datos](pdf/Capitulo_05_Objetos_atributos_y_tipos_de_datos.pdf)
 - [Capítulo 6. Estadística descriptiva](pdf/Capitulo_06_Estadistica_descriptiva.pdf)
 - [Capítulo 7. Visualización de datos](pdf/Capitulo_07_Visualizacion_de_datos.pdf)
@@ -39,9 +42,9 @@ GitHub muestra los PDF en el navegador y permite descargarlos.
 |---|---|---|---|---|
 | | **Parte I. Fundamentos de la ciencia de datos** | | | |
 | 1 | Introducción a la ciencia de datos | U1 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/01_introduccion_a_la_ciencia_de_datos.ipynb) |
-| 2 | Metodologías: CRISP-DM, ASUM-DM y marcos ágiles | U1, Avanzado T1 | Plan | |
-| 3 | Del problema a la pregunta analítica: indicadores, experimentos y ética | Avanzado T1 | Plan | |
-| 4 | Python para ciencia de datos: entorno, NumPy y pandas | | Plan | |
+| 2 | Metodologías: CRISP-DM, ASUM-DM y marcos ágiles | U1, Avanzado T1 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/02_metodologias_para_proyectos_de_ciencia_de_datos.ipynb) |
+| 3 | Del problema a la pregunta analítica: indicadores, experimentos y ética | Avanzado T1 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/03_del_problema_a_la_pregunta_analitica_indicadores_experimentos_y_etica.ipynb) |
+| 4 | Python para ciencia de datos: entorno, NumPy y pandas | | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/04_python_para_ciencia_de_datos_entorno_numpy_y_pandas.ipynb) |
 | | **Parte II. Conociendo los datos** | | | |
 | 5 | Objetos, atributos y tipos de datos | U2 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/05_objetos_atributos_y_tipos_de_datos.ipynb) |
 | 6 | Estadística descriptiva | U2 | ✅ | [Abrir en Colab](https://colab.research.google.com/github/djimenezapp/CienciaDatos-Lab-MX/blob/main/notebooks/06_estadistica_descriptiva.ipynb) |
@@ -110,6 +113,6 @@ En Overleaf basta con subir la carpeta `libro/` y compilar `main.tex` con pdfLaT
 
 ## Cómo citar
 
-> Jiménez Alcantar, D. (2026). *Ciencia de Datos con Python: del dato a la decisión* (versión 0.5). https://github.com/djimenezapp/CienciaDatos-Lab-MX
+> Jiménez Alcantar, D. (2026). *Ciencia de Datos con Python: del dato a la decisión* (versión 0.6). https://github.com/djimenezapp/CienciaDatos-Lab-MX
 
 Comentarios y correcciones: abra un *issue* en este repositorio.

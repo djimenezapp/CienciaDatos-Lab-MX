@@ -1,0 +1,17 @@
+\begin{codigo}
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import cross_val_score
+modelos = {"base (siempre la mayoría)": None,
+           "regresión logística": make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), LogisticRegression()),
+           "bosque aleatorio": make_pipeline(SimpleImputer(strategy="median"), RandomForestClassifier(300, min_samples_leaf=20, random_state=0))}
+for nombre, m in modelos.items():
+    if m is None:
+        print(f"{nombre:28s} ROC-AUC = 0.500"); continue
+    print(f"{nombre:28s} ROC-AUC (VC) = {cross_val_score(m, X_tr, y_tr, cv=5, scoring='roc_auc').mean():.3f}")
+\end{codigo}
+\begin{salida}
+base (siempre la mayoría)    ROC-AUC = 0.500
+regresión logística          ROC-AUC (VC) = 0.787
+bosque aleatorio             ROC-AUC (VC) = 0.776
+\end{salida}

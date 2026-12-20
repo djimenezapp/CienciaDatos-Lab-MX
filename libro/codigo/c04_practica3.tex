@@ -1,0 +1,29 @@
+\begin{codigo}
+comentarios = pd.Series([
+    "El tren tardó mucho en llegar, más de 15 minutos",
+    "Muy limpia la estación, buen servicio",
+    "Otra vez retraso en la línea, llegué tarde al trabajo",
+    "Las escaleras eléctricas no funcionan",
+    "Buen servicio pero mucho retraso en hora pico",
+])
+limpio = comentarios.str.lower().str.replace(r"[^a-záéíóúüñ0-9\s]", "", regex=True)   # \w no incluye acentos aquí
+atributos = pd.DataFrame({
+    "palabras": limpio.str.split().str.len(),
+    "menciona_retraso": limpio.str.contains("retraso|tardó|tarde"),
+    "menciona_servicio": limpio.str.contains("servicio"),
+    "tiene_numero": comentarios.str.contains(r"\d"),
+})
+print(atributos)
+from collections import Counter
+vacias = {"el", "la", "en", "de", "al", "muy", "más", "pero", "las", "no", "otra", "vez", "y"}
+print(Counter(p for t in limpio for p in t.split() if p not in vacias).most_common(5))
+\end{codigo}
+\begin{salida}
+   palabras  menciona_retraso  menciona_servicio  tiene_numero
+0        10              True              False          True
+1         6             False               True         False
+2        10              True              False         False
+3         5             False              False         False
+4         8              True               True         False
+[('mucho', 2), ('buen', 2), ('servicio', 2), ('retraso', 2), ('tren', 1)]
+\end{salida}

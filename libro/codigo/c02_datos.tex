@@ -1,0 +1,25 @@
+\begin{codigo}
+import pandas as pd
+rng = np.random.default_rng(2)
+n = 4000
+clientes = pd.DataFrame({
+    "dias_ultima_compra": rng.gamma(2, 25, n).round(),
+    "compras_12m": rng.poisson(5, n),
+    "ticket_promedio": rng.gamma(4, 150, n).round(),
+    "quejas_12m": rng.poisson(0.4, n),
+    "usa_app": rng.random(n) < 0.55,
+})
+logit = -1.2 + 0.03 * clientes.dias_ultima_compra - 0.25 * clientes.compras_12m + 0.6 * clientes.quejas_12m - 0.5 * clientes.usa_app
+clientes["abandono"] = rng.random(n) < 1 / (1 + np.exp(-logit))
+clientes.loc[rng.choice(n, 120, replace=False), "ticket_promedio"] = np.nan
+print(clientes.describe().round(2).loc[["count", "mean", "50%", "max"]])
+print("Tasa de abandono:", round(clientes.abandono.mean(), 3))
+\end{codigo}
+\begin{salida}
+       dias_ultima_compra  compras_12m  ticket_promedio  quejas_12m
+count             4000.00      4000.00          3880.00      4000.0
+mean                50.72         4.97           597.65         0.4
+50%                 43.00         5.00           549.00         0.0
+max                283.00        14.00          2323.00         5.0
+Tasa de abandono: 0.326
+\end{salida}

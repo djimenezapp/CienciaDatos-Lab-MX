@@ -1,0 +1,154 @@
+\chapter{Del problema a la pregunta analítica: indicadores, experimentos y ética}
+\begin{objetivos}
+\item Traducir un objetivo de negocio en una pregunta analítica y en un tipo de tarea de ciencia de datos.
+\item Distinguir indicadores técnicos de indicadores de negocio, y formular KPI y OKR.
+\item Elaborar un canvas analítico para el \emph{sprint} 0 de un proyecto.
+\item Elegir el umbral de decisión de un modelo según su beneficio económico, y calcular a mano el retorno de la inversión.
+\item Diseñar, analizar y dimensionar una prueba A/B.
+\item Reconocer las preguntas éticas que debe responder toda solución analítica.
+\end{objetivos}
+
+\section{El éxito no es solo técnico}
+Uno de los errores más comunes en los proyectos de ciencia de datos es medir el éxito solo con métricas técnicas. Un modelo con 92\,\% de exactitud puede no servir si nadie lo usa, si su costo supera su beneficio o si acierta en lo que no importa. Las métricas técnicas (exactitud, F1, ROC-AUC, error) dicen qué tan bien predice el modelo; los indicadores de negocio (ingresos, costos, retención, tiempo de atención) dicen si la organización está mejor gracias a él. Un proyecto necesita ambos, y una forma explícita de conectarlos.
+
+\section{De objetivo de negocio a pregunta analítica}
+La traducción tiene tres pasos:
+\begin{enumerate}
+\item \textbf{Objetivo de negocio}: qué quiere lograr la organización, en sus términos. ``Reducir 15\,\% el abandono de clientes en el próximo trimestre''.
+\item \textbf{Pregunta analítica}: qué deben responder los datos para apoyar ese objetivo. ``¿Qué clientes tienen alta probabilidad de no volver a comprar en 90 días?''.
+\item \textbf{Tipo de tarea}: qué clase de problema es. Aquí, una clasificación binaria supervisada. Otras preguntas llevan a otras tareas: ``¿cuánto venderemos?'' es una regresión o un pronóstico; ``¿qué tipos de clientes hay?'', una segmentación; ``¿funcionó la campaña?'', un experimento.
+\end{enumerate}
+
+\subsection{Indicadores: KPI y OKR}
+Un \emph{indicador clave de desempeño} (KPI) es una métrica cuantitativa que mide el progreso hacia un objetivo: tasa de abandono mensual, tiempo promedio de espera, satisfacción. Un OKR (\emph{objectives and key results}) combina un objetivo cualitativo con resultados clave medibles y con plazo.
+
+\begin{amano}
+Objetivo: mejorar la lealtad de los clientes de la tienda en línea.
+\begin{itemize}
+\item Resultado clave 1: reducir la tasa de abandono trimestral de 30\,\% a 25\,\% antes de junio.
+\item Resultado clave 2: aumentar la retención de los clientes contactados en 10\,\%.
+\item Resultado clave 3: tener el modelo de riesgo en operación, con ROC-AUC de al menos 0.80, antes de marzo.
+\end{itemize}
+El tercer resultado es técnico; los dos primeros, de negocio. Si se cumple el tercero y no los otros, el proyecto no tuvo éxito.
+\end{amano}
+
+\subsection{El canvas analítico}
+En el \emph{sprint} 0 (capítulo~2), el equipo resume el proyecto en una sola página.
+
+\begin{table}[htbp]\centering\small
+\caption{Canvas analítico del proyecto de abandono.}
+\begin{tabularx}{\linewidth}{lY}\toprule
+Elemento & Contenido\\\midrule
+Objetivo de negocio & Reducir 15\,\% el abandono en el próximo trimestre\\
+Pregunta analítica & ¿Qué clientes tienen alta probabilidad de no comprar en 90 días?\\
+Decisión que apoya & A quién ofrecer un beneficio de retención cada semana\\
+Datos requeridos & Historial de compras, sesiones en la aplicación, quejas, método de pago\\
+Tarea y técnica & Clasificación binaria; regresión logística como base\\
+Métricas técnicas & ROC-AUC, precisión en el 10\,\% de mayor riesgo\\
+Indicadores de negocio & Tasa de abandono, beneficio neto de la campaña, ROI\\
+Restricciones & 400 contactos por semana; protección de datos personales\\
+Riesgos & Datos incompletos de la aplicación; baja adopción por el equipo de ventas\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Del umbral técnico al umbral de negocio}
+Un modelo de clasificación entrega una probabilidad; la decisión necesita un umbral: se contacta a quien supere, por ejemplo, 0.5. Ese umbral no es un detalle técnico. Al bajarlo se contacta a más clientes, se detectan más abandonos (sensibilidad) y se gasta más en clientes que no iban a irse (falsos positivos). El mejor umbral es el que maximiza el valor para el negocio.
+
+\begin{amano}
+Con un umbral dado se contactan 1\,000 clientes y 600 de ellos sí iban a abandonar. La campaña retiene a 30\,\% de los que iban a irse, cada cliente retenido vale 3\,000 pesos al año y contactar cuesta 150 pesos.
+\begin{itemize}
+\item Beneficio: $600\times0.30\times3\,000=540\,000$ pesos.
+\item Costo: $1\,000\times150=150\,000$ pesos.
+\item Beneficio neto: $540\,000-150\,000=390\,000$ pesos.
+\item ROI: $390\,000/150\,000=2.6$; cada peso invertido regresa 2.6 pesos adicionales.
+\end{itemize}
+\end{amano}
+
+Aplicamos ese cálculo a todos los umbrales con la salida simulada de un modelo para 5\,000 clientes.
+
+\cod{03_scores}{Clientes y desempeño del modelo.}
+
+\cod{03_umbral}{Indicadores técnicos y de negocio para cada umbral.}
+
+\figura[0.75]{f03_umbral}{Beneficio neto y F1 según el umbral. Las líneas punteadas marcan el máximo de cada uno.}
+
+\begin{interpretacion}El umbral que maximiza el F1 (0.45) no es el que maximiza el beneficio neto (0.35): con estos parámetros, conviene contactar a más clientes de lo que sugiere la métrica técnica, porque retener a un cliente vale mucho más de lo que cuesta contactarlo. Observe también que el ROI sigue subiendo con umbrales altos (llega a 5 con 0.85), pero con muy pocos clientes: maximizar el ROI no es lo mismo que maximizar el beneficio. La empresa quiere el mayor beneficio neto que su presupuesto y su capacidad permitan.\end{interpretacion}
+
+El umbral óptimo depende de los parámetros del negocio, y conviene mostrar cómo cambia.
+
+\cod{03_sensibilidad}{Umbral óptimo y beneficio neto según el costo por contacto y la efectividad de la campaña.}
+
+Si contactar cuesta 400 pesos y la campaña retiene solo a 15\,\%, el beneficio casi desaparece (7\,500 pesos) aunque el modelo sea bueno. Estos factores pesan más en el resultado que un punto adicional de ROC-AUC, y deben discutirse con el negocio antes de entrenar el modelo.
+
+\section{Evaluar el impacto: la prueba A/B}
+Para saber si una acción funcionó no basta comparar antes y después, porque otras cosas cambian al mismo tiempo (la temporada, la competencia). La forma más sólida es un experimento: se asigna al azar a los clientes a un \emph{grupo de control}, que no recibe la acción, o a un \emph{grupo de tratamiento}, que sí la recibe, y se compara un indicador entre ambos. Como la asignación es aleatoria, la única diferencia sistemática entre los grupos es la acción.
+
+Para comparar dos proporciones de conversión, $\hat p_c$ y $\hat p_t$, se usa la prueba $z$:
+\[
+z=\frac{\hat p_t-\hat p_c}{\sqrt{\hat p(1-\hat p)\left(\frac{1}{n_c}+\frac{1}{n_t}\right)}},
+\]
+donde $\hat p$ es la proporción combinada de ambos grupos. Si $|z|>1.96$ (valor $p<0.05$), la diferencia difícilmente se debe al azar.
+
+\begin{amano}
+Control: 100 compras de 1\,000 clientes ($\hat p_c=0.10$). Tratamiento: 130 de 1\,000 ($\hat p_t=0.13$).
+\begin{enumerate}
+\item Proporción combinada: $\hat p=230/2\,000=0.115$.
+\item Error estándar: $\sqrt{0.115\times0.885\times(1/1\,000+1/1\,000)}=\sqrt{0.0002036}=0.01427$.
+\item $z=(0.13-0.10)/0.01427=2.10$, mayor que 1.96: la diferencia es estadísticamente significativa ($p\approx0.036$).
+\end{enumerate}
+\end{amano}
+
+\cod{03_ab}{Prueba A/B con 2\,000 clientes por grupo.}
+
+La conversión sube de 10.0\,\% a 13.5\,\%, con $p=0.0006$ y un intervalo de confianza para la diferencia de 1.5 a 5.5 puntos. La acción funciona. Pero ¿conviene?
+
+\cod{03_ab_roi}{Beneficio neto de aplicar la acción a los 2\,000 clientes del tratamiento.}
+
+\begin{interpretacion}La acción generó 70 ventas adicionales con un margen de 400 pesos cada una (28\,000 pesos), pero costó 25 pesos por cliente tratado (50\,000 pesos). El beneficio neto es de $-22\,000$ pesos y el ROI, de $-0.44$. Un efecto estadísticamente significativo no es necesariamente rentable. La recomendación sería no extender la acción a todos, o aplicarla solo a los clientes con mayor probabilidad de responder, donde el beneficio por cliente es mayor.\end{interpretacion}
+
+\subsection{¿Cuántos clientes necesita el experimento?}
+Antes de lanzar una prueba hay que calcular el tamaño de muestra. Con pocos clientes, un efecto real puede pasar inadvertido. La fórmula depende del nivel de significancia ($\alpha=0.05$), de la \emph{potencia} deseada (la probabilidad de detectar el efecto si existe, normalmente 80\,\%) y del tamaño del efecto.
+
+\cod{03_tamano}{Clientes necesarios por grupo para detectar distintos aumentos sobre una conversión de 10\,\%.}
+
+Detectar un aumento de 2.5 puntos requiere unos 2\,500 clientes por grupo; uno de un punto, casi 15\,000. Efectos pequeños requieren muestras grandes. Si el negocio no tiene suficientes clientes, conviene probar cambios más ambiciosos o prolongar el experimento.
+
+\section{Ética y sostenibilidad}
+Toda solución analítica debe responder algunas preguntas antes de desplegarse:
+\begin{itemize}
+\item \textbf{Consentimiento y privacidad}: ¿los clientes autorizaron el uso de sus datos para este fin? En México, la Ley Federal de Protección de Datos Personales en Posesión de los Particulares exige un aviso de privacidad que informe las finalidades del tratamiento.
+\item \textbf{Efectos diferenciados}: ¿el modelo trata de forma distinta a grupos de personas? ¿Los beneficios de retención llegan solo a ciertos clientes? (capítulo~25).
+\item \textbf{Automatización}: ¿qué pasa si una decisión equivocada se repite miles de veces sin revisión humana?
+\item \textbf{Sostenibilidad}: ¿el beneficio se mantiene a largo plazo o se agota, por ejemplo, porque los clientes aprenden a amenazar con irse para obtener descuentos?
+\end{itemize}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Definir el éxito solo con métricas técnicas.
+\item Usar el umbral de 0.5 por omisión, sin considerar costos y beneficios.
+\item Confundir significancia estadística con rentabilidad o con relevancia práctica.
+\item Evaluar una acción comparando antes y después, sin grupo de control.
+\item Lanzar un experimento sin calcular el tamaño de muestra.
+\item Dejar las preguntas éticas para después del despliegue.
+\end{itemize}
+
+\section{Resumen}
+Un proyecto empieza traduciendo un objetivo de negocio en una pregunta analítica y en un tipo de tarea, con indicadores técnicos y de negocio, KPI y OKR, resumidos en un canvas. El umbral de decisión de un modelo se elige por su beneficio económico, que depende del costo de actuar, de la efectividad de la acción y del valor del resultado. La prueba A/B evalúa el impacto real con grupos asignados al azar; su análisis distingue la significancia estadística de la rentabilidad, y su diseño exige calcular el tamaño de muestra. La ética forma parte del diseño desde el inicio.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Traduzca a pregunta analítica y tipo de tarea: (a) reducir el tiempo de espera en urgencias; (b) aumentar la venta cruzada en una farmacia; (c) detectar fugas de agua en una red.
+\item Formule un objetivo con tres resultados clave (OKR) para un tablero de afluencia del Metro.
+\item Con un umbral se contacta a 500 clientes, de los cuales 200 iban a abandonar. La campaña retiene a 25\,\%, un cliente vale 2\,000 pesos y contactar cuesta 100. Calcule el beneficio neto y el ROI.
+\item Control: 60 conversiones de 800; tratamiento: 84 de 800. Calcule $z$ y decida si la diferencia es significativa al 5\,\%.
+\item Una campaña aumenta la conversión de forma significativa, pero su ROI es negativo. Proponga dos alternativas a cancelarla.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Repita el cálculo del umbral óptimo con un valor de cliente de 1\,500 pesos. ¿Conviene seguir con la campaña?
+\item Agregue la restricción de contactar a lo más 1\,500 clientes y encuentre el mejor umbral que la cumpla.
+\item Simule 1\,000 pruebas A/B sin efecto real (misma conversión en ambos grupos) y cuente en cuántas $p<0.05$. Interprete.
+\item Calcule el tamaño de muestra para detectar un aumento de 10\,\% a 12\,\% con potencia de 90\,\%.
+\item Elabore el canvas analítico de su anteproyecto.
+\end{enumerate}
+\material{03\_del\_problema\_a\_la\_pregunta\_analitica\_indicadores\_experimentos\_y\_etica.ipynb}

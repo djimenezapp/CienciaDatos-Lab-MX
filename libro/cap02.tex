@@ -1,0 +1,129 @@
+\chapter{Metodologías para proyectos de ciencia de datos}
+\begin{objetivos}
+\item Describir las seis fases de CRISP-DM, sus tareas y sus entregables.
+\item Reconocer qué agrega ASUM-DM y en qué se distingue de otros procesos como KDD.
+\item Explicar los roles, eventos y artefactos de Scrum aplicados a ciencia de datos.
+\item Organizar un proyecto con una metodología híbrida que asigna las fases de CRISP-DM a \emph{sprints}.
+\item Recorrer las seis fases en un proyecto pequeño, de la pregunta de negocio a un modelo desplegado.
+\end{objetivos}
+
+\section{¿Por qué una metodología?}
+Un proyecto de ciencia de datos no es un notebook. Involucra personas con distintos roles, decisiones que deben justificarse, datos que cambian y resultados que alguien tiene que usar. Sin un proceso, los equipos caen en errores conocidos: modelar antes de entender el problema, descubrir al final que los datos no servían, o entregar un modelo excelente que nadie adopta.
+
+Las metodologías ofrecen un mapa: qué hacer, en qué orden, qué entregar y cuándo regresar. La más usada es CRISP-DM; las metodologías ágiles aportan la forma de organizar el trabajo en ciclos cortos.
+
+\section{CRISP-DM}
+CRISP-DM (\emph{Cross-Industry Standard Process for Data Mining}) es la metodología estándar más utilizada para estructurar proyectos de ciencia de datos, analítica avanzada y minería de datos~\cite{crisp}. Fue propuesta en 1999 por un consorcio de empresas y no depende de ninguna herramienta ni industria. Su enfoque es cíclico y flexible: orienta las acciones desde la comprensión del problema hasta el despliegue, y permite regresar a fases anteriores cuando aparece información nueva.
+
+\figura[0.6]{f02_crisp}{Ciclo de CRISP-DM. Las flechas punteadas indican los regresos más frecuentes.}
+
+\begin{table}[htbp]\centering\small
+\caption{Fases de CRISP-DM.}
+\begin{tabularx}{\linewidth}{lYY}\toprule
+Fase & Preguntas y tareas & Entregables\\\midrule
+Comprensión del negocio & ¿Qué vamos a hacer, para qué y cómo? Objetivos, criterios de éxito, recursos, riesgos & Objetivo de negocio, pregunta analítica, plan del proyecto\\
+Comprensión de los datos & ¿Qué datos hay y qué tan buenos son? Recolección, descripción, exploración, calidad & Inventario de fuentes, perfil de calidad (capítulo~9), análisis exploratorio\\
+Preparación de los datos & Selección, limpieza, integración, construcción de atributos, formato (Unidad 3) & Conjunto de datos para modelar y su documentación\\
+Modelado & Elegir técnicas, diseñar la validación, entrenar y ajustar & Modelos candidatos con sus métricas\\
+Evaluación & ¿El modelo cumple los criterios de éxito del negocio? Revisión del proceso & Decisión de desplegar, iterar o detener\\
+Despliegue & Implementación, monitoreo, mantenimiento e informe final & Modelo en operación, tablero, documentación\\\bottomrule
+\end{tabularx}\end{table}
+
+Dos ideas son centrales. Primero, la preparación de los datos suele ocupar la mayor parte del tiempo, y la comprensión del negocio es la fase que más se descuida. Segundo, la evaluación no es solo técnica: un modelo con buenas métricas puede no servir al negocio, y entonces hay que regresar a la primera fase.
+
+\subsection{Un ejemplo de comprensión del negocio}
+Esta fase responde tres preguntas: ¿qué vamos a hacer?, ¿para qué? y ¿cómo? En un proyecto de investigación en salud pública, por ejemplo, el objetivo puede formularse así: desarrollar un modelo de ciencia de datos para el análisis de pacientes con COVID-19 en la Ciudad de México, utilizando técnicas de minería de datos, aprendizaje automático, estadística y modelos epidemiológicos. A partir de ese objetivo se definen las preguntas concretas (¿qué perfiles clínicos tienen mayor riesgo?, ¿dónde se concentran?), los datos necesarios (registros de la Dirección General de Epidemiología, información municipal), los criterios de éxito y las restricciones, como la confidencialidad de los datos de salud.
+
+\section{ASUM-DM y otros procesos}
+ASUM-DM (\emph{Analytics Solutions Unified Method}) es una evolución de CRISP-DM impulsada por IBM. Conserva la estructura de fases, pero agrega lo que CRISP-DM dejaba implícito: la gestión del proyecto (planeación, riesgos, comunicación), la operación del modelo después del despliegue y prácticas iterativas. Otros procesos conocidos son KDD (\emph{Knowledge Discovery in Databases}), que describe el camino de los datos al conocimiento (selección, preprocesamiento, transformación, minería e interpretación)~\cite{han}, y SEMMA, propuesto por SAS (muestrear, explorar, modificar, modelar y evaluar). Todos comparten la idea de un proceso iterativo; CRISP-DM es el que mejor incorpora el negocio.
+
+\section{Metodologías ágiles}
+Conforme los proyectos analíticos se volvieron más complejos y cambiantes, los equipos adoptaron prácticas ágiles, en especial Scrum, que organiza el trabajo en ciclos cortos llamados \emph{sprints}, de una a cuatro semanas.
+
+\begin{itemize}
+\item \textbf{Roles}: el \emph{Product Owner} representa a los usuarios y al negocio, y prioriza lo que se debe construir; el \emph{Scrum Master} facilita el proceso y elimina obstáculos; el equipo de desarrollo (científicos e ingenieros de datos) se organiza para entregar.
+\item \textbf{Eventos}: la planeación del \emph{sprint}, donde se eligen tareas del \emph{backlog}; las reuniones diarias breves (\emph{daily stand-ups}); la revisión, donde se muestra lo construido a los interesados, y la retrospectiva, donde el equipo decide cómo mejorar.
+\item \textbf{Artefactos}: el \emph{backlog} del producto, con \emph{historias de usuario} (``como gerente de marketing, quiero saber qué clientes están en riesgo de abandonar para ofrecerles un beneficio''), y la \emph{definición de terminado} (\emph{Definition of Done}), los criterios para considerar completa una tarea, como ``notebook ejecutado de principio a fin, revisado por otra persona y con métricas registradas''.
+\end{itemize}
+
+Lo ágil aporta entregas tempranas, retroalimentación continua y transparencia. Su riesgo en ciencia de datos es que la investigación no siempre cabe en un \emph{sprint}: no se sabe de antemano si un modelo alcanzará la precisión requerida.
+
+\section{Integración híbrida}
+En la práctica, los equipos rara vez aplican una metodología pura. La integración más común conserva las fases de CRISP-DM como marco de contenido y usa Scrum para organizar el tiempo.
+
+\begin{table}[htbp]\centering\small
+\caption{Correspondencia entre las fases de CRISP-DM y los \emph{sprints}.}
+\begin{tabularx}{\linewidth}{lYlY}\toprule
+Fase & Objetivo & Sprint & Entregables parciales\\\midrule
+Comprensión del negocio & Definir problema, objetivos y criterios de éxito & 0 & Canvas analítico, historias de usuario\\
+Comprensión y preparación de datos & Exploración y limpieza & 1 & Notebook de exploración, lista de verificación de calidad\\
+Modelado & Entrenamiento y ajuste & 2 y 3 & Modelos base y métricas iniciales\\
+Evaluación & Validación con los usuarios & 4 & Informe de resultados, revisión con el negocio\\
+Despliegue & Implementación y monitoreo & 5 & \emph{Pipeline}, tablero, documentación\\\bottomrule
+\end{tabularx}\end{table}
+
+Los beneficios son la iteración controlada, que reduce riesgos; la transparencia, mediante tableros de seguimiento en herramientas como Jira o Trello; la retroalimentación continua, que evita construir lo que nadie pidió, y la entrega temprana de valor, incluso con un modelo sencillo. El capítulo~3 desarrolla el canvas analítico y los indicadores del \emph{sprint} 0.
+
+\section{Un mini proyecto en seis fases}
+Recorremos las seis fases en un proyecto pequeño con datos simulados: una tienda en línea quiere anticipar qué clientes dejarán de comprar en el próximo trimestre.
+
+\textbf{1. Comprensión del negocio.} Se fijan el objetivo, la pregunta analítica y los criterios de éxito, incluida una restricción operativa: el equipo de atención puede contactar a 400 clientes por semana.
+
+\cod{02_negocio}{Objetivo, pregunta y criterios de éxito.}
+
+\textbf{2. Comprensión de los datos.} Se describen los datos disponibles: 4\,000 clientes con días desde la última compra, compras del último año, ticket promedio, quejas y uso de la aplicación.
+
+\cod{02_datos}{Descripción de los datos y tasa de abandono.}
+
+Un tercio de los clientes abandonó, y faltan 120 tickets promedio. Ambos hechos condicionan las fases siguientes.
+
+\textbf{3. Preparación de los datos.} Se separa un conjunto de prueba estratificado; la imputación y el escalamiento quedan dentro de un \emph{pipeline} para evitar fugas (capítulo~14).
+
+\cod{02_preparacion}{Partición en entrenamiento y prueba.}
+
+\textbf{4. Modelado.} Se comparan un modelo base, que siempre predice la clase mayoritaria, una regresión logística y un bosque aleatorio, con validación cruzada.
+
+\cod{02_modelado}{ROC-AUC de los modelos candidatos en validación cruzada.}
+
+\textbf{5. Evaluación.} El modelo elegido se evalúa contra el criterio de éxito y en términos que el negocio entiende.
+
+\cod{02_evaluacion}{Evaluación en el conjunto de prueba.}
+
+\begin{interpretacion}La regresión logística supera ligeramente al bosque aleatorio y es más fácil de explicar, así que se elige. Su ROC-AUC en prueba (0.798) cumple el criterio de 0.75. Más útil para el negocio: en el 10\,\% de clientes con mayor riesgo, 81\,\% abandona, frente a 33\,\% en general. Si el equipo contacta a esos clientes, concentra su esfuerzo donde más falta hace.\end{interpretacion}
+
+\textbf{6. Despliegue.} El modelo se guarda con un nombre que incluye su versión y cada semana se aplica a los clientes activos para generar la lista de contactos (capítulo~24).
+
+\cod{02_despliegue}{Lista semanal de clientes a contactar.}
+
+De 400 clientes revisados en la semana, 87 superan una probabilidad de 0.5. Elegir ese umbral es una decisión de negocio, que depende del costo de contactar y del valor de retener a un cliente: es el tema del capítulo~3.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Empezar por el modelado sin una pregunta ni criterios de éxito.
+\item Tratar CRISP-DM como una cascada y no regresar a fases anteriores cuando los datos lo exigen.
+\item Definir el éxito solo con métricas técnicas.
+\item Usar \emph{sprints} sin entregables concretos ni definición de terminado.
+\item Omitir el modelo base: sin él no se sabe si el modelo aporta algo.
+\item Considerar terminado el proyecto al desplegar, sin plan de monitoreo.
+\end{itemize}
+
+\section{Resumen}
+CRISP-DM organiza un proyecto en seis fases cíclicas: comprensión del negocio, comprensión de los datos, preparación, modelado, evaluación y despliegue. ASUM-DM le agrega gestión del proyecto y operación. Scrum organiza el trabajo en \emph{sprints} con roles, eventos y artefactos definidos, y la integración híbrida asigna las fases de CRISP-DM a \emph{sprints} con entregables parciales. Un proyecto bien llevado empieza con un objetivo y un criterio de éxito, compara contra un modelo base y termina con un modelo en operación y monitoreado.
+
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Clasifique cada actividad en una fase de CRISP-DM: (a) entrevistar al director de una clínica; (b) imputar valores faltantes; (c) presentar resultados al comité; (d) calcular el perfil de calidad; (e) programar el reentrenamiento mensual.
+\item Escriba una historia de usuario y su definición de terminado para un tablero de afluencia del Metro.
+\item Un modelo tiene ROC-AUC de 0.92, pero los usuarios no confían en él y no lo usan. ¿En qué fase falló el proyecto? ¿A cuál hay que regresar?
+\item Planee en cinco \emph{sprints} de dos semanas un proyecto para predecir la reprobación en una materia.
+\item Redacte el objetivo, la pregunta analítica y un criterio de éxito para su anteproyecto (capítulo~1).
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}
+\item Cambie el criterio de éxito a ROC-AUC de 0.80. Si el modelo no lo cumple, ¿qué haría el equipo y a qué fase regresaría?
+\item Agregue al modelado un árbol de decisión de profundidad 3 y compare su ROC-AUC y su facilidad de explicación.
+\item Calcule la proporción de abandono en cada decil de riesgo del conjunto de prueba.
+\item Construya un archivo de texto que documente las seis fases del mini proyecto: decisiones, datos y resultados.
+\end{enumerate}
+\material{02\_metodologias\_para\_proyectos\_de\_ciencia\_de\_datos.ipynb}

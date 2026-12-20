@@ -1,0 +1,13 @@
+\begin{codigo}
+from sklearn.metrics import roc_auc_score
+elegido = modelos["regresión logística"].fit(X_tr, y_tr)
+prob = elegido.predict_proba(X_te)[:, 1]
+auc = roc_auc_score(y_te, prob)
+top = np.argsort(-prob)[:int(0.10 * len(prob))]
+print(f"ROC-AUC en prueba: {auc:.3f}  ¿cumple el criterio? {auc >= criterio_exito['ROC-AUC mínimo']}")
+print(f"Abandono en el 10 % de mayor riesgo: {y_te.iloc[top].mean():.2f}  vs. {y_te.mean():.2f} en general")
+\end{codigo}
+\begin{salida}
+ROC-AUC en prueba: 0.798  ¿cumple el criterio? True
+Abandono en el 10 % de mayor riesgo: 0.81  vs. 0.33 en general
+\end{salida}

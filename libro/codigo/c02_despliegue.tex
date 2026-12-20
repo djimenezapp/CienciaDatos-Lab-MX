@@ -1,0 +1,16 @@
+\begin{codigo}
+import joblib, tempfile, os
+ruta = os.path.join(tempfile.mkdtemp(), "modelo_abandono_v1.joblib")
+joblib.dump(elegido, ruta)
+semana = X_te.sample(400, random_state=1)
+lista = semana.assign(riesgo=joblib.load(ruta).predict_proba(semana)[:, 1]).sort_values("riesgo", ascending=False)
+print("Clientes a contactar esta semana (riesgo > 0.5):", int((lista.riesgo > 0.5).sum()))
+print(lista.head(3).round(2).to_string())
+\end{codigo}
+\begin{salida}
+Clientes a contactar esta semana (riesgo > 0.5): 87
+      dias_ultima_compra  compras_12m  ticket_promedio  quejas_12m  usa_app  riesgo
+3460               245.0          5.0            870.0         0.0      0.0    0.99
+3665               225.0          4.0            661.0         0.0      0.0    0.99
+989                174.0          1.0            292.0         1.0      0.0    0.99
+\end{salida}

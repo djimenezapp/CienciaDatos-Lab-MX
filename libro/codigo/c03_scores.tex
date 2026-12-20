@@ -1,0 +1,13 @@
+\begin{codigo}
+import numpy as np
+import pandas as pd
+rng = np.random.default_rng(3)
+n = 5000
+abandona = rng.random(n) < 0.30
+prob = np.where(abandona, rng.beta(4, 3, n), rng.beta(2, 5, n))
+from sklearn.metrics import roc_auc_score
+print(f"Clientes: {n}   abandonan: {abandona.mean():.0%}   ROC-AUC del modelo: {roc_auc_score(abandona, prob):.3f}")
+\end{codigo}
+\begin{salida}
+Clientes: 5000   abandonan: 31%   ROC-AUC del modelo: 0.886
+\end{salida}
