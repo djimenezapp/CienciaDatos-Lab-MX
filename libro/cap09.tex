@@ -83,7 +83,7 @@ Las correcciones más comunes son:
 
 \cod{09_limpieza}{Corrección de entidad, unidades, fechas, valores imposibles y duplicados exactos.}
 
-Observe dos decisiones. Primero, los nombres originales se conservan con sus acentos y la versión normalizada se guarda en una columna aparte, solo para comparar: limpiar no debe destruir información. Segundo, las fechas se leyeron con un formato explícito para cada fuente. Si se deja que pandas adivine, ocurre esto:
+En la salida, las variantes del Estado de México quedan como ``México'', que es su nombre oficial en el catálogo de entidades del INEGI. Observe dos decisiones. Primero, los nombres originales se conservan con sus acentos y la versión normalizada se guarda en una columna aparte, solo para comparar: limpiar no debe destruir información. Segundo, las fechas se leyeron con un formato explícito para cada fuente. Si se deja que pandas adivine, ocurre esto:
 
 \cod{09_trampa}{Una fecha ISO mal interpretada al pedir ``día primero''.}
 
